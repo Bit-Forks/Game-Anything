@@ -5,6 +5,7 @@ export async function command({ _: [tool, action], input, dir, out, json, packet
   try {
     if (!Object.hasOwn(modules, tool) || !modules[tool][0].split(' ').includes(action))
       throw Error('Unknown action for ' + tool);
+    if (tool === 'backend' && out) throw Error('Read the foreground service URL from stdout');
     if (out && fs.existsSync(out)) throw Error('Choose an unused --out file');
     const data = input ? JSON.parse(fs.readFileSync(input, 'utf8')) : {};
     const { execute } = await import('./' + tool + '.mjs');

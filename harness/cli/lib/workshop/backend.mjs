@@ -12,9 +12,10 @@ CREATE TABLE IF NOT EXISTS scores(board TEXT,user TEXT REFERENCES players,best I
 CREATE TABLE IF NOT EXISTS guilds(guild TEXT PRIMARY KEY,owner TEXT REFERENCES players);
 CREATE TABLE IF NOT EXISTS members(guild TEXT REFERENCES guilds,user TEXT REFERENCES players,joined INTEGER,PRIMARY KEY(guild,user));
 CREATE TABLE IF NOT EXISTS items(user TEXT REFERENCES players,item TEXT,qty INTEGER CHECK(qty BETWEEN 0 AND 1000000000),PRIMARY KEY(user,item));
+CREATE TABLE IF NOT EXISTS orders(user TEXT REFERENCES players,request TEXT,receipt TEXT,PRIMARY KEY(user,request));
 CREATE TABLE IF NOT EXISTS trades(id TEXT PRIMARY KEY,maker TEXT REFERENCES players,recipient TEXT REFERENCES players,give TEXT,want TEXT,status TEXT,request TEXT,UNIQUE(maker,request));
 `;
-function service(db, game, starter) {
+function service(db, game, starter, catalog) {
   db.exec(schema);
   const get = (sql, ...args) => db.prepare(sql).get(...args);
   const all = (sql, ...args) => db.prepare(sql).all(...args);
@@ -113,6 +114,49 @@ function service(db, game, starter) {
     run('UPDATE trades SET status=? WHERE id=?', status, t.id);
     return { ...t, status };
   }
+  function shop(user, q) {
+    const { item, request, version, price } = q;
+    if (q.op === 'buy') {
+      check(name(request), 'Missing purchase request');
+      const order = get('SELECT receipt FROM orders WHERE user=? AND request=?', user, request);
+      if (order) {
+        const receipt = JSON.parse(order.receipt);
+        check(
+          receipt.item === item && receipt.version === version && receipt.price === price,
+          'Request key reused',
+          409,
+        );
+        return receipt;
+      }
+    }
+    check(typeof catalog === 'function', 'Shop unavailable', 404);
+    // Only a host callback selects the player's segment, clock and active revision.
+    const current = catalog(user);
+    if (q.op === 'shop') return current;
+    check(
+      name(item) &&
+        item !== 'coin' &&
+        Number.isSafeInteger(price) &&
+        price >= 0 &&
+        price <= 1e9 &&
+        Number.isSafeInteger(version) &&
+        current.version === version &&
+        Object.hasOwn(current.prices, item) &&
+        current.prices[item] === price,
+      'Refresh shop quote',
+      409,
+    );
+    if (price)
+      check(
+        run("UPDATE items SET qty=qty-? WHERE user=? AND item='coin' AND qty>=?", price, user, price).changes,
+        'Insufficient inventory',
+        409,
+      );
+    run('INSERT INTO items VALUES (?,?,1) ON CONFLICT(user,item) DO UPDATE SET qty=qty+1', user, item);
+    const receipt = { request, item, price, version };
+    run('INSERT INTO orders VALUES (?,?,?)', user, request, JSON.stringify(receipt));
+    return receipt;
+  }
   function handle(user, digest, q) {
     const { op, slot, board, score, guild, member } = q;
     check(q.user === undefined || q.user === user, 'Account is session scoped', 403);
@@ -120,6 +164,7 @@ function service(db, game, starter) {
       run('DELETE FROM sessions WHERE digest=?', digest);
       return { loggedOut: true };
     }
+    if (op === 'shop' || op === 'buy') return shop(user, q);
     if (op === 'inventory')
       return Object.fromEntries(all('SELECT * FROM items WHERE user=?', user).map((r) => [r.item, r.qty]));
     if (['offer', 'accept', 'cancel', 'trades'].includes(op)) return trade(user, q);
@@ -199,7 +244,7 @@ function service(db, game, starter) {
   };
 }
 
-export async function serve(dir, { port = 0, game, starter = { coin: 100, ore: 10 } } = {}) {
+export async function serve(dir, { port = 0, game, catalog, starter = { coin: 100, ore: 10 } } = {}) {
   check(
     Number.isInteger(port) &&
       port >= 0 &&
@@ -212,7 +257,7 @@ export async function serve(dir, { port = 0, game, starter = { coin: 100, ore: 1
   );
   const db = open(dir, 'accounts.sqlite');
   try {
-    const call = service(db, game, starter);
+    const call = service(db, game, starter, catalog);
     const server = createServer({ requestTimeout: 10000 }, async (req, res) => {
       res.setHeader('Content-Type', 'application/json');
       res.setHeader('Cache-Control', 'no-store');

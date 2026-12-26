@@ -20,6 +20,22 @@ function card(type, stage, constraint, fault, skill, method, accept, command, so
   };
 }
 export const recipes = [
+  {
+    id: 'godot-traversal',
+    type: 'godot-3d',
+    stage: 'production',
+    constraint: 'fixed anchors',
+    fault: 'narrow collision 桥面 碰撞',
+    method:
+      'Resize the Harbor deck and collider together. Keep anchors and the hand-placed lamp fixed. Review the plan before applying it.',
+    accept: 'Verify the saved scene, run cross-pier headlessly and check lamp-7 before and after revert.',
+    command: 'ga world plan PORT --input recipe.json --out plan.json',
+    sources: [
+      'integrations/skills/ga-project/SKILL.md',
+      'harness/cli/lib/project/README.md',
+      'harness/cli/lib/project/bridge.json',
+    ],
+  },
   card(
     'room-management',
     'balance',
@@ -128,6 +144,8 @@ export function recipe({ id, rules, tier, segment = 'all' }) {
   const item = recipes.find((r) => r.id === id);
   if (!item) throw Error('Unknown recipe');
   const { type, stage } = item;
+  if (type === 'godot-3d')
+    return JSON.parse(readFileSync(new URL('../project/bridge.json', import.meta.url)));
   if (stage === 'playtest')
     return { zone: 'UTC', steps: funnels[type], days: [1, 7], segment, origin: 'simulation' };
   if (stage === 'release')
