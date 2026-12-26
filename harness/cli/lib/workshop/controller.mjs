@@ -1,3 +1,4 @@
+import { decide } from './strategies.mjs';
 // Decisions use the public view only. The host owns checkpoints and optional trusted policy loading.
 function check(value, message) {
   if (!value) throw Error(message);
@@ -30,6 +31,10 @@ export function choose(tree, { observation, legal }, suggestion) {
   function visit(node, path, depth) {
     check(depth < 48 && node && Object.keys(node).length === 1, 'Invalid controller node ' + path);
     const [[op, arg]] = Object.entries(node);
+    if (op === 'policy') {
+      const action = decide(arg, { observation, legal }, available);
+      return available.has(action) ? { action, branch: path, source: 'policy', policy: arg.name } : false;
+    }
     if (op === 'test') return test(observation, arg) ? true : false;
     if (op === 'sequence' || op === 'selector') {
       check(Array.isArray(arg) && arg.length, 'Empty branch ' + path);
@@ -115,7 +120,9 @@ function simulate(env, profile, options, recording) {
       'Controller changed since save',
     );
     check(
-      ['seed', 'difficulty', 'split'].every((k) => resume.snapshot?.task?.[k] === profile.task[k]),
+      ['seed', 'difficulty', 'split', 'scenario'].every(
+        (k) => resume.snapshot?.task?.[k] === profile.task[k],
+      ),
       'Checkpoint task mismatch',
     );
   }
@@ -218,17 +225,20 @@ export async function gameCommand(action, input, dir, trusted, informed) {
     const { realpath, lstat } = await import('node:fs/promises');
     const { pathToFileURL } = await import('node:url');
     const { join } = await import('node:path');
+    const moduleName = env.manifest.baselines?.informed;
+    check(
+      ['agents/informed.mjs', 'agents/warden.mjs'].includes(moduleName),
+      'Expected a reviewed game advisor',
+    );
     const root = await realpath(dir),
       folder = join(root, 'agents'),
-      file = join(folder, 'informed.mjs');
+      file = join(root, moduleName);
     check(
-      env.manifest.baselines?.informed === 'agents/informed.mjs' &&
-        (await lstat(folder)).isDirectory() &&
-        (await lstat(file)).isFile(),
-      'Expected a reviewed agents/informed.mjs',
+      (await lstat(folder)).isDirectory() && (await lstat(file)).isFile(),
+      'Expected a reviewed regular advisor file',
     );
     const policy = await import(pathToFileURL(file).href);
-    check(typeof policy.act === 'function', 'Expected agents/informed.mjs to export act');
+    check(typeof policy.act === 'function', 'Expected the project advisor to export act');
     await policy.reset?.(input.task.seed);
     return playGame(env, input, { advisor: policy.act });
   } finally {

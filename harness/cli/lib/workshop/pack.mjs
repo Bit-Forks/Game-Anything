@@ -25,6 +25,10 @@ export function pack(tool, destination) {
     exports['./env'] = './harness/cli/lib/env.mjs';
     for (const p of [
       lib + 'controller.mjs',
+      lib + 'strategies.mjs',
+      ...['genetics', 'orbit', 'objection', 'pharma', 'triage'].map(
+        (id) => 'games/' + id + '/agents/informed.mjs',
+      ),
       'harness/cli/lib/env.mjs',
       'harness/agent-api/js/renovation.mjs',
       'harness/agent-api/js/env-runtime.mjs',
@@ -35,6 +39,7 @@ export function pack(tool, destination) {
   }
   if (tool === 'knowledge') {
     files.add(lib + 'game-recipes.mjs');
+    files.add(lib + 'playbooks.mjs');
     for (const recipe of recipes) {
       for (const file of recipe.sources) files.add(file);
     }

@@ -1,9 +1,11 @@
+import { playbooks } from './playbooks.mjs';
 import { createHash } from 'node:crypto';
 import { gameFiles } from './game-files.mjs';
 
 // Match public observation and action contracts, so a renamed fork keeps its tools.
 const rule = (action, ...conditions) => ({ sequence: [...conditions.map((test) => ({ test })), { action }] });
 const profiles = [
+  ...playbooks,
   {
     actions: ['test', 'slot-2', 'slot-3', 'slot-4'],
     fields: ['site', 'slots', 'daylightLeft'],
@@ -140,10 +142,9 @@ function inspect(dir) {
     lesson: profile.message,
     accept: profile.accept,
     command: 'ga npc play --dir PROJECT --trusted-package --input recipe.json --out session.json',
-    advisor:
-      m.baselines?.informed === 'agents/informed.mjs'
-        ? 'Review agents/informed.mjs before adding --informed to use it as fallback.'
-        : undefined,
+    advisor: ['agents/informed.mjs', 'agents/warden.mjs'].includes(m.baselines?.informed)
+      ? 'Review ' + m.baselines.informed + ' before adding --informed to use the project advisor.'
+      : undefined,
     sources: Object.keys(sourceHashes),
     sourceHashes,
   };
@@ -153,7 +154,7 @@ export function projectCards(dir) {
   const result = inspect(dir);
   return result ? [result.card] : [];
 }
-export function gameRecipe(dir, { id, seed, difficulty, split = 'heldout' }) {
+export function gameRecipe(dir, { id, seed, difficulty, scenario, strategy = 'game', split = 'heldout' }) {
   const data = inspect(dir);
   if (!data || data.card.id !== id) throw Error('No matching game profile. Run knowledge find --dir PROJECT');
   const { m, profile: p } = data;
@@ -162,27 +163,38 @@ export function gameRecipe(dir, { id, seed, difficulty, split = 'heldout' }) {
   seed ??= range.from;
   difficulty ??= tasks.defaultDifficulty;
   if (
+    (scenario !== undefined && !tasks.scenarios?.includes(scenario)) ||
     !range ||
     !Number.isInteger(seed) ||
     seed < range.from ||
     seed > range.to ||
     !tasks.difficulties.includes(difficulty)
   )
-    throw Error('Invalid task split, seed or difficulty');
+    throw Error('Invalid task split, seed, difficulty or scenario');
+  if (!['probe', 'game'].includes(strategy)) throw Error('Expected strategy game or probe');
+  const probe = strategy === 'probe';
+  const fallback = structuredClone(p.fallback);
+  const policy = fallback[0]?.policy;
+  if (policy && difficulty === tasks.difficulties.at(-1)) {
+    const hardest = { bank: { feedback: 0.5, damping: 0 }, warden: { buffer: 0.16 }, grid: { reserve: 3 } };
+    Object.assign(policy.settings, hardest[policy.name]);
+  }
   return structuredClone({
     schema: 'ga.controller/1',
     project: m.id,
-    task: { seed, split, difficulty },
+    task: { seed, split, difficulty, ...(scenario !== undefined && { scenario }) },
     maxSteps: m.playtest?.maxSteps ?? 2000,
     tree: {
       selector: [
-        ...p.branches,
+        ...(probe ? [] : p.branches),
         { advisor: true },
-        ...p.fallback.map((f) => (typeof f === 'string' ? { action: f } : f)),
+        ...(probe ? Object.keys(m.env.actionSpace) : fallback).map((f) =>
+          typeof f === 'string' ? { action: f } : f,
+        ),
         { idle: true },
       ],
     },
-    beats: p.cue ? [{ id: p.cue, test: p.condition, message: p.message }] : [],
-    steps: p.cue ? ['start', p.cue, 'won'] : ['start', 'won'],
+    beats: !probe && p.cue ? [{ id: p.cue, test: p.condition, message: p.message }] : [],
+    steps: !probe && p.cue ? ['start', p.cue, 'won'] : ['start', 'won'],
   });
 }
