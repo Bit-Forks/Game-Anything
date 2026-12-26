@@ -14,6 +14,7 @@ import { client } from '../lib/workshop/client.mjs';
 import { choose, playGame, replayGame, execute as npc } from '../lib/workshop/npc.mjs';
 
 const titles = {
+  weather: ['Check the evening clouds before raising a flag.', '升旗前先看看傍晚的云层。'],
   bridge: ['Brace each panel before you test the truck.', '先给每一格加上斜撑，再发车试桥。'],
   glider: ['Climb in rising air. Bring the glider home before dusk.', '借上升气流爬高，在日落前飞回机场。'],
   sorter: ['Save enough charge for the last truck.', '为最后一车留足电量。'],
@@ -38,15 +39,19 @@ function handoff(id, src, root) {
     zh = 'game/i18n/zh-CN.json';
   const change = (dir, file, subtitle) => write(dir + '/' + file, { ...read(dir + '/' + file), subtitle });
   const first = team('build', assets, b);
-  change(a, en, titles[id][0]);
+  const subtitles = titles[id] ?? [
+    read(a + '/' + en).subtitle + ' · Playtest',
+    read(b + '/' + zh).subtitle + ' · 试玩',
+  ];
+  change(a, en, subtitles[0]);
   const packet = team('send', assets, a, base);
-  change(b, zh, titles[id][1]);
+  change(b, zh, subtitles[1]);
   assert.deepEqual(team('check', assets, b, packet).conflicts, []);
   assert.deepEqual(team('apply', assets, b, packet).written, [en]);
   const built = team('build', assets, b);
-  assert.deepEqual(built.rebuilt.sort(), ['game/index.html', en, zh].sort());
+  assert.deepEqual(built.rebuilt.sort(), [read(src + 'ga.json').entry, en, zh].sort());
   for (const [i, p] of [en, zh].entries())
-    assert.equal(read(built.directory + '/' + p).subtitle, titles[id][i]);
+    assert.equal(read(built.directory + '/' + p).subtitle, subtitles[i]);
   change(b, en, 'Manual edit');
   assert.throws(() => team('undo', assets, b, packet), /Conflict/);
   assert.equal(read(b + '/' + en).subtitle, 'Manual edit');
@@ -70,9 +75,28 @@ test('illegal advisor suggestions fall through without selecting hidden actions'
   assert.throws(() => choose(tree, { legal: [] }, 'unlisted'), /No legal/);
 });
 
-for (const id of Object.keys(titles))
+// The optional sweep runs only reviewed project rules. Never dynamically import a discovered agent.
+const extra =
+  process.env.GA_WORKSHOP_SWEEP === '1'
+    ? [
+        'circuits',
+        'ecology',
+        'genetics',
+        'hanzi',
+        'harmony',
+        'monetary',
+        'objection',
+        'orbit',
+        'os-clinic',
+        'pharma',
+        'reaction',
+        'triage',
+        'wreck-it',
+      ]
+    : [];
+for (const id of [...Object.keys(titles), ...extra])
   test(
-    id + ' production handoff, game actions, cloud resume, telemetry and paired control',
+    id + ' production handoff, game actions, cloud resume, telemetry and team rewards',
     { timeout: 90000 },
     async (t) => {
       const keep = process.env.GA_WORKSHOP_RESULTS;
@@ -84,14 +108,19 @@ for (const id of Object.keys(titles))
       const [card] = knowledge('find', { type: read(src + 'ga.json').genre, stage: 'playtest' }, src);
       assert.equal(card.id, id + '-session');
       write(root + '/recipe.json', card);
-      const policy = await import(new URL('../../../games/' + id + '/agents/informed.mjs', import.meta.url));
+      const policy = !titles[id]
+        ? {}
+        : await import(new URL('../../../games/' + id + '/agents/informed.mjs', import.meta.url));
       const env = await loadEnv(build.directory);
       t.after(() => env.close());
       const original = await loadEnv(src);
       t.after(() => original.close());
       assert.deepEqual(env.identity, original.identity);
       const db = root + '/private';
-      const server = await serve(db);
+      const at = '2026-12-25T16:00:00Z';
+      const server = await serve(db, {
+        catalog: (user) => ops('active', { at, segment: user === 'player' ? 'entrants' : 'spectators' }, db),
+      });
       t.after(() => server.close());
       const credentials = { user: 'player', password: randomUUID() };
       const a = client(server.url),
@@ -99,7 +128,7 @@ for (const id of Object.keys(titles))
       await a.call('register', credentials);
       await b.call('login', credentials);
       const rounds = [],
-        seeds = keep ? [400000, 400001, 400002, 400003, 400004] : [400001];
+        seeds = keep && policy.act ? [400000, 400001, 400002, 400003, 400004] : [400001];
       for (const seed of seeds) {
         const profile = knowledge('recipe', { id: card.id, seed }, build.directory);
         const variant = profile.tree;
@@ -110,7 +139,9 @@ for (const id of Object.keys(titles))
           user: 'player-' + seed,
         };
         policy.reset?.();
-        const control = playGame(original, { ...profile, tree: { advisor: true } }, options);
+        const control = policy.act
+          ? playGame(original, { ...profile, tree: { advisor: true } }, options)
+          : null;
         policy.reset?.();
         const complete = playGame(env, profile, options);
         assert.ok(complete.verdict);
@@ -147,9 +178,9 @@ for (const id of Object.keys(titles))
           wrongTask.snapshot.task.seed++;
           assert.throws(() => playGame(env, profile, { resume: wrongTask }), /task mismatch/);
           const edited = knowledge('recipe', { id: card.id, seed }, build.directory);
-          edited.tree.selector[0].sequence.length = 0;
+          edited.tree.selector.at(-2).action = 'edited';
           assert.deepEqual(knowledge('recipe', { id: card.id, seed }, build.directory), profile);
-          assert.ok(profile.tree.selector[0].sequence.length);
+          assert.notEqual(profile.tree.selector.at(-2).action, 'edited');
           const altered = structuredClone(resumed);
           altered.trace[1].hash = 'changed';
           assert.throws(() => replayGame(env, altered), /decision 2/);
@@ -160,11 +191,11 @@ for (const id of Object.keys(titles))
         }
         rounds.push({
           seed,
-          control: control.verdict,
+          control: control?.verdict,
           result: resumed.verdict,
           decisions: resumed.trace.length,
           treeActions: resumed.trace.filter((row) => row.source !== 'advisor').length,
-          changes: resumed.trace.filter((row) => row.action !== row.suggested).length,
+          changes: policy.act && resumed.trace.filter((row) => row.action !== row.suggested).length,
           events: added.added,
           resume: data.trace.length,
         });
@@ -173,8 +204,84 @@ for (const id of Object.keys(titles))
       const analytics = ops('report', { ...session, asOf: '2027-01-10T00:00:00Z' }, db);
       const funnel = analytics.segments[0].funnel;
       assert.equal(funnel[0].count, seeds.length);
-      const summary = { id, build, rounds, analytics };
+      const rewards = await challenge({ db, at, session, a, b, teammate: client(server.url) });
+      const summary = { id, build, rounds, analytics, rewards };
       write(root + '/result.json', summary);
       assert.equal(funnel.at(-1).count, rounds.filter((r) => r.result.success).length);
     },
   );
+
+// A host-side test campaign for entering a seed challenge. No game rules or verifier scores change.
+async function challenge({ db, at, session, a, b, teammate }) {
+  const item = session.project + '-badge',
+    guild = session.project + '-club';
+  const request = session.session.id;
+  const change = {
+    at,
+    base: 0,
+    segment: 'entrants',
+    basket: [item],
+    config: {
+      prices: { [item]: 10 },
+      activities: [
+        {
+          id: request,
+          segment: 'entrants',
+          start: '2026-12-25T23:00:00+08:00',
+          end: '2026-12-26T02:00:00+08:00',
+          prices: { [item]: 5 },
+        },
+      ],
+    },
+  };
+  const preview = ops('preview', change, db);
+  assert.equal(preview.after.total, 5);
+  ops('apply', preview, db);
+  await teammate.call('register', { user: 'friend', password: randomUUID() });
+  await a.call('found', { guild });
+  await a.call('invite', { guild, member: 'friend' });
+  const roster = await teammate.call('join', { guild });
+  assert.deepEqual(roster.members, ['friend', 'player']);
+  assert.equal((await teammate.call('shop')).prices[item], 10);
+  const { prices, version } = await b.call('shop');
+  const order = { request, version, item, price: prices[item] };
+  const receipt = await b.call('buy', order);
+  assert.equal(receipt.price, 5);
+  const { id } = await a.call('offer', {
+    request,
+    recipient: 'friend',
+    give: { item, qty: 1 },
+    want: { item: 'coin', qty: 2 },
+  });
+  const trade = await teammate.call('accept', { id });
+  assert.deepEqual(await teammate.call('accept', { id }), trade);
+  const rollback = ops('rollback', ops('preview', { base: version, restore: 0, at }, db), db);
+  assert.deepEqual(await a.call('buy', order), receipt);
+  await assert.rejects(a.call('buy', { ...order, request: 'new' }), /Refresh/);
+  const player = await b.call('inventory'),
+    friend = await teammate.call('inventory');
+  assert.equal(player.coin, 97);
+  assert.equal(friend.coin, 98);
+  assert.equal(player[item], 0);
+  assert.equal(friend[item], 1);
+  const { origin, project } = session;
+  const { user, segment } = session.session;
+  const events = [{ id: request + '.trade', event: 'trade', user, segment, at }];
+  ops('ingest', { project, origin, events }, db);
+  const query = { origin, project, asOf: '2026-12-28T00:00:00Z', steps: ['start', 'trade'] };
+  const retention = (zone) =>
+    ops('report', { ...query, zone }, db).segments[0].cohorts[0].retention[0].returned;
+  const returns = { utc: retention('UTC'), shanghai: retention('Asia/Shanghai') };
+  assert.deepEqual(returns, { utc: 0, shanghai: 1 });
+  return {
+    origin,
+    roster,
+    preview,
+    receipt,
+    trade,
+    rollbackVersion: rollback.version,
+    player,
+    friend,
+    returns,
+  };
+}

@@ -21,7 +21,8 @@ export function pack(tool, destination) {
   ]);
   const exports = { '.': './' + entry };
   if (tool === 'knowledge' || tool === 'collab') files.add(lib + 'game-files.mjs');
-  if (tool === 'npc')
+  if (tool === 'npc') {
+    exports['./env'] = './harness/cli/lib/env.mjs';
     for (const p of [
       lib + 'controller.mjs',
       'harness/cli/lib/env.mjs',
@@ -31,6 +32,7 @@ export function pack(tool, destination) {
       'harness/core/package-file.mjs',
     ])
       files.add(p);
+  }
   if (tool === 'knowledge') {
     files.add(lib + 'game-recipes.mjs');
     for (const recipe of recipes) {

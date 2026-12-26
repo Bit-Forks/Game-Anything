@@ -95,12 +95,33 @@ const profiles = [
 function inspect(dir) {
   const { raw, manifest: m, regular } = gameFiles(dir),
     env = m.env;
+  const actions = Object.keys(env?.actionSpace ?? {});
+  if (
+    env?.version !== 1 ||
+    !env.tasks?.splits?.heldout ||
+    (env.seats && env.seats.ids?.length !== 1) ||
+    !actions.length ||
+    !actions.every(
+      (id) =>
+        /^[A-Za-z0-9][A-Za-z0-9_.-]{0,72}$/.test(id) && Object.keys(env.actionSpace[id] ?? {}).length === 0,
+    )
+  )
+    return null;
   const profile = profiles.find(
     (p) =>
       p.actions.every((k) => Object.hasOwn(env?.actionSpace ?? {}, k)) &&
       p.fields.every((k) => Object.hasOwn(env?.observationSpace?.properties ?? {}, k)),
-  );
-  if (!profile || env.version !== 1 || !env.tasks?.splits?.heldout) return null;
+  ) ?? {
+    fault: 'first run, action coverage, replay drift 首次接入 回放不一致',
+    method:
+      'Smoke test in manifest order. Move a legal action earlier in the selector, then compare the first changed decision under the same seed.',
+    message:
+      'A legal sequence can loop. Inspect repeated actions and add observation tests before increasing maxSteps.',
+    accept:
+      'Replay each state hash, check the terminal verdict or cutoff, and inspect the start and win counts. This generic probe does not optimize score.',
+    branches: [],
+    fallback: actions,
+  };
   const sourceHashes = Object.fromEntries(
     ['ga.json', 'game/ga-kernel.js', 'game/rules.js'].map((p) => [
       p,
@@ -161,7 +182,7 @@ export function gameRecipe(dir, { id, seed, difficulty, split = 'heldout' }) {
         { idle: true },
       ],
     },
-    beats: [{ id: p.cue, test: p.condition, message: p.message }],
-    steps: ['start', p.cue, 'won'],
+    beats: p.cue ? [{ id: p.cue, test: p.condition, message: p.message }] : [],
+    steps: p.cue ? ['start', p.cue, 'won'] : ['start', 'won'],
   });
 }

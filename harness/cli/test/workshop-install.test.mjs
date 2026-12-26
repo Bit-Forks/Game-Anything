@@ -48,6 +48,23 @@ test('standalone packages install offline and run outside the repository', { tim
         JSON.stringify(cli('recipe', '--input', example('request'))),
       );
     } else if (tool === 'npc') {
+      const useSdk = `import {loadEnv} from '@game-anything/npc/env';
+        import {playGame,replayGame} from '@game-anything/npc';
+        import {readFileSync} from 'node:fs';
+        const profile=JSON.parse(readFileSync(process.argv[2]));
+        const game=await loadEnv(process.argv[1]);
+        try {
+          const resume=playGame(game,profile,{pauseAt:1});
+          const session=playGame(game,profile,{resume});
+          console.log(replayGame(game,session).verified);
+        } finally { game.close(); }`;
+      assert.equal(
+        execFileSync(process.execPath, ['--input-type=module', '-e', useSdk, project, recipe], {
+          cwd,
+          encoding: 'utf8',
+        }).trim(),
+        'true',
+      );
       const args = ['--dir', project, '--trusted-package', '--input'];
       for (const flags of [[], ['--informed']]) {
         const result = cli('play', ...args, recipe, ...flags);
