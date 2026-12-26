@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { gameFiles } from './game-files.mjs';
+import { gameFiles, compact } from './game-files.mjs';
 
 const guides = {
   garden: {
@@ -59,6 +59,8 @@ export function browserProfile(dir, request) {
         .digest('hex'),
     ]),
   );
+  // Discovery hashes original bytes. Executable profiles survive JSON compaction at build time.
+  if (request) sourceHashes['ga.json'] = createHash('sha256').update(compact(raw)).digest('hex');
   const id = m.id + '-session';
   if (!request)
     return {

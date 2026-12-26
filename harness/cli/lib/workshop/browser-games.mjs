@@ -311,7 +311,8 @@ export async function browserCommand(action, input, dir, trusted, informed) {
     !expected ||
     seed !== expected.seed ||
     project !== expected.project ||
-    !isDeepStrictEqual(profile.sourceHashes, expected.sourceHashes)
+    (!isDeepStrictEqual(profile.sourceHashes, expected.sourceHashes) &&
+      !isDeepStrictEqual(profile.sourceHashes, browserProfile(dir)?.sourceHashes))
   )
     throw Error('Game changed. Regenerate browser recipe.');
   if (

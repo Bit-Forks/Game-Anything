@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { assetsFor } from './game-files.mjs';
+import { assetsFor, compact } from './game-files.mjs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -208,13 +208,6 @@ function exchange(action, root, order, packet) {
   }
   if (action === 'undo') fs.unlinkSync(receipt);
   return { ...review, pending: [], written };
-}
-// Strip whitespace only outside strings. Parsing and serializing can round 64-bit asset IDs.
-function compact(bytes) {
-  const text = bytes.toString('utf8');
-  return Buffer.from(
-    text.replace(/"(?:[^"\\]|\\.)*"|\s+/g, (part) => (part.startsWith('"') ? part : '')) + '\n',
-  );
 }
 function build(root, order, workspace) {
   const pointer = path.join(workspace, 'latest.json');

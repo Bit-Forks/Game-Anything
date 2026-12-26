@@ -42,6 +42,12 @@ for (const [id, pass] of Object.entries(checks))
     const build = team('build', manifest, source);
     assert.equal(team('build', manifest, source).rebuilt.length, 0);
     const recipe = knowledge('recipe', { id: card.id, seed: 17 }, build.directory);
+    assert.deepEqual(recipe, profile);
+    const descriptor = path.join(source, 'ga.json');
+    const edited = JSON.parse(fs.readFileSync(descriptor));
+    edited.version += '-edited';
+    fs.writeFileSync(descriptor, JSON.stringify(edited));
+    await assert.rejects(npc('play', profile, source, null, true), /changed/);
     save('manifest', manifest);
     save('profile', recipe);
     const record = await npc('play', recipe, build.directory, null, true);
@@ -57,7 +63,7 @@ for (const [id, pass] of Object.entries(checks))
     await b.call('login', credentials);
     await a.call('save', { slot: id, base: 0, data: record });
     const { data } = await b.call('load', { slot: id });
-    const replay = await npc('replay', data, build.directory, null, true);
+    const replay = await npc('replay', data, project, null, true);
     assert.equal(replay.verified, true);
     assert.equal(ops('ingest', data, db).added, data.events.length);
     assert.equal(ops('ingest', data, db).duplicates, data.events.length);

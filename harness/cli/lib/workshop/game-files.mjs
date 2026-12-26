@@ -46,3 +46,11 @@ export function assetsFor(dir) {
   assets.push({ path: 'ga.json' });
   return { assets };
 }
+
+// Strip whitespace only outside strings. Parsing and serializing can round 64-bit asset IDs.
+export function compact(bytes) {
+  const text = bytes.toString('utf8');
+  return Buffer.from(
+    text.replace(/"(?:[^"\\]|\\.)*"|\s+/g, (part) => (part.startsWith('"') ? part : '')) + '\n',
+  );
+}

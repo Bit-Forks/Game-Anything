@@ -129,7 +129,7 @@ Run `GA_POLICY_RESULTS="$(mktemp -d)" node --test harness/cli/test/workshop-poli
 
 ### Browser games without an environment
 
-Use a local Chromium installation compatible with the full game-anything package. A standalone NPC consumer also needs the full package installed alongside it for the browser runtime. Use the game directory from your checkout. Discovery reads the entry and listed source files. A changed source hash requires a new recipe.
+Use a local Chromium installation compatible with the full game-anything package. A standalone NPC consumer also needs the full package installed alongside it for the browser runtime. Use the game directory from your checkout. Discovery reads the entry and listed source files. A changed source hash requires a new recipe. Profiles tolerate whitespace-only compaction of ga.json during the static build.
 
 ~~~sh
 trial=$(mktemp -d)
