@@ -1,7 +1,16 @@
 import fs from 'node:fs';
 import { modules } from './catalog.mjs';
 
-export async function command({ _: [tool, action], input, dir, out, json, packet }) {
+export async function command({
+  _: [tool, action],
+  input,
+  dir,
+  out,
+  json,
+  packet,
+  'trusted-package': trusted,
+  informed,
+}) {
   let fd;
   try {
     if (!Object.hasOwn(modules, tool) || !modules[tool][0].split(' ').includes(action))
@@ -13,7 +22,7 @@ export async function command({ _: [tool, action], input, dir, out, json, packet
     // Reserve output before any durable operation, including across concurrent callers.
     const extra = packet ? JSON.parse(fs.readFileSync(packet, 'utf8')) : undefined;
     if (out) fd = fs.openSync(out, 'wx', 0o600);
-    const result = await execute(action, data, dir, extra);
+    const result = await execute(action, data, dir, extra, trusted, informed);
     const body = JSON.stringify(result, null, json ? 0 : 2) + '\n';
     if (out) fs.writeFileSync(fd, body);
     else process.stdout.write(body);

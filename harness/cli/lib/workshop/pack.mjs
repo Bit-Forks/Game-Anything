@@ -21,7 +21,18 @@ export function pack(tool, destination) {
   ]);
   const exports = { '.': './' + entry };
   if (tool === 'knowledge' || tool === 'collab') files.add(lib + 'game-files.mjs');
+  if (tool === 'npc')
+    for (const p of [
+      lib + 'controller.mjs',
+      'harness/cli/lib/env.mjs',
+      'harness/agent-api/js/renovation.mjs',
+      'harness/agent-api/js/env-runtime.mjs',
+      'harness/agent-api/js/env-pixels.mjs',
+      'harness/core/package-file.mjs',
+    ])
+      files.add(p);
   if (tool === 'knowledge') {
+    files.add(lib + 'game-recipes.mjs');
     for (const recipe of recipes) {
       for (const file of recipe.sources) files.add(file);
     }

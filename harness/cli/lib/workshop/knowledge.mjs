@@ -1,3 +1,4 @@
+import { projectCards, gameRecipe } from './game-recipes.mjs';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
@@ -149,12 +150,11 @@ const funnels = {
   'production-chain': ['feed', 'process', 'ship'],
   racing: ['start', 'sector', 'lap', 'finish'],
 };
-export function find(query = {}) {
+export function find(query = {}, dir) {
   for (const k of Object.keys(query))
     if (!['type', 'stage', 'constraint', 'fault', 'text'].includes(k) || typeof query[k] !== 'string')
       throw Error('Invalid filter ' + k);
-  return recipes
-    .map((r) => ({ ...r, lesson: lessons[r.id] }))
+  return (dir ? projectCards(dir) : recipes.map((r) => ({ ...r, lesson: lessons[r.id] })))
     .filter((r) =>
       Object.entries(query).every(([k, v]) => {
         const target = (k === 'text' ? JSON.stringify(r) : r[k]).toLowerCase();
@@ -167,14 +167,16 @@ export function find(query = {}) {
     )
     .map((r) => ({
       ...r,
-      sourceHashes: Object.fromEntries(
-        r.sources.map((file) => [
-          file,
-          createHash('sha256')
-            .update(readFileSync(new URL('../../../../' + file, import.meta.url)))
-            .digest('hex'),
-        ]),
-      ),
+      sourceHashes:
+        r.sourceHashes ??
+        Object.fromEntries(
+          r.sources.map((file) => [
+            file,
+            createHash('sha256')
+              .update(readFileSync(new URL('../../../../' + file, import.meta.url)))
+              .digest('hex'),
+          ]),
+        ),
     }));
 }
 export function recipe({ id, rules, tier, segment = 'all' }) {
@@ -281,6 +283,6 @@ export function recipe({ id, rules, tier, segment = 'all' }) {
     frames: Array.from({ length: 14 }, () => ({})),
   };
 }
-export function execute(action, input) {
-  return action === 'find' ? find(input) : recipe(input);
+export function execute(action, input, dir) {
+  return action === 'find' ? find(input, dir) : dir ? gameRecipe(dir, input) : recipe(input);
 }

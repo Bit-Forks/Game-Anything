@@ -133,9 +133,12 @@ function inspect(root, order, packet, undo) {
     changes.set(p, undo ? { from: after, to: before } : { from: before, to: after });
     affected.add(p);
   }
-  // Recheck consumers and their dependencies but leave unrelated local work alone.
+  // Check both directions from the edited files. Do not cross a shared consumer
+  // into an independent sibling (e.g. two translations loaded by one page).
+  const inputs = new Set(affected);
   for (const a of order) if (a.deps.some((d) => affected.has(d))) affected.add(a.path);
-  for (const a of [...order].reverse()) if (affected.has(a.path)) for (const d of a.deps) affected.add(d);
+  for (const a of [...order].reverse()) if (inputs.has(a.path)) for (const d of a.deps) inputs.add(d);
+  for (const p of inputs) affected.add(p);
   for (const p of affected) {
     const bytes = read(root, p),
       c = changes.get(p);

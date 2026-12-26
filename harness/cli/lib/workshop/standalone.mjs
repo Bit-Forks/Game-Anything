@@ -13,6 +13,7 @@ try {
       input: { type: 'string' },
       ...(tool === 'backend' ? {} : { out: { type: 'string' } }),
       dir: { type: 'string' },
+      ...(tool === 'npc' ? { 'trusted-package': { type: 'boolean' }, informed: { type: 'boolean' } } : {}),
       ...(tool === 'collab' ? { packet: { type: 'string' } } : {}),
       json: { type: 'boolean' },
       help: { type: 'boolean' },
@@ -26,7 +27,7 @@ try {
         modules[tool][0].split(' ').join('|') +
         ' [--input FILE] [--dir DIR]' +
         (tool === 'backend' ? '' : ' [--out FILE]') +
-        (tool === 'collab' ? ' [--packet FILE]' : ''),
+        (tool === 'collab' ? ' [--packet FILE]' : tool === 'npc' ? ' [--trusted-package] [--informed]' : ''),
     );
   else {
     if (positionals.length !== 1) throw Error('Supply a single action. See --help.');

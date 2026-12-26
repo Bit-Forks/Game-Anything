@@ -12,7 +12,13 @@ function timestamp(s) {
   );
   return Date.parse(s);
 }
-function ingest(db, { events, origin }) {
+// Keep original, unscoped stores readable. The public origin vocabulary excludes slashes.
+function stream(origin, project) {
+  check(project === undefined || name(project), 'Invalid project id');
+  return project === undefined ? origin : project + '/' + origin;
+}
+function ingest(db, { events, origin, project }) {
+  const channel = stream(origin, project);
   check(
     Array.isArray(events) && ['simulation', 'playtest', 'live'].includes(origin),
     'Specify events and origin',
@@ -28,18 +34,18 @@ function ingest(db, { events, origin }) {
       'Use pseudonymous event fields only',
     );
     const time = timestamp(at);
-    if (insert.run(origin, id, user, event, segment, time).changes) added++;
+    if (insert.run(channel, id, user, event, segment, time).changes) added++;
     else {
-      const old = prior.get(origin, id);
+      const old = prior.get(channel, id);
       check(
         old.user === user && old.event === event && old.segment === segment && old.time === time,
         'Conflicting event id ' + id,
       );
     }
   }
-  return { origin, added, duplicates: events.length - added };
+  return { origin, ...(project && { project }), added, duplicates: events.length - added };
 }
-function report(db, { origin, zone, steps, days = [1, 7], segment = 'all', asOf }) {
+function report(db, { origin, project, zone, steps, days = [1, 7], segment = 'all', asOf }) {
   check(
     ['simulation', 'playtest', 'live'].includes(origin) && typeof zone === 'string' && zone.length,
     'Supply origin and time zone',
@@ -63,7 +69,7 @@ function report(db, { origin, zone, steps, days = [1, 7], segment = 'all', asOf 
   const users = new Map();
   for (const { user, event, segment: group, time } of db
     .prepare('SELECT * FROM events WHERE origin=? AND time<=? ORDER BY time,id')
-    .iterate(origin, until)) {
+    .iterate(stream(origin, project), until)) {
     const d = day(time);
     if (!users.has(user)) users.set(user, { group, first: d, visits: new Set(), step: 0 });
     const u = users.get(user);
@@ -95,6 +101,7 @@ function report(db, { origin, zone, steps, days = [1, 7], segment = 'all', asOf 
   }
   return {
     origin,
+    ...(project && { project }),
     zone,
     asOf: new Date(until).toISOString(),
     segments: Array.from(segments.values(), (g) => ({
@@ -208,6 +215,11 @@ export function execute(action, input, dir) {
     db.exec(`CREATE TABLE IF NOT EXISTS events(origin TEXT,id TEXT,user TEXT,event TEXT,segment TEXT,time INTEGER,PRIMARY KEY(origin,id));
  CREATE INDEX IF NOT EXISTS chronology ON events(origin,time,id);
  CREATE TABLE IF NOT EXISTS calendar(version INTEGER PRIMARY KEY,created TEXT,restored INTEGER,config TEXT);`);
+    if (input.schema === 'ga.session/1')
+      check(
+        input.origin === 'simulation' && input.project === input.game?.id && name(input.project),
+        'Invalid simulation origin or project',
+      );
     return transaction(db, () => {
       if (action === 'ingest') return ingest(db, input);
       if (action === 'report') return report(db, input);

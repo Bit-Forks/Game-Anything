@@ -206,7 +206,11 @@ export function run({ world, frames, initial = start(world) }) {
   });
   return { schema: 'ga.npc/1', world, initial, frames, trace, state };
 }
-export function execute(action, input) {
+import { gameCommand } from './controller.mjs';
+export { choose, playGame, replayGame } from './controller.mjs';
+export function execute(action, input, dir, packet, trusted, informed) {
+  if (action === 'play' || (action === 'replay' && input.schema === 'ga.session/1'))
+    return gameCommand(action, input, dir, trusted, informed);
   const result = run(input);
   if (action === 'run') return result;
   need(input.schema === result.schema && input.trace?.length === result.trace.length, 'Invalid recording');

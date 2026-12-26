@@ -88,3 +88,31 @@ test('a preview cannot silently overwrite a different calendar at the same revis
   one('apply', plan);
   assert.equal(one('active').prices.fuel, 8);
 });
+test('the same player and event keys stay independent across game projects', (t) => {
+  const ops = local(t);
+  const origin = 'simulation';
+  const event = { id: 'e1', user: 'sim-2', segment: 'beginner', event: 'start', at: '2026-12-24T06:00:00Z' };
+  for (const project of ['bridge', 'glider']) {
+    const batch = {
+      origin,
+      project,
+      events: [event, { ...event, id: 'e2', event: project === 'glider' ? 'won' : 'lost' }],
+    };
+    assert.equal(ops('ingest', batch).added, 2);
+  }
+  const query = { origin, zone: 'UTC', steps: ['start', 'won'], asOf: '2026-12-25T00:00:00Z' };
+  assert.equal(ops('report', { ...query, project: 'bridge' }).segments[0].funnel[1].count, 0);
+  assert.equal(ops('report', { ...query, project: 'glider' }).segments[0].funnel[1].count, 1);
+  assert.deepEqual(ops('report', query).segments, []);
+  assert.throws(
+    () =>
+      ops('ingest', {
+        schema: 'ga.session/1',
+        game: { id: 'bridge' },
+        project: 'bridge',
+        origin: 'live',
+        events: [event],
+      }),
+    /simulation/,
+  );
+});
