@@ -76,3 +76,24 @@ test('asset graph rejects missing dependencies, aliases and paths outside the pr
   fs.symlinkSync('i18n', b + '/alias', 'dir');
   assert.throws(() => run([{ path: 'alias/en.json' }]), /linked/);
 });
+test('binary handoff is byte exact and compacted JSON retains large ids and spaces', (t) => {
+  const { a, b } = copies(t);
+  const spec = { assets: [{ path: 'mesh.bin' }, { path: 'scene.json', deps: ['mesh.bin'] }] };
+  const raw = Buffer.from([0, 255, 0, 126, 1]);
+  for (const dir of [a, b]) {
+    fs.writeFileSync(dir + '/mesh.bin', raw);
+    fs.writeFileSync(dir + '/scene.json', '{ "id": 9007199254740993, "title": "one  two" }');
+  }
+  const snapshot = execute('snapshot', spec, a);
+  fs.writeFileSync(a + '/mesh.bin', Buffer.from([5, 0, 128, 255]));
+  const change = execute('send', spec, a, snapshot);
+  execute('apply', spec, b, change);
+  const { directory } = execute('build', spec, b);
+  assert.deepEqual(fs.readFileSync(directory + '/mesh.bin'), fs.readFileSync(a + '/mesh.bin'));
+  assert.equal(
+    fs.readFileSync(directory + '/scene.json', 'utf8'),
+    '{"id":9007199254740993,"title":"one  two"}\n',
+  );
+  execute('undo', spec, b, change);
+  assert.deepEqual(fs.readFileSync(b + '/mesh.bin'), raw);
+});

@@ -99,6 +99,10 @@ function report(db, { origin, zone, steps, days = [1, 7], segment = 'all', asOf 
     asOf: new Date(until).toISOString(),
     segments: Array.from(segments.values(), (g) => ({
       ...g,
+      funnel: g.funnel.map((step, i) => {
+        const entrants = i === 0 ? g.players : g.funnel[i - 1].count;
+        return { ...step, entrants, conversion: entrants ? step.count / entrants : null };
+      }),
       cohorts: Array.from(g.cohorts.values(), (c) => ({
         ...c,
         retention: c.retention.map((r) => ({
@@ -172,7 +176,9 @@ function calendar(db, action, input) {
     'Supply config or restore, preview time and optional basket',
   );
   validate(config);
-  const preview = hash(JSON.stringify({ base, restore, config, at, segment, basket }));
+  const preview = hash(
+    JSON.stringify({ base, previous: current.config, restore, config, at, segment, basket }),
+  );
   function quote(c) {
     const q = active(c, { at, segment });
     const total = basket.every((k) => Object.hasOwn(q.prices, k))

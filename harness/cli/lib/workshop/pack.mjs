@@ -23,8 +23,6 @@ export function pack(tool, destination) {
   if (tool === 'knowledge') {
     for (const recipe of recipes) {
       for (const file of recipe.sources) files.add(file);
-      if (['balance', 'production', 'prototype'].includes(recipe.stage) && recipe.type !== 'godot-3d')
-        files.add('modes/guided/templates/' + recipe.type + '/rules/default.json');
     }
   }
   if (tool === 'backend' || tool === 'liveops') files.add(lib + 'store.mjs');

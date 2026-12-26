@@ -11,7 +11,7 @@ try {
     allowPositionals: true,
     options: {
       input: { type: 'string' },
-      out: { type: 'string' },
+      ...(tool === 'backend' ? {} : { out: { type: 'string' } }),
       dir: { type: 'string' },
       ...(tool === 'collab' ? { packet: { type: 'string' } } : {}),
       json: { type: 'boolean' },
@@ -24,7 +24,8 @@ try {
         tool +
         ' ' +
         modules[tool][0].split(' ').join('|') +
-        ' [--input FILE] [--dir DIR] [--out FILE]' +
+        ' [--input FILE] [--dir DIR]' +
+        (tool === 'backend' ? '' : ' [--out FILE]') +
         (tool === 'collab' ? ' [--packet FILE]' : ''),
     );
   else {

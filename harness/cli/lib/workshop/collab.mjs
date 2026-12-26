@@ -203,6 +203,13 @@ function exchange(action, root, order, packet) {
   if (action === 'undo') fs.unlinkSync(receipt);
   return { ...review, pending: [], written };
 }
+// Strip whitespace only outside strings. Parsing and serializing can round 64-bit asset IDs.
+function compact(bytes) {
+  const text = bytes.toString('utf8');
+  return Buffer.from(
+    text.replace(/"(?:[^"\\]|\\.)*"|\s+/g, (part) => (part.startsWith('"') ? part : '')) + '\n',
+  );
+}
 function build(root, order, workspace) {
   const pointer = path.join(workspace, 'latest.json');
   let prior;
@@ -223,7 +230,7 @@ function build(root, order, workspace) {
       const p = a.path,
         bytes = read(root, p),
         source = digest(bytes);
-      const fingerprint = digest(JSON.stringify([1, a, source, a.deps.map((d) => outputs[d].fingerprint)]));
+      const fingerprint = digest(JSON.stringify([2, a, source, a.deps.map((d) => outputs[d].fingerprint)]));
       const target = path.join(dest, p);
       fs.mkdirSync(path.dirname(target), { recursive: true });
       let cache;
@@ -237,7 +244,7 @@ function build(root, order, workspace) {
       if (cache) reused.push(p);
       else {
         validate(a, bytes);
-        cache = a.validate === 'json' ? Buffer.from(JSON.stringify(JSON.parse(bytes)) + '\n') : bytes;
+        cache = a.validate === 'json' ? compact(bytes) : bytes;
         rebuilt.push(p);
       }
       fs.writeFileSync(target, cache, { flag: 'wx' });

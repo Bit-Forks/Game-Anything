@@ -1,4 +1,27 @@
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+
+// Keep diagnosis separate from acceptance. The latter still needs an in-project witness.
+const lessons = {
+  'room-management-balance':
+    'A legal sequence can still time out. Replay the same queue and insert a wrong station before the first ticket. The final service does not leave another opportunity for rework.',
+  'tower-defense-balance':
+    'A budget based on sticker price misses site surcharges. Place first and account for grants only after the wave, before testing the upgrade.',
+  'grid-tactics-prototype':
+    'A route to the current screen position may be illegal during exposure. Reserve both screen tiles and recheck the sightlines after both moves.',
+  'branching-story-production':
+    'A save containing only the current scene can fire a reward again. Persist the decision flags and the set of fired beat IDs together.',
+  'platformer-playtest':
+    'A late input just off the edge can use coyote time while a jump just before landing needs buffering. Separate those frame histories before tuning either window.',
+  'production-chain-playtest':
+    'A pair of individually feasible deliveries can compete for the same gate. Reproduce the mixed-grade order with identical pickup capacity.',
+  'racing-playtest':
+    'A lap aggregate can hide losses concentrated on one surface. Compare the sector split at the same entry speed, then replay a change to braking.',
+  'tower-defense-release':
+    'A cached consumer can survive a rule edit. Include transitive inputs in build fingerprints and keep the old release until the new inputs validate.',
+  'godot-traversal':
+    'A wider visual mesh alone leaves the character on a narrow collider. Verify an actual crossing and compare the hand-placed light after reload.',
+};
 
 const audit = 'ga project invoke --tool economy --operation audit --input recipe.json --out audit';
 const simulate = 'ga npc run --input recipe.json --out trace.json';
@@ -16,6 +39,7 @@ function card(type, stage, constraint, fault, skill, method, accept, command, so
     sources: [
       'integrations/skills/ga-' + skill + '/SKILL.md',
       'modes/guided/templates/' + type + '/' + source,
+      'modes/guided/templates/' + type + '/rules/default.json',
     ],
   };
 }
@@ -129,16 +153,29 @@ export function find(query = {}) {
   for (const k of Object.keys(query))
     if (!['type', 'stage', 'constraint', 'fault', 'text'].includes(k) || typeof query[k] !== 'string')
       throw Error('Invalid filter ' + k);
-  return recipes.filter((r) =>
-    Object.entries(query).every(([k, v]) => {
-      const target = (k === 'text' ? JSON.stringify(r) : r[k]).toLowerCase();
-      return v
-        .toLowerCase()
-        .trim()
-        .split(/\s+/)
-        .every((term) => target.includes(term));
-    }),
-  );
+  return recipes
+    .map((r) => ({ ...r, lesson: lessons[r.id] }))
+    .filter((r) =>
+      Object.entries(query).every(([k, v]) => {
+        const target = (k === 'text' ? JSON.stringify(r) : r[k]).toLowerCase();
+        return v
+          .toLowerCase()
+          .trim()
+          .split(/\s+/)
+          .every((term) => target.includes(term));
+      }),
+    )
+    .map((r) => ({
+      ...r,
+      sourceHashes: Object.fromEntries(
+        r.sources.map((file) => [
+          file,
+          createHash('sha256')
+            .update(readFileSync(new URL('../../../../' + file, import.meta.url)))
+            .digest('hex'),
+        ]),
+      ),
+    }));
 }
 export function recipe({ id, rules, tier, segment = 'all' }) {
   const item = recipes.find((r) => r.id === id);

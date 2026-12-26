@@ -75,3 +75,16 @@ test('time bounds, audience, version compare and append-only rollback', (t) => {
   assert.equal(ops('active', q).prices.fuel, 5);
   assert.equal(ops('history').length, 3);
 });
+test('a preview cannot silently overwrite a different calendar at the same revision', (t) => {
+  const one = local(t),
+    two = local(t),
+    at = '2026-12-01T00:00:00Z';
+  const change = (base, fuel) => ({ base, at, config: { prices: { fuel }, activities: [] } });
+  one('apply', one('preview', change(0, 10)));
+  two('apply', two('preview', change(0, 20)));
+  const plan = one('preview', change(1, 8));
+  assert.throws(() => two('apply', plan), /Preview/);
+  assert.equal(two('active').prices.fuel, 20);
+  one('apply', plan);
+  assert.equal(one('active').prices.fuel, 8);
+});
