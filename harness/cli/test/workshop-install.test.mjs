@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { pack } from '../lib/workshop/pack.mjs';
@@ -10,6 +11,8 @@ import { runTool } from '../../../scripts/run-tool.mjs';
 test('standalone packages install offline and run outside the repository', { timeout: 120000 }, (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ga-package-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const project = fileURLToPath(new URL('../../../games/bridge/', import.meta.url));
+  const recipe = path.join(root, 'controller.json');
   for (const tool of ['knowledge', 'npc', 'liveops', 'backend', 'collab']) {
     const dir = path.join(root, tool),
       cwd = path.join(dir, 'consumer');
@@ -33,6 +36,10 @@ test('standalone packages install offline and run outside the repository', { tim
       );
     const example = (file) => path.join(lib, 'examples', file + '.json');
     if (tool === 'knowledge') {
+      const [card] = cli('find', '--dir', project);
+      const request = path.join(root, 'request.json');
+      fs.writeFileSync(request, JSON.stringify({ id: card.id, seed: 400001 }));
+      fs.writeFileSync(recipe, JSON.stringify(cli('recipe', '--dir', project, '--input', request)));
       const [r] = cli('find', '--input', example('search'));
       assert.equal(r.id, 'grid-tactics-prototype');
       assert.ok(r.sources.every((s) => r.sourceHashes[s].length === 64));
@@ -41,6 +48,13 @@ test('standalone packages install offline and run outside the repository', { tim
         JSON.stringify(cli('recipe', '--input', example('request'))),
       );
     } else if (tool === 'npc') {
+      const args = ['--dir', project, '--trusted-package', '--input'];
+      for (const flags of [[], ['--informed']]) {
+        const result = cli('play', ...args, recipe, ...flags);
+        const recording = path.join(root, 'session.json');
+        fs.writeFileSync(recording, JSON.stringify(result));
+        assert.equal(cli('replay', ...args, recording).decisions, result.trace.length);
+      }
       assert.deepEqual(cli('run', '--input', path.join(root, 'scenario.json')).state.fired, ['ready']);
     } else if (tool === 'liveops') {
       const database = path.join(dir, 'private'),

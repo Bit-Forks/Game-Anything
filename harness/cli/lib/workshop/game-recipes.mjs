@@ -148,7 +148,7 @@ export function gameRecipe(dir, { id, seed, difficulty, split = 'heldout' }) {
     !tasks.difficulties.includes(difficulty)
   )
     throw Error('Invalid task split, seed or difficulty');
-  return {
+  return structuredClone({
     schema: 'ga.controller/1',
     project: m.id,
     task: { seed, split, difficulty },
@@ -163,5 +163,5 @@ export function gameRecipe(dir, { id, seed, difficulty, split = 'heldout' }) {
     },
     beats: [{ id: p.cue, test: p.condition, message: p.message }],
     steps: ['start', p.cue, 'won'],
-  };
+  });
 }

@@ -114,6 +114,7 @@ for (const id of Object.keys(titles))
         policy.reset?.();
         const complete = playGame(env, profile, options);
         assert.ok(complete.verdict);
+        policy.reset?.();
         const checkpoint = playGame(env, profile, {
           ...options,
           pauseAt: Math.max(1, Math.floor(complete.trace.length / 2)),
@@ -137,6 +138,18 @@ for (const id of Object.keys(titles))
           write(root + '/controller.json', profile);
           write(root + '/session.json', resumed);
           await assert.rejects(npc('play', profile, src), /trusted-package/);
+          const solo = playGame(env, profile);
+          assert.equal(replayGame(env, solo).decisions, solo.trace.length);
+          const partial = playGame(env, profile, { pauseAt: 1 });
+          const mixed = playGame(original, profile, { resume: partial, advisor: policy.act });
+          assert.equal(replayGame(env, mixed).decisions, mixed.trace.length);
+          const wrongTask = structuredClone(partial);
+          wrongTask.snapshot.task.seed++;
+          assert.throws(() => playGame(env, profile, { resume: wrongTask }), /task mismatch/);
+          const edited = knowledge('recipe', { id: card.id, seed }, build.directory);
+          edited.tree.selector[0].sequence.length = 0;
+          assert.deepEqual(knowledge('recipe', { id: card.id, seed }, build.directory), profile);
+          assert.ok(profile.tree.selector[0].sequence.length);
           const altered = structuredClone(resumed);
           altered.trace[1].hash = 'changed';
           assert.throws(() => replayGame(env, altered), /decision 2/);

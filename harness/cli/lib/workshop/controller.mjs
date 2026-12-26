@@ -78,17 +78,29 @@ function validate(env, profile) {
   check(Array.isArray(profile.steps) && profile.steps.length && profile.steps.every(tag), 'Invalid funnel');
 }
 function same(a, b) {
-  return JSON.stringify(a) === JSON.stringify(b);
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b))
+    return false;
+  const keys = Object.keys(a);
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((key) => Object.hasOwn(b, key) && same(a[key], b[key]))
+  );
 }
 export function playGame(env, profile, options = {}) {
+  return simulate(env, profile, options);
+}
+function simulate(env, profile, options, recording) {
   validate(env, profile);
   const { resume, advisor, pauseAt } = options;
-  const session = resume?.session ?? {
-    id: options.id ?? crypto.randomUUID(),
-    user: options.user ?? 'sim-' + profile.task.seed,
-    segment: options.segment ?? 'level-' + profile.task.difficulty,
-    at: options.at ?? new Date().toISOString(),
-  };
+  const session = resume
+    ? structuredClone(resume.session)
+    : {
+        id: options.id ?? crypto.randomUUID(),
+        user: options.user ?? 'sim-' + profile.task.difficulty + '-' + profile.task.seed,
+        segment: options.segment ?? 'level-' + profile.task.difficulty,
+        at: options.at ?? new Date().toISOString(),
+      };
   check(
     tag(session.id) &&
       session.id.length <= 60 &&
@@ -97,11 +109,16 @@ export function playGame(env, profile, options = {}) {
       Number.isFinite(Date.parse(session.at)),
     'Invalid simulation identity or time',
   );
-  if (resume)
+  if (resume) {
     check(
       resume.schema === 'ga.checkpoint/1' && same(resume.profile, profile),
       'Controller changed since save',
     );
+    check(
+      ['seed', 'difficulty', 'split'].every((k) => resume.snapshot?.task?.[k] === profile.task[k]),
+      'Checkpoint task mismatch',
+    );
+  }
   const trace = resume ? structuredClone(resume.trace) : [];
   let view = resume ? env.restore(resume.snapshot) : env.reset(profile.task);
   if (resume) check(trace.at(-1)?.hash === env.hash(), 'Checkpoint state mismatch');
@@ -109,7 +126,9 @@ export function playGame(env, profile, options = {}) {
   while (view.status === 'playing' && !view.truncated && trace.length < profile.maxSteps) {
     check(view.active.length === 1, 'Single active seat required');
     const { observation, legal } = view;
-    const suggested = advisor?.(structuredClone({ observation, legal }));
+    const suggested = recording
+      ? recording[trace.length]?.suggested
+      : advisor?.(structuredClone({ observation, legal }));
     check(!advisor || typeof suggested === 'string', 'Advisor must return a synchronous action id');
     const choice = choose(profile.tree, { observation, legal }, suggested);
     view = env.step({ action: choice.action });
@@ -121,7 +140,13 @@ export function playGame(env, profile, options = {}) {
       hash: env.hash(),
     });
     if (pauseAt === trace.length && !view.terminated && !view.truncated)
-      return { schema: 'ga.checkpoint/1', session, profile, trace, snapshot: env.snapshot() };
+      return {
+        schema: 'ga.checkpoint/1',
+        session,
+        profile: structuredClone(profile),
+        trace,
+        snapshot: env.snapshot(),
+      };
   }
   const verdict = env.verify(),
     events = [];
@@ -148,14 +173,14 @@ export function playGame(env, profile, options = {}) {
   event(verdict?.outcome ?? 'cutoff');
   return {
     schema: 'ga.session/1',
-    profile,
+    profile: structuredClone(profile),
     game: env.identity,
     session,
     trace,
     verdict,
     origin: 'simulation',
     project: profile.project,
-    steps: profile.steps,
+    steps: [...profile.steps],
     zone: 'UTC',
     events,
   };
@@ -165,15 +190,22 @@ export function replayGame(env, recording) {
     recording.schema === 'ga.session/1' && same(recording.game, env.identity),
     'Incompatible game revision',
   );
-  let index = 0;
-  const result = playGame(env, recording.profile, {
-    ...recording.session,
-    advisor: () => recording.trace[index++]?.suggested,
-  });
+  check(Array.isArray(recording.trace), 'Missing recorded decisions');
+  const result = simulate(
+    env,
+    recording.profile,
+    {
+      id: recording.session.id,
+      at: recording.session.at,
+      user: recording.session.user,
+      segment: recording.session.segment,
+    },
+    recording.trace,
+  );
   const first = result.trace.findIndex((r, i) => !same(r, recording.trace[i]));
   check(first < 0, 'Diverged at decision ' + (first + 1));
   check(same(result, recording), 'Diverged at final outcome or event log');
-  return { verified: true, decisions: index, verdict: result.verdict };
+  return { verified: true, decisions: result.trace.length, verdict: result.verdict };
 }
 export async function gameCommand(action, input, dir, trusted, informed) {
   check(dir && trusted, 'Use --dir PROJECT --trusted-package to execute local game rules');
@@ -196,6 +228,7 @@ export async function gameCommand(action, input, dir, trusted, informed) {
       'Expected a reviewed agents/informed.mjs',
     );
     const policy = await import(pathToFileURL(file).href);
+    check(typeof policy.act === 'function', 'Expected agents/informed.mjs to export act');
     await policy.reset?.(input.task.seed);
     return playGame(env, input, { advisor: policy.act });
   } finally {
