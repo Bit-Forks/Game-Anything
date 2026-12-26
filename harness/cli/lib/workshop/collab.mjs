@@ -23,7 +23,9 @@ function graph({ assets }) {
   for (const { path: p, deps = [], validate } of assets) {
     check(
       typeof p === 'string' &&
-        p.split('/').every((part) => /^[\p{L}\p{N}_-][\p{L}\p{N}_. -]*$/u.test(part) && !/[. ]$/.test(part)),
+        p
+          .split('/')
+          .every((part) => /^[\p{L}\p{N}_-][\p{L}\p{N}_. ()-]*$/u.test(part) && !/[. ]$/.test(part)),
       'Unsafe asset path ' + p,
     );
     const key = p.normalize().toLowerCase();

@@ -215,7 +215,7 @@ export function execute(action, input, dir) {
     db.exec(`CREATE TABLE IF NOT EXISTS events(origin TEXT,id TEXT,user TEXT,event TEXT,segment TEXT,time INTEGER,PRIMARY KEY(origin,id));
  CREATE INDEX IF NOT EXISTS chronology ON events(origin,time,id);
  CREATE TABLE IF NOT EXISTS calendar(version INTEGER PRIMARY KEY,created TEXT,restored INTEGER,config TEXT);`);
-    if (input.schema === 'ga.session/1')
+    if (['ga.session/1', 'ga.browser-session/1'].includes(input.schema))
       check(
         input.origin === 'simulation' && input.project === input.game?.id && name(input.project),
         'Invalid simulation origin or project',

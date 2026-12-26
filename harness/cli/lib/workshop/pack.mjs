@@ -20,11 +20,13 @@ export function pack(tool, destination) {
     lib + 'README.md',
   ]);
   const exports = { '.': './' + entry };
-  if (tool === 'knowledge' || tool === 'collab') files.add(lib + 'game-files.mjs');
+  if (['knowledge', 'npc', 'collab'].includes(tool)) files.add(lib + 'game-files.mjs');
+  if (['knowledge', 'npc'].includes(tool)) files.add(lib + 'browser-recipes.mjs');
   if (tool === 'npc') {
     exports['./env'] = './harness/cli/lib/env.mjs';
     for (const p of [
       lib + 'controller.mjs',
+      lib + 'browser-games.mjs',
       lib + 'strategies.mjs',
       ...['genetics', 'orbit', 'objection', 'pharma', 'triage'].map(
         (id) => 'games/' + id + '/agents/informed.mjs',

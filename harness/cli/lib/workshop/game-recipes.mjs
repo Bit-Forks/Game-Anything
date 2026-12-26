@@ -1,3 +1,4 @@
+import { browserProfile } from './browser-recipes.mjs';
 import { playbooks } from './playbooks.mjs';
 import { createHash } from 'node:crypto';
 import { gameFiles } from './game-files.mjs';
@@ -152,10 +153,14 @@ function inspect(dir) {
 }
 export function projectCards(dir) {
   const result = inspect(dir);
-  return result ? [result.card] : [];
+  return result ? [result.card] : [browserProfile(dir)].filter(Boolean);
 }
 export function gameRecipe(dir, { id, seed, difficulty, scenario, strategy = 'game', split = 'heldout' }) {
   const data = inspect(dir);
+  if (!data) {
+    const browser = browserProfile(dir, { id, seed });
+    if (browser) return browser;
+  }
   if (!data || data.card.id !== id) throw Error('No matching game profile. Run knowledge find --dir PROJECT');
   const { m, profile: p } = data;
   const tasks = m.env.tasks;

@@ -72,6 +72,10 @@ test('asset graph rejects missing dependencies, aliases and paths outside the pr
   assert.throws(() => run([{ path: 'a', deps: ['missing'] }]), /Undeclared/);
   assert.throws(() => run([{ path: 'a', deps: ['a'] }]), /cycle/);
   assert.throws(() => run([{ path: '../x' }]), /Unsafe/);
+  fs.writeFileSync(path.join(b, 'portrait_(cropped).jpg'), 'photo');
+  assert.doesNotThrow(() => run([{ path: 'portrait_(cropped).jpg' }]));
+  for (const bad of ['art/../(cropped).jpg', 'art/./a', '(tmp)/a', 'img/a;cmd', 'art/a.', 'img/a\\b'])
+    assert.throws(() => run([{ path: bad }]), /Unsafe/);
   assert.throws(() => run([{ path: 'a' }, { path: 'A' }]), /Duplicate/);
   fs.symlinkSync('i18n', b + '/alias', 'dir');
   assert.throws(() => run([{ path: 'alias/en.json' }]), /linked/);
