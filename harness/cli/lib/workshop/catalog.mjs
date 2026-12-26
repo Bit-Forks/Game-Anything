@@ -17,7 +17,7 @@ export const workshopCommands = Object.fromEntries(
     [
       '<action>',
       description,
-      'input= dir= out= json',
+      key === 'collab' ? 'input= dir= out= packet= json' : 'input= dir= out= json',
       actions +
         '. Pass --input FILE for JSON, --out FILE for a new receipt. Use --dir for private state or the collaboration project.',
     ],

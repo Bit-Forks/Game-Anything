@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { execute } from '../lib/workshop/collab.mjs';
+
+const json = (p) => JSON.parse(fs.readFileSync(p));
+const example = json(new URL('../lib/workshop/examples/garden.json', import.meta.url));
+function copies(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ga-team-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const a = path.join(root, 'art'),
+    b = path.join(root, 'build');
+  for (const dir of [a, b])
+    fs.cpSync(new URL('../../../games/garden/game/', import.meta.url), dir, { recursive: true });
+  return { a, b };
+}
+test('two working copies, conflicting edits, shared dependency, idempotent handoff and selective undo', (t) => {
+  const { a, b } = copies(t);
+  const snapshot = execute('snapshot', example, a);
+  fs.appendFileSync(a + '/game.css', '\ncanvas { cursor: pointer }');
+  fs.appendFileSync(a + '/index.html', '\n<!-- art -->');
+  const packet = execute('send', example, a, snapshot);
+  const run = (op) => execute(op, example, b, packet);
+  assert.throws(() => run('undo'), /No local/);
+  const original = fs.readFileSync(b + '/core.js');
+  fs.appendFileSync(b + '/core.js', '\n// editor change');
+  assert.deepEqual(run('check').conflicts, ['core.js']);
+  assert.throws(() => run('apply'), /Conflict/);
+  assert.equal(fs.readFileSync(b + '/index.html', 'base64'), snapshot.files['index.html']);
+  fs.writeFileSync(b + '/core.js', original);
+  fs.copyFileSync(a + '/game.css', b + '/game.css');
+  assert.deepEqual(run('apply').written, ['index.html']);
+  assert.deepEqual(run('apply').written, []);
+  fs.appendFileSync(b + '/index.html', '<!-- hand -->');
+  assert.throws(() => run('undo'), /Conflict/);
+  assert.match(fs.readFileSync(b + '/index.html', 'utf8'), /hand/);
+  fs.copyFileSync(a + '/index.html', b + '/index.html');
+  assert.deepEqual(run('undo').written, ['index.html']);
+  assert.equal(fs.readFileSync(b + '/index.html', 'base64'), snapshot.files['index.html']);
+  assert.match(fs.readFileSync(b + '/game.css', 'utf8'), /cursor: pointer/);
+  packet.changes[0].after = '';
+  assert.throws(() => run('apply'), /Packet changed/);
+});
+test('incremental release, failed rebuild, recovery and corrupt cache', (t) => {
+  const { b } = copies(t),
+    build = () => execute('build', example, b);
+  const first = build();
+  assert.equal(first.rebuilt.length, 11);
+  fs.appendFileSync(b + '/game.css', '\ncanvas{cursor:auto}');
+  const second = build();
+  assert.deepEqual(second.rebuilt, ['game.css', 'index.html']);
+  assert.equal(second.reused.length, 9);
+  const file = b + '/i18n/en.json',
+    source = json(file);
+  fs.writeFileSync(file, '{"bad":');
+  assert.throws(build, /Invalid JSON/);
+  assert.equal(json(b + '/.ga-workspace/latest.json').release, second.release);
+  assert.deepEqual(json(second.directory + '/i18n/en.json'), source);
+  fs.writeFileSync(file, JSON.stringify({ ...source, extra: 'test' }));
+  const fixed = build();
+  assert.deepEqual(fixed.rebuilt, ['i18n/en.json', 'index.html']);
+  fs.writeFileSync(fixed.directory + '/garden.js', 'corrupt');
+  assert.deepEqual(build().rebuilt, ['garden.js']);
+  fs.appendFileSync(b + '/garden.js', '\nconst invalid =');
+  assert.throws(build, /Invalid module/);
+});
+test('asset graph rejects missing dependencies, aliases and paths outside the project', (t) => {
+  const { b } = copies(t);
+  const run = (assets) => execute('snapshot', { assets }, b);
+  assert.throws(() => run([{ path: 'a', deps: ['missing'] }]), /Undeclared/);
+  assert.throws(() => run([{ path: 'a', deps: ['a'] }]), /cycle/);
+  assert.throws(() => run([{ path: '../x' }]), /Unsafe/);
+  assert.throws(() => run([{ path: 'a' }, { path: 'A' }]), /Duplicate/);
+  fs.symlinkSync('i18n', b + '/alias', 'dir');
+  assert.throws(() => run([{ path: 'alias/en.json' }]), /linked/);
+});
