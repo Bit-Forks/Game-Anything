@@ -1,3 +1,4 @@
+import { playbooks } from './playbooks.mjs';
 // Static, reviewed public-view planners from this distribution. Never import a path supplied by a recipe.
 import { act as breeder } from '../../../../games/genetics/agents/informed.mjs';
 import { act as flight } from '../../../../games/orbit/agents/informed.mjs';
@@ -52,7 +53,9 @@ function grid(o, has, { reserve }) {
         return Math.min(l.fuse - loads[i][k], o.main - total) - demand(e, t);
       }),
     );
-    if (room >= reserve && room > margin) {
+    // A refusal spends three patience immediately. Keep a surge buffer only while the town can afford one.
+    const buffer = o.patience <= 3 * o.pending.length || o.tick >= 7 ? 0 : reserve;
+    if (room >= buffer && room > margin) {
       margin = room;
       best = verb + l.id;
     }
@@ -291,11 +294,17 @@ const policies = {
   desk,
   salvage,
 };
+const defaults = new Map(playbooks.map(({ fallback: [{ policy }] }) => [policy.name, policy.settings]));
 export function decide({ name, settings }, view, available) {
+  const expected = defaults.get(name);
   if (
     !Object.hasOwn(policies, name) ||
     !settings ||
-    !Object.values(settings).every((v) => Number.isFinite(v) || typeof v === 'boolean')
+    !expected ||
+    Object.keys(settings).length !== Object.keys(expected).length ||
+    !Object.entries(expected).every(([key, value]) =>
+      typeof value === 'number' ? Number.isFinite(settings[key]) : typeof settings[key] === 'boolean',
+    )
   )
     throw Error('Invalid policy or settings');
   if (

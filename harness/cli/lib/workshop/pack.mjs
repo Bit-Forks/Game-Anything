@@ -28,6 +28,7 @@ export function pack(tool, destination) {
       lib + 'controller.mjs',
       lib + 'browser-games.mjs',
       lib + 'strategies.mjs',
+      lib + 'playbooks.mjs',
       ...['genetics', 'orbit', 'objection', 'pharma', 'triage'].map(
         (id) => 'games/' + id + '/agents/informed.mjs',
       ),

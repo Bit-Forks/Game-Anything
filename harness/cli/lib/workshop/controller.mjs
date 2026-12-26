@@ -214,12 +214,55 @@ export function replayGame(env, recording) {
   check(same(result, recording), 'Diverged at final outcome or event log');
   return { verified: true, decisions: result.trace.length, verdict: result.verdict };
 }
-export async function gameCommand(action, input, dir, trusted, informed) {
+// Compare only after both traces have replayed against the same rules and task.
+// Capture the public view before the fork. Later observations may no longer be comparable.
+export function compareGames(env, control, candidate) {
+  check(
+    control?.schema === 'ga.session/1' && candidate?.schema === 'ga.session/1',
+    'Use two recorded game sessions. Pass the control as --packet',
+  );
+  check(
+    same(control.profile.task, candidate.profile.task),
+    'Compare the same seed, split, difficulty and scenario',
+  );
+  const before = replayGame(env, control);
+  const after = replayGame(env, candidate);
+  const count = Math.min(before.decisions, after.decisions);
+  let i = 0;
+  while (i < count && control.trace[i].action === candidate.trace[i].action) i++;
+  let firstChange = null;
+  if (i < count || before.decisions !== after.decisions) {
+    let view = env.reset(candidate.profile.task);
+    for (let j = 0; j < i; j++) view = env.step({ action: control.trace[j].action });
+    firstChange = {
+      decision: i + 1,
+      observation: view.observation,
+      legal: view.legal.map((a) => a.id),
+      before: control.trace[i]?.action ?? null,
+      after: candidate.trace[i]?.action ?? null,
+    };
+  }
+  const delta = {};
+  for (const [k, v] of Object.entries(after.verdict?.metrics ?? {})) {
+    const prior = before.verdict?.metrics?.[k];
+    if (Number.isFinite(v) && Number.isFinite(prior)) delta[k] = v - prior;
+  }
+  return {
+    project: env.identity.id,
+    task: candidate.profile.task,
+    firstChange,
+    before,
+    after,
+    metricChanges: delta,
+  };
+}
+export async function gameCommand(action, input, dir, trusted, informed, packet) {
   check(dir && trusted, 'Use --dir PROJECT --trusted-package to execute local game rules');
   const { loadEnv } = await import('../env.mjs');
   const env = await loadEnv(dir);
   try {
     if (action === 'replay') return replayGame(env, input);
+    if (action === 'compare') return compareGames(env, packet, input);
     if (!informed) return playGame(env, input);
     // Only an explicit CLI option may opt into reviewed host code. No path from the recipe is executed.
     const { realpath, lstat } = await import('node:fs/promises');

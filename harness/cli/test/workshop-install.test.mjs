@@ -71,6 +71,7 @@ test('standalone packages install offline and run outside the repository', { tim
         const recording = path.join(root, 'session.json');
         fs.writeFileSync(recording, JSON.stringify(result));
         assert.equal(cli('replay', ...args, recording).decisions, result.trace.length);
+        assert.equal(cli('compare', ...args, recording, '--packet', recording).firstChange, null);
       }
       assert.deepEqual(cli('run', '--input', path.join(root, 'scenario.json')).state.fired, ['ready']);
     } else if (tool === 'liveops') {

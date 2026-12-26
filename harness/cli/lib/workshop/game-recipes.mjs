@@ -1,5 +1,5 @@
 import { browserProfile } from './browser-recipes.mjs';
-import { playbooks } from './playbooks.mjs';
+import { playbooks, diagnostics } from './playbooks.mjs';
 import { createHash } from 'node:crypto';
 import { gameFiles } from './game-files.mjs';
 
@@ -133,6 +133,7 @@ function inspect(dir) {
         .digest('hex'),
     ]),
   );
+  const policy = profile.fallback[0]?.policy;
   const card = {
     id: m.id + '-session',
     type: typeof m.genre === 'string' ? m.genre : (m.genre?.en ?? m.id),
@@ -140,7 +141,14 @@ function inspect(dir) {
     constraint: 'single seat, public observations, discrete actions',
     fault: profile.fault,
     method: profile.method,
-    lesson: profile.message,
+    lesson: policy ? diagnostics[policy.name] : profile.message,
+    ...(policy && {
+      policy: policy.name,
+      parameters: Object.keys(policy.settings),
+      compare: 'Use strategy probe with the same task. Compare verified recordings with ga npc compare.',
+    }),
+    difficulties: [...env.tasks.difficulties],
+    scenarios: [...(env.tasks.scenarios ?? [])],
     accept: profile.accept,
     command: 'ga npc play --dir PROJECT --trusted-package --input recipe.json --out session.json',
     advisor: ['agents/informed.mjs', 'agents/warden.mjs'].includes(m.baselines?.informed)
@@ -159,6 +167,11 @@ export function gameRecipe(dir, { id, seed, difficulty, scenario, strategy = 'ga
   const data = inspect(dir);
   if (!data) {
     const browser = browserProfile(dir, { id, seed });
+    if (
+      browser &&
+      (difficulty !== undefined || scenario !== undefined || split !== 'heldout' || strategy !== 'game')
+    )
+      throw Error('Browser recipes use seed and editable settings only');
     if (browser) return browser;
   }
   if (!data || data.card.id !== id) throw Error('No matching game profile. Run knowledge find --dir PROJECT');

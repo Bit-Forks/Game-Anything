@@ -46,7 +46,7 @@ For example, write `{"id":"room-management-balance"}` to request.json. Run `ga k
 
 ## Run a controller on an existing game
 
-From the checkout, choose a reviewed game directory. The full package includes a subset of game files. Use a separate source checkout for project agents. Discovery reads files without executing them. Review the game before passing `--trusted-package`. Adding `--informed` imports the project's declared `agents/informed.mjs` **as host code with your permissions**. Omit that option to run just the authored tree.
+From the checkout, choose a reviewed game directory. The full package includes a subset of game files. Use a separate source checkout for project agents. Discovery reads files without executing them. Review the game before passing `--trusted-package`. Adding `--informed` imports the project's declared `agents/informed.mjs` or `agents/warden.mjs` **as host code with your permissions**. Omit that option to run just the authored tree.
 
 ~~~sh
 game=games/glider
@@ -61,7 +61,7 @@ ga liveops report --dir "$trial/ops" --input "$trial/session.json"
 ga collab manifest --dir "$game" --out "$trial/assets.json"
 ~~~
 
-Discovery targets single-seat v1 games with parameterless actions and a held-out seed range. Set `split`, `seed` and `difficulty` in the request. Four observation and action signatures cover bridge construction, soaring, crate sorting and signal timing. Other compatible games get a smoke test in manifest order. Expect losses or loops with a generic tree. To tune a strategy, change one decision, rerun the same task with a new output file and compare the first changed action and final verifier metrics.
+For single-seat v1 environments with parameterless actions, set `split`, `seed`, `difficulty` and optionally `scenario` in the request. Discovery lists valid scenarios and difficulties. Seventeen playbooks match public actions and fields. Unmatched compatible games get a smoke test in manifest order. It may lose or loop. Request `"strategy":"probe"` to reproduce that baseline on any supported environment.
 
 Edit the `ga.controller/1` tree before play. A selector tries branches in order. Put tests before the terminal action in a sequence. For example, `{"sequence":[{"test":["arrival","gt",120]},{"action":"faster"}]}` accelerates only with a positive arrival margin and a legal action. Tests support `eq`, `lt`, `gt`, dotted paths and field operands such as `{"field":"keys.-1"}` for the last key. An unavailable action or missing advisor falls through. Keep a legal fallback. Beats fire once after an action. Edit `steps` to track them in a funnel.
 
@@ -92,7 +92,64 @@ async function saveAndResume(project, profile, client, reader = client) {
 
 For a custom advisor pass `advisor({observation,legal})` in the options. Return a synchronous action ID. Save any private advisor memory separately and restore it before continuing. The checkpoint covers game and controller state. On a conflict, load and reconcile the current revision before writing. A changed task or tree requires a fresh run.
 
-Reproduce the source integration test with disposable work copies. The five paired projects use their reviewed agents. The extended sweep adds thirteen games without agent imports. Set `GA_WORKSHOP_BROWSER=1` for optional headless Chromium subtitle and per-step hash checks in both languages on the five paired builds. Use an existing local browser installation compatible with the harness.
+### Compare game strategies
+
+For the thirteen policies below, run without `--informed` to exercise the built-in rules. Edit the generated `policy.settings` object, leave other settings fixed and compare matching seeds. A project advisor placed earlier in the selector takes precedence when explicitly enabled. The installed tools reuse reviewed functions from this distribution for genetics, objection, orbit, pharma and triage. These five imports are fixed at build time. No path in a recipe can load a strategy module.
+
+| Project | Knob | What to check |
+| --- | --- | --- |
+| circuits | reserve | Lit ticks, blown fuses and remaining patience during surges |
+| ecology | herd, buffer | Survival across dry seasons and snow |
+| genetics | reserve, confirm | Filled orders and time left for a second check. Report the randomized shuffled scenario separately |
+| hanzi | rhymeWeight | Served count, walkouts and compound exceptions |
+| harmony | depth, 1–3 | Cadences and lost streaks when shortening the visible horizon |
+| monetary | feedback, damping | Landing and broken promises before score. Early termination can preserve score |
+| objection | readUntilDecision | Compare both case scenarios and the first misclassified prompt |
+| orbit | warpMargin | Cargo delivered, arrival minute and fuel saved |
+| os-clinic | deadline | Jobs lost, concurrent ticks and memory swaps |
+| pharma | lookahead | Simulated meter coverage and crash flag |
+| reaction | maxDial, 1–8 | Orders filled, waste and rent coverage |
+| triage | inspectAll | Game queue delays and correctly classified tokens |
+| wreck-it | wallBonus | Quota and accepted finish. Check real physics separately |
+
+These are game mechanics only. The following example verifies both recordings and shows the first action difference, public observation, legal choices, terminal outcomes and metric deltas. The comparison refuses mixed tasks or game revisions. Use the SDK equivalent `compareGames(env, control, candidate)` for structured results.
+
+~~~sh
+trial=$(mktemp -d)
+game=games/monetary
+for variant in probe game; do
+  printf '{"id":"monetary-session","strategy":"%s","seed":400100}\n' "$variant" > "$trial/request-$variant.json"
+  ga knowledge recipe --dir "$game" --input "$trial/request-$variant.json" --out "$trial/$variant.json"
+  ga npc play --trusted-package --dir "$game" --input "$trial/$variant.json" --out "$trial/$variant-run.json"
+done
+ga npc compare --dir "$game" --trusted-package --input "$trial/game-run.json" --packet "$trial/probe-run.json"
+~~~
+
+Run `GA_POLICY_RESULTS="$(mktemp -d)" node --test harness/cli/test/workshop-policies.test.mjs` from the reviewed checkout to compare the probe, repository advisor and built-in policy at 20 default tasks and 12 challenge tasks per game. The challenge uses the last difficulty and, where available, the last alternate scenario. Inspect the per-seed rows. Passing the runner means the decisions were evaluated, including losses.
+
+### Browser games without an environment
+
+Use a local Chromium installation compatible with the full game-anything package. A standalone NPC consumer also needs the full package installed alongside it for the browser runtime. Use the game directory from your checkout. Discovery reads the entry and listed source files. A changed source hash requires a new recipe.
+
+~~~sh
+trial=$(mktemp -d)
+game=games/garden
+ga knowledge find --dir "$game"
+printf '%s\n' '{"id":"garden-session","seed":17}' > "$trial/request.json"
+ga knowledge recipe --dir "$game" --input "$trial/request.json" --out "$trial/profile.json"
+ga npc play --trusted-package --dir "$game" --input "$trial/profile.json" --out "$trial/record.json"
+ga npc replay --trusted-package --dir "$game" --input "$trial/record.json"
+~~~
+
+Edit `settings` in the generated browser profile. Garden uses shortest pours, relay uses the radio and steering controls, and sky sends aim keys and advances flight frames. Brushwalk checks a twelve-painting loop with no win state. Reef completes six rounds by retrying with visual feedback. It does not test sound recognition. Sunset-run predicts inputs using the original race kernel, drives the page and checks the result screen. Change direction to -1 for the mirrored course. Preview is 1–10 simulation intervals.
+
+Browser runs use an isolated local page, block external requests and skip media files. Reef fixes the page random stream and both reef and sunset-run use a controlled frame clock. Only reef and relay use the seed for gameplay. Replay reruns the controller and compares the entire record. Save the completed record for replay and use its simulation events directly with LiveOps. Mid-session checkpoints and paired environment comparison require a v1 environment.
+
+Run `GA_BROWSER_GAME_RESULTS="$(mktemp -d)" node --test harness/cli/test/workshop-browser-games.test.mjs` for all six built games, including HTTP record transfer and event deduplication. Omit the variable to run discovery and trust boundary checks only.
+
+### Combined tests
+
+Reproduce the source integration test with disposable work copies. The five paired projects use their reviewed agents. The extended sweep adds thirteen games using their built-in policies. Set `GA_WORKSHOP_BROWSER=1` for optional headless Chromium subtitle and per-step hash checks in both languages on the five paired builds. Use an existing local browser installation compatible with the harness.
 
 ~~~sh
 out=$(mktemp -d)

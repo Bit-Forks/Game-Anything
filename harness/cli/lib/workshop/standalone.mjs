@@ -14,7 +14,7 @@ try {
       ...(tool === 'backend' ? {} : { out: { type: 'string' } }),
       dir: { type: 'string' },
       ...(tool === 'npc' ? { 'trusted-package': { type: 'boolean' }, informed: { type: 'boolean' } } : {}),
-      ...(tool === 'collab' ? { packet: { type: 'string' } } : {}),
+      ...(['collab', 'npc'].includes(tool) ? { packet: { type: 'string' } } : {}),
       json: { type: 'boolean' },
       help: { type: 'boolean' },
     },
@@ -27,7 +27,11 @@ try {
         modules[tool][0].split(' ').join('|') +
         ' [--input FILE] [--dir DIR]' +
         (tool === 'backend' ? '' : ' [--out FILE]') +
-        (tool === 'collab' ? ' [--packet FILE]' : tool === 'npc' ? ' [--trusted-package] [--informed]' : ''),
+        (tool === 'collab'
+          ? ' [--packet FILE]'
+          : tool === 'npc'
+            ? ' [--trusted-package] [--informed] [--packet FILE]'
+            : ''),
     );
   else {
     if (positionals.length !== 1) throw Error('Supply a single action. See --help.');

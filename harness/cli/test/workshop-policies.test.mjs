@@ -38,8 +38,8 @@ for (const [id, fault] of Object.entries(projects))
       : undefined;
     const rows = [];
     const trials = output ? 20 : 1;
-    for (let i = 0; i < trials + (output ? 4 : 0); i++) {
-      const seed = 400100 + i;
+    for (let i = 0; i < trials + (output ? 12 : 0); i++) {
+      const seed = (output ? 400700 : 400100) + i;
       const request = { id: card.id, seed };
       if (i >= trials) {
         request.difficulty = tasks.difficulties.at(-1);
@@ -48,6 +48,7 @@ for (const [id, fault] of Object.entries(projects))
       const p = knowledge('recipe', request, dir);
       const s = playGame(env, p);
       assert.ok(s.verdict, id + ' cutoff at ' + seed);
+      if (!output) assert.equal(s.verdict.success, true, id + ' failed the reference task');
       assert.ok(s.trace.some((r) => r.source === 'policy'));
       if (i === 0 || i === trials) {
         assert.ok(replayGame(env, JSON.parse(JSON.stringify(s))).verified);
@@ -77,3 +78,28 @@ for (const [id, fault] of Object.entries(projects))
         flag: 'wx',
       });
   });
+
+test('paired review checks task and replay before explaining the first differing action', async (t) => {
+  const { compareGames } = await import('../lib/workshop/npc.mjs');
+  const dir = fileURLToPath(new URL('monetary/', games));
+  const env = await loadEnv(dir);
+  t.after(() => env.close());
+  const request = { id: 'monetary-session', seed: 400100 };
+  const profile = knowledge('recipe', request, dir);
+  const s = playGame(env, profile);
+  const control = playGame(env, knowledge('recipe', { ...request, strategy: 'probe' }, dir));
+  const review = compareGames(env, control, s);
+  assert.equal(review.after.verdict.success, true);
+  assert.equal(review.before.verdict.success, false);
+  assert.ok(review.firstChange.legal.includes(review.firstChange.after));
+  assert.equal(review.firstChange.observation.stage, 'decide');
+  assert.equal(compareGames(env, s, s).firstChange, null);
+  assert.throws(
+    () => compareGames(env, s, playGame(env, { ...profile, task: { ...profile.task, seed: 400101 } })),
+    /same seed/,
+  );
+  control.trace[0].hash = 'edited';
+  assert.throws(() => compareGames(env, control, s), /decision 1/);
+  profile.tree.selector[1].policy.settings.typo = 42;
+  assert.throws(() => playGame(env, profile), /Invalid policy/);
+});
