@@ -7,8 +7,10 @@ Choose the smallest relevant tool. Start with `ga knowledge find` or a JSON filt
 
 Use the installed harness at harness/cli/lib/workshop for the README, SDK modules and examples. Each command has --help. Keep local state outside the game in a private directory. Prefer a new output file for each attempt.
 
+- In a game checkout use `ga knowledge find --dir PROJECT` and pass that directory again for recipe generation. Edit the resulting tree and story beats. A generic controller checks integration and may lose. Compare actual verifier metrics under the same seed.
+- Review the game before `ga npc play --dir PROJECT --trusted-package --input recipe.json --out session.json`. Only add `--informed` after separately reviewing agents/informed.mjs, which runs with host permissions. Replay the session with the same project and trust flag. Pass the recording directly to LiveOps ingest and report as simulation.
 - Use ga-npc-behavior for design, then `ga npc run` and `ga npc replay` with a saved trace. Test a blocked goal and save/resume before accepting a narrative change.
 - Use `ga liveops ingest` and `report` with pseudonymous events and an explicit origin. Preserve time zone, cutoff and cohort denominators. Preview and review a calendar change before apply or rollback.
 - Use `ga backend serve` on loopback or attach trusted ga-online rules with the SDK. Never put passwords or bearer tokens in artifacts. Verify with two clients, a stale revision and a retry after restart.
-- For team changes capture `ga collab snapshot` before editing. Use send, check, apply, then build. Read conflicts before writing. Prefer a new handoff over overwriting a manual edit. Undo only local writes.
+- For game packages start with `ga collab manifest --dir PROJECT` and review dependencies. For team changes capture `ga collab snapshot` before editing. Use send, check, apply, then build. Read conflicts before writing. Prefer a new handoff over overwriting a manual edit. Undo only local writes.
 - Run examples/combine.mjs with a new private directory for a combined simulation. Report real artifacts, failed checks and simulator limits separately.

@@ -205,7 +205,11 @@ for (const id of [...Object.keys(titles), ...extra])
       const funnel = analytics.segments[0].funnel;
       assert.equal(funnel[0].count, seeds.length);
       const rewards = await challenge({ db, at, session, a, b, teammate: client(server.url) });
-      const summary = { id, build, rounds, analytics, rewards };
+      const browser =
+        process.env.GA_WORKSHOP_BROWSER === '1' && titles[id]
+          ? await verifyRelease(build.directory, session)
+          : undefined;
+      const summary = { id, build, rounds, analytics, rewards, browser };
       write(root + '/result.json', summary);
       assert.equal(funnel.at(-1).count, rounds.filter((r) => r.result.success).length);
     },
@@ -284,4 +288,46 @@ async function challenge({ db, at, session, a, b, teammate }) {
     friend,
     returns,
   };
+}
+
+// Exercise the actual bilingual build through the harness, including losing recordings.
+async function verifyRelease(dir, { profile, trace, verdict }) {
+  const { loadPackage, openBrowser, openGame, serve: host } = await import('../../core/runtime.mjs');
+  const pkg = loadPackage(dir);
+  const browser = await openBrowser('chromium');
+  const checks = [];
+  let server;
+  try {
+    server = await host(dir);
+    for (const lang of ['en', 'zh-CN']) {
+      const game = await openGame(browser, pkg, server.base, { lang, seed: profile.task.seed });
+      try {
+        assert.ok(game.agentReady, game.readinessError);
+        const subtitle = read(path.join(dir, 'game/i18n', lang + '.json')).subtitle;
+        const found = await game.page.locator('[data-i18n="subtitle"]').first().textContent();
+        assert.equal(found, subtitle);
+        const status = await game.page.evaluate(
+          ({ task, trace }) => {
+            const api = window.__GA__;
+            api.reset(task);
+            for (const [i, row] of trace.entries()) {
+              if (!api.step(row.action) || window.__GA_AGENTS__.hash(api.state()) !== row.hash)
+                throw Error('Browser diverged at decision ' + (i + 1));
+            }
+            return api.status();
+          },
+          { task: profile.task, trace },
+        );
+        assert.equal(status, verdict.outcome);
+        assert.deepEqual(game.errors, []);
+        checks.push({ lang, subtitle, status, decisions: trace.length });
+      } finally {
+        await game.context.close();
+      }
+    }
+    return checks;
+  } finally {
+    await browser.close();
+    await server?.close();
+  }
 }

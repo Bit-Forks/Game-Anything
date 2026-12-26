@@ -44,6 +44,63 @@ Omit the find input to list the library. Filter by type, stage, constraint, faul
 
 For example, write `{"id":"room-management-balance"}` to request.json. Run `ga knowledge recipe --input request.json --out recipe.json`, then `ga project invoke --tool economy --operation audit --input recipe.json --out audit`. Read audit/audit.json and ledger.csv. Time lost to one early mistake can change the ability to complete later orders even when opening budgets look similar. Verify the route in play. The Godot recipe targets the supplied Harbor anchors only. Follow the project README for apply, trusted headless traversal and revert.
 
+## Run a controller on an existing game
+
+From the checkout, choose a reviewed game directory. The full package includes a subset of game files. Use a separate source checkout for project agents. Discovery reads files without executing them. Review the game before passing `--trusted-package`. Adding `--informed` imports the project's declared `agents/informed.mjs` **as host code with your permissions**. Omit that option to run just the authored tree.
+
+~~~sh
+game=games/glider
+trial=$(mktemp -d)
+ga knowledge find --dir "$game"
+printf '%s\n' '{"id":"glider-session","seed":400001}' > "$trial/request.json"
+ga knowledge recipe --dir "$game" --input "$trial/request.json" --out "$trial/controller.json"
+ga npc play --dir "$game" --trusted-package --informed --input "$trial/controller.json" --out "$trial/session.json"
+ga npc replay --dir "$game" --trusted-package --input "$trial/session.json"
+ga liveops ingest --dir "$trial/ops" --input "$trial/session.json"
+ga liveops report --dir "$trial/ops" --input "$trial/session.json"
+ga collab manifest --dir "$game" --out "$trial/assets.json"
+~~~
+
+Discovery targets single-seat v1 games with parameterless actions and a held-out seed range. Set `split`, `seed` and `difficulty` in the request. Four observation and action signatures cover bridge construction, soaring, crate sorting and signal timing. Other compatible games get a smoke test in manifest order. Expect losses or loops with a generic tree. To tune a strategy, change one decision, rerun the same task with a new output file and compare the first changed action and final verifier metrics.
+
+Edit the `ga.controller/1` tree before play. A selector tries branches in order. Put tests before the terminal action in a sequence. For example, `{"sequence":[{"test":["arrival","gt",120]},{"action":"faster"}]}` accelerates only with a positive arrival margin and a legal action. Tests support `eq`, `lt`, `gt`, dotted paths and field operands such as `{"field":"keys.-1"}` for the last key. An unavailable action or missing advisor falls through. Keep a legal fallback. Beats fire once after an action. Edit `steps` to track them in a funnel.
+
+Replay uses recorded suggestions without importing the project agent. It checks the game digest, each decision and state hash, outcome and event log. Keep the matching project revision. A null verdict indicates a cutoff. Re-ingest the same file to test deduplication. Runs produce synthetic timestamps and simulation events. The default simulated user groups repeated attempts at a given seed and difficulty. Set a distinct SDK user or directory for independent cohorts.
+
+For host integration, install the standalone NPC package and use an authenticated backend client. This example assumes the slot is new and the game lasts more than one step. Replace `client` with a second authenticated client for cross-device resume.
+
+~~~js
+import {loadEnv} from '@game-anything/npc/env'
+import {playGame, replayGame} from '@game-anything/npc'
+
+async function saveAndResume(project, profile, client, reader = client) {
+  const env = await loadEnv(project)
+  try {
+    const slot = profile.project + '-' + profile.task.seed
+    const data = playGame(env, profile, {pauseAt: 1})
+    if (data.schema !== 'ga.checkpoint/1') return data
+    await client.call('save', {slot, base: 0, data})
+    const {data: resume} = await reader.call('load', {slot})
+    const session = playGame(env, profile, {resume})
+    replayGame(env, session)
+    return session
+  } finally {
+    env.close()
+  }
+}
+~~~
+
+For a custom advisor pass `advisor({observation,legal})` in the options. Return a synchronous action ID. Save any private advisor memory separately and restore it before continuing. The checkpoint covers game and controller state. On a conflict, load and reconcile the current revision before writing. A changed task or tree requires a fresh run.
+
+Reproduce the source integration test with disposable work copies. The five paired projects use their reviewed agents. The extended sweep adds thirteen games without agent imports. Set `GA_WORKSHOP_BROWSER=1` for optional headless Chromium subtitle and per-step hash checks in both languages on the five paired builds. Use an existing local browser installation compatible with the harness.
+
+~~~sh
+out=$(mktemp -d)
+GA_WORKSHOP_RESULTS="$out" GA_WORKSHOP_SWEEP=1 node --test harness/cli/test/workshop-games.test.mjs
+~~~
+
+Each game's result.json includes rebuilds, scores, reports and a simulated host campaign. It offers a tradable challenge badge to test pricing, guilds, settlement and rollback while preserving the original rules. The private directories also contain local account stores. Share only reviewed artifacts.
+
 ## NPCs
 
 Edit examples/squad.json or import `start(world)`, `step(world, state, frame)` and `run({world, initial, frames})`. Grids use dots for free cells, # for walls and [x,y] from the top left. A tree node has one operation. A sequence stops on failure or running. A selector takes the first running or successful child. Boolean `when` reads shared facts, `set` publishes them, `move` targets goal or home and `wait:true` succeeds in place. Each move consumes one tick. Trees restart at the root. Facts set by earlier actors are visible in the same tick.
@@ -66,7 +123,7 @@ ops rollback "$scratch/revert.json" "$scratch/restored.json"
 ga liveops history --dir "$scratch/ops"
 ~~~
 
-SDK `execute(action,input,dir)` uses the same private store. Send batches with origin simulation, playtest or live. Each event has a stable id, pseudonymous user, event name, optional segment and ISO timestamp with explicit offset. An id conflict within an origin rejects the whole batch. Repeat identical events after uncertain delivery. Sort order is instant then lexical id. Use ordered IDs for simultaneous actions. Separate projects use different directories.
+SDK `execute(action,input,dir)` uses the same private store. Send batches with origin simulation, playtest or live. Each event has a stable id, pseudonymous user, event name, optional segment and ISO timestamp with explicit offset. An id conflict within the same project and origin rejects the whole batch. Repeat identical events after uncertain delivery. Sort order is instant then lexical id. Use ordered IDs for simultaneous actions. Supply the same optional `project` on ingest and report. Event streams are separate by project and origin. Calendars and account databases are per directory, so use a private directory per project.
 
 Conversion counts unique users reaching ordered steps, allowing intermediate events. The first denominator is all observed users in that segment. Each later denominator is the previous step count. Segment and cohort come from first observation. Retention is any return on calendar day N in the selected zone, divided by cohort size. Unfinished days are null. Pin asOf for repeatability. Label origin at collection. Simulation cannot establish player response.
 
@@ -98,6 +155,8 @@ Use login on later runs. Both calls accept a 12–256 character password. The cl
 To attach trusted game logic use `serve(dir,{game,catalog})` from the backend SDK. Pass the existing online game adapter, then use Player from `@game-anything/backend/online` and an authenticated client instance. Retain that same instance when constructing Player, for example `const c = client(url)` followed by `await c.call('login', credentials)` and `new Player(c.online, game.version)`. The host binds seat tokens to accounts. Room state remains transient. A synchronous catalog(user) returns the active LiveOps quote for the host-selected segment. See examples/combine.mjs in the full package. Call `await server.close()` when done.
 
 ## Asset exchange and local CI
+
+For a game package, start with `ga collab manifest --dir PROJECT --out assets.json`. Review the inventory before snapshotting. It includes ga.json, a regular LICENSE if present and visible game/ files, excluding dependency and cache directories. It excludes host agents. The declared entry depends on the other game files. Two translations can change independently. Editing the shared entry or the same translation can cause a conflict. Add finer dependencies and validators as needed.
 
 Use a local manifest of existing files, dependencies and validators. Only project-relative regular files are allowed. Validators are copy for binary or text, json for checked compact JSON and module for syntax-checked JavaScript. Paths ending in .json default to json. Keep the workspace and the base snapshot private. Base64 payloads contain full source bytes. A digest checks consistency, not identity. Inspect the sender and diff before applying.
 
