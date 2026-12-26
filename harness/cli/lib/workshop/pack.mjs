@@ -20,6 +20,7 @@ export function pack(tool, destination) {
     lib + 'README.md',
   ]);
   const exports = { '.': './' + entry };
+  if (tool === 'knowledge' || tool === 'collab') files.add(lib + 'game-files.mjs');
   if (tool === 'knowledge') {
     for (const recipe of recipes) {
       for (const file of recipe.sources) files.add(file);

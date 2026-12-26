@@ -90,6 +90,10 @@ test(
     await a('submit', { board: 'race', score: 20 });
     await a('submit', { board: 'race', score: 10 });
     assert.equal((await b('submit', { board: 'race', score: 21 })).entries[1].best, 20);
+    await a('submit', { board: 'warehouse', score: 9.95 });
+    await b('submit', { board: 'warehouse', score: -0.4 });
+    for (const score of ['10', null, 1e20])
+      await assert.rejects(a('submit', { board: 'warehouse', score }), /Invalid personal score/);
     const offer = {
       request: 'deal',
       recipient: 'bob',
@@ -119,6 +123,10 @@ test(
     assert.deepEqual(await x('inventory'), { coin: 70, ore: 12 });
     assert.deepEqual(await y('inventory'), { coin: 130, ore: 8 });
     assert.equal((await x('load', { slot })).data, 3);
+    assert.deepEqual(
+      (await x('leaders', { board: 'warehouse' })).entries.map((r) => r.best),
+      [9.95, -0.4],
+    );
     await x('logout');
     await assert.rejects(x('inventory'), /Login/);
   },

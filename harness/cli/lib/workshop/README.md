@@ -90,7 +90,7 @@ Use login on later runs. Both calls accept a 12–256 character password. The cl
 | Operations | Request and recovery |
 | --- | --- |
 | load, save | Load a slot with an optional revision. On 409 reload and reconcile. To restore an old revision save its data against the latest revision. |
-| submit, leaders | Supply board and a nonnegative score for submit. The top 100 retain each player's best self-reported value. Use trusted results for competitive scoring. |
+| submit, leaders | Supply board and a finite score within the safe numeric range, including fractional scores and penalties for submit. The top 100 retain each player's best self-reported value. Use trusted results for competitive scoring. |
 | found, invite, join, roster, remove | Supply guild. Owners supply member for invite and remove. A player must accept by joining before reading the roster. |
 | offer, trades, accept, cancel, inventory | Offer takes request, recipient, give and want. Each asset is an object with item and positive qty. Accept by id as recipient, cancel by id as maker. Transfers settle together on acceptance. No reservations. Retry the same offer key or trade id after a lost response. |
 | shop, buy | Optional SDK catalog callback only. Buy takes request, item, version and price from the current quote. Retry the same purchase key after uncertain delivery. Refresh on stale price. |

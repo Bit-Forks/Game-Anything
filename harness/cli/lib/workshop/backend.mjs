@@ -8,7 +8,7 @@ const schema = `
 CREATE TABLE IF NOT EXISTS players(user TEXT PRIMARY KEY,salt TEXT,verifier BLOB);
 CREATE TABLE IF NOT EXISTS sessions(digest TEXT PRIMARY KEY,user TEXT REFERENCES players,expires INTEGER);
 CREATE TABLE IF NOT EXISTS saves(user TEXT REFERENCES players,slot TEXT,revision INTEGER,data TEXT,PRIMARY KEY(user,slot,revision));
-CREATE TABLE IF NOT EXISTS scores(board TEXT,user TEXT REFERENCES players,best INTEGER,PRIMARY KEY(board,user));
+CREATE TABLE IF NOT EXISTS scores(board TEXT,user TEXT REFERENCES players,best REAL,PRIMARY KEY(board,user));
 CREATE TABLE IF NOT EXISTS guilds(guild TEXT PRIMARY KEY,owner TEXT REFERENCES players);
 CREATE TABLE IF NOT EXISTS members(guild TEXT REFERENCES guilds,user TEXT REFERENCES players,joined INTEGER,PRIMARY KEY(guild,user));
 CREATE TABLE IF NOT EXISTS items(user TEXT REFERENCES players,item TEXT,qty INTEGER CHECK(qty BETWEEN 0 AND 1000000000),PRIMARY KEY(user,item));
@@ -192,7 +192,7 @@ function service(db, game, starter, catalog) {
     if (op === 'submit' || op === 'leaders') {
       check(name(board), 'Invalid board');
       if (op === 'submit') {
-        check(Number.isSafeInteger(score) && score >= 0, 'Invalid personal score');
+        check(Number.isFinite(score) && Math.abs(score) <= Number.MAX_SAFE_INTEGER, 'Invalid personal score');
         run(
           'INSERT INTO scores VALUES (?,?,?) ON CONFLICT(board,user) DO UPDATE SET best=max(best,excluded.best)',
           board,

@@ -7,7 +7,7 @@ export const modules = {
   ],
   backend: ['serve', 'Start account, save, score, guild and trade services on loopback.'],
   collab: [
-    'snapshot send check apply undo build',
+    'manifest snapshot send check apply undo build',
     'Exchange reviewed assets and build dependency-aware releases.',
   ],
 };
@@ -30,7 +30,7 @@ export const workshopCommands = Object.fromEntries(
           knowledge:
             'Filter --input by type, stage, constraint, fault or text. For recipe pass a JSON object containing id.',
           collab:
-            'Use --dir PROJECT --input MANIFEST. Supply --packet SNAPSHOT for send or --packet CHANGE for check, apply and undo.',
+            'Use manifest --dir PROJECT to inventory a game, then --dir PROJECT --input MANIFEST. Supply --packet SNAPSHOT for send or --packet CHANGE for check, apply and undo.',
           liveops:
             'Use --dir PRIVATE_DIR with --input FILE. Apply or roll back the saved preview. Use --out for a new receipt.',
           npc: 'Use --input FILE with world and frames for run. Supply the complete run output for replay.',

@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { assetsFor } from './game-files.mjs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -263,6 +264,11 @@ function build(root, order, workspace) {
 }
 export function execute(action, input, dir, packet) {
   check(dir, 'Supply project --dir');
+  if (action === 'manifest') {
+    const input = assetsFor(dir);
+    graph(input);
+    return input;
+  }
   const root = fs.realpathSync(dir),
     order = graph(input);
   if (action === 'snapshot') return snapshot(root, order);

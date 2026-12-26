@@ -97,3 +97,21 @@ test('binary handoff is byte exact and compacted JSON retains large ids and spac
   execute('undo', spec, b, change);
   assert.deepEqual(fs.readFileSync(b + '/mesh.bin'), raw);
 });
+test('project inventory includes playable resources and excludes local state', (t) => {
+  const { a } = copies(t);
+  const game = a + '/game';
+  fs.mkdirSync(game);
+  fs.writeFileSync(a + '/ga.json', JSON.stringify({ id: 'inventory', entry: 'game/index.html' }));
+  fs.writeFileSync(game + '/index.html', '<p>Text</p>');
+  fs.writeFileSync(game + '/data.json', '{}');
+  fs.writeFileSync(game + '/.env', '');
+  const first = execute('manifest', {}, a);
+  assert.deepEqual(
+    first.assets.map((x) => x.path),
+    ['game/data.json', 'game/index.html', 'ga.json'],
+  );
+  execute('build', first, a);
+  assert.deepEqual(execute('manifest', {}, a), first);
+  fs.symlinkSync('../index.html', game + '/link');
+  assert.throws(() => execute('manifest', {}, a), /Linked/);
+});
