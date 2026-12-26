@@ -147,3 +147,16 @@ test('existing online Player frames are bound to authenticated accounts', async 
   assert.equal((await x.input(2)).view.pile, 5);
   assert.equal((await y.call('sync')).view.pile, 5);
 });
+
+test('loopback writes retire sockets before a long synchronous simulation', async (t) => {
+  const server = await serve(privateDir(t));
+  t.after(() => server.close());
+  const res = await fetch(server.url + '/v1', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ op: 'register', ...account('worker') }),
+  });
+  await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('connection'), 'close');
+});

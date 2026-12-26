@@ -261,6 +261,9 @@ export async function serve(dir, { port = 0, game, catalog, starter = { coin: 10
     const server = createServer({ requestTimeout: 10000 }, async (req, res) => {
       res.setHeader('Content-Type', 'application/json');
       res.setHeader('Cache-Control', 'no-store');
+      // A synchronous game tick can outlast HTTP keep-alive on the shared event loop.
+      // Retire the loopback socket after each response. Never replay a POST behind the caller's back.
+      res.setHeader('Connection', 'close');
       try {
         check(
           req.method === 'POST' &&
