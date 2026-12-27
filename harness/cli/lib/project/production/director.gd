@@ -15,19 +15,52 @@ var index := 0
 var elapsed := 0.0
 var saved := {}
 var voiced := -1
+var mouths := {}
+var poses := {}
+var original_scales := {}
+
+func bind_face(key, mouth: Node2D, animations: AnimationPlayer = null):
+	if active or not is_instance_valid(mouth):
+		return false
+	mouths[key] = mouth
+	if animations:
+		poses[key] = animations
+	return true
+
+func perform(key, pose, frame):
+	var mouth = mouths.get(key)
+	if is_instance_valid(mouth):
+		mouth.scale = original_scales[key]*Vector2(1,1+frame*.5)
+	var track = poses.get(key)
+	if is_instance_valid(track):
+		if pose=="":
+			track.stop()
+		elif track.has_animation(pose) and track.current_animation != pose:
+			track.play(pose)
+	performance.emit(key,pose,frame)
 
 func _ready():
 	add_child(player)
 	shots = JSON.parse_string(FileAccess.get_file_as_string(get_script().resource_path.get_base_dir()+"/director.json"))
 
 func play(cam, cast, label, input_owner, audio = {}):
-	if active or not is_inside_tree():
+	if active or not is_inside_tree() or not cam is Node2D or not label is Label or not input_owner is Node:
+		return false
+	if input_owner==self or input_owner.is_ancestor_of(self):
+		return false
+	for actor in cast.values():
+		if not is_instance_valid(actor) or not actor is Node2D:
+			return false
+	for key in mouths:
+		if is_instance_valid(mouths[key]):
+			original_scales[key] = mouths[key].scale
+	if not audio.values().all(func(clip): return clip is AudioStream):
 		return false
 	for shot in shots:
 		if not is_instance_valid(cast.get(shot.speaker)):
 			return false
 	camera = cam
-	actors = cast
+	actors = cast.duplicate()
 	caption = label
 	control = input_owner
 	voices = audio
@@ -63,7 +96,9 @@ func _process(delta):
 		var end = shots[index]
 		if is_instance_valid(actors[end.speaker]):
 			actors[end.speaker].position = sample_pair(end.motion,1)
-			performance.emit(end.speaker,end.pose,0)
+			perform(end.speaker,end.pose,0)
+			if not active:
+				return
 		index += 1
 		if index >= shots.size():
 			stop(false)
@@ -87,7 +122,7 @@ func _process(delta):
 		if lip.at > elapsed:
 			break
 		mouth = int(lip.frame)
-	performance.emit(s.speaker,s.pose,mouth)
+	perform(s.speaker,s.pose,mouth)
 
 func stop(skipped = true):
 	if not active:
@@ -105,7 +140,7 @@ func stop(skipped = true):
 		var actor = actors[key]
 		if is_instance_valid(actor):
 			actor.position = saved[actor]
-			performance.emit(key,"",0)
+			perform(key,"",0)
 	finished.emit(skipped)
 
 func _exit_tree():

@@ -21,7 +21,9 @@ export const atelier = studio('atelier','art','build',{
       const color=inks.get(ink==='Accent' && accent ? accent : ink);
       check(color,'Unknown ink '+ink);
       const rgb=color.slice(1).match(/../g).map(s=>parseInt(s,16)/255);
-      return '\n[node name="'+name+'" type="Polygon2D" parent="."]\npolygon = PackedVector2Array('+points.flat()+')\ncolor = Color('+rgb+',1)\n';
+      const origin = points[0];
+      const local = points.map(([x,y])=>[x-origin[0],y-origin[1]]);
+      return '\n[node name="'+name+'" type="Polygon2D" parent="."]\nposition = Vector2('+origin+')\npolygon = PackedVector2Array('+local.flat()+')\ncolor = Color('+rgb+',1)\n';
     }).join('');
   };
   unique(actors.map(a=>a.name),'actor');

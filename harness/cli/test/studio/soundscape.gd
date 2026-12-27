@@ -5,11 +5,15 @@ func _initialize():
 	call_deferred("run")
 
 func sample():
-	await create_timer(.18).timeout
+	var deadline = Time.get_ticks_msec()+3000
 	capture.clear_buffer()
-	await create_timer(.08).timeout
-	var frames = capture.get_buffer(capture.get_frames_available())
-	assert(frames.size()>500)
+	while capture.get_frames_available()<8192 and Time.get_ticks_msec()<deadline:
+		await process_frame
+	capture.clear_buffer()
+	while capture.get_frames_available()<4096 and Time.get_ticks_msec()<deadline:
+		await process_frame
+	var frames = capture.get_buffer(4096)
+	assert(frames.size()==4096)
 	var energy = Vector2.ZERO
 	for f in frames:
 		energy += f*f

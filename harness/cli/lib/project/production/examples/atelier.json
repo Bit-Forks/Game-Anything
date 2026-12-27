@@ -3,6 +3,7 @@
   "actors":[{"name":"Finch","variants":["Ochre","Lake"],"layers":[
     {"name":"Cloak","ink":"Accent","points":[[-22,0],[-9,-35],[10,-34],[19,0]]},
     {"name":"Hood","ink":"Night","points":[[-13,-31],[-9,-50],[5,-57],[16,-32]]},
+    {"name":"Mouth","ink":"Ochre","points":[[3,-35],[11,-35],[7,-33]]},
     {"name":"Eye","ink":"Mist","points":[[3,-44],[8,-44],[8,-39],[3,-39]]}
   ]}],
   "scenes":[

@@ -83,3 +83,11 @@ test('incremental matches clean for both consumers, rejects corrupt shards',t=>{
   fs.appendFileSync(path.join(second,'a0.part'),'x');
   assert.throws(()=>compile(config,root,bad,second),/Damaged/);
 });
+
+test('importing the host from stdin does not start a compiler',()=>{
+  const result=execFileSync(process.execPath,['--input-type=module','-'],{
+    cwd:project,encoding:'utf8',
+    input:"import {projectHost} from './index.mjs'; console.log(projectHost().discover().modules.length);"
+  });
+  assert.equal(result.trim(),'16');
+});

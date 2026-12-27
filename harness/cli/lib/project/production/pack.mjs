@@ -18,11 +18,13 @@ const assets = {
   economy: [],
 };
 const [name, dir] = process.argv.slice(2);
-if (!Object.hasOwn(assets,name) || !dir) throw new Error('Expected gameplay|world|art|narrative|economy and new directory');
+if (!Object.hasOwn(assets,name) || !dir) throw new Error('Expected a production plugin and a new directory');
 fs.mkdirSync(dir);
 fs.mkdirSync(path.join(dir,'core'));
 fs.mkdirSync(path.join(dir,'production'));
 const copy = (src,dst) => fs.copyFileSync(new URL(src,import.meta.url),path.join(dir,dst),fs.constants.COPYFILE_EXCL);
+if (['atelier','dynamics','director','soundscape','handheld','weather','languages','pipeline'].includes(name))
+  copy('STUDIO.md','README.md');
 copy('../core/contracts.mjs','core/contracts.mjs');
 if (name === 'world') copy('../core/files.mjs','core/files.mjs');
 copy('examples/'+name+'.json','example.json');

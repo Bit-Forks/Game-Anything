@@ -34,3 +34,21 @@ func audit(font: Font, pixels: int, values: Dictionary, clips: Dictionary):
 			elif stream.get_length()>cue.end-cue.start:
 				errors.append(key+" voice overrun")
 	return errors
+
+# Bind by time only when both timelines share every boundary.
+func localize(shots, locale, values):
+	if not catalog.tables.has(locale) or shots.size()!=catalog.cues.size():
+		return []
+	var translated = shots.duplicate(true)
+	var time = 0.0
+	for i in shots.size():
+		var cue = catalog.cues[i]
+		if not is_equal_approx(cue.start,time) or not is_equal_approx(cue.end,time+shots[i].duration):
+			return []
+		var line = catalog.tables[locale][cue.key]
+		translated[i].line = line.text.format(values)
+		if "{" in translated[i].line:
+			return []
+		translated[i].voice = line.voice
+		time += shots[i].duration
+	return translated

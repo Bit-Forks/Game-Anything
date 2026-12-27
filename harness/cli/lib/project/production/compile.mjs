@@ -106,7 +106,7 @@ export function rollback(from,to) {
   write(to,bytes);
 }
 
-if(process.argv[1] && fs.realpathSync(process.argv[1])===fileURLToPath(import.meta.url)){
+if(process.argv[1] && fs.existsSync(process.argv[1]) && fs.realpathSync(process.argv[1])===fileURLToPath(import.meta.url)){
   const [op,file,out,previous]=process.argv.slice(2);
   if(op==='migrate') migrate(file,out);
   else if(op==='rollback') rollback(file,out);

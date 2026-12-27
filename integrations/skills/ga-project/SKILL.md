@@ -1,6 +1,6 @@
 ---
 name: ga-project
-description: Create reusable moves, 3D routes, Blender assets, bilingual quests and resource ledgers. Inspect and edit existing Unreal 5, Unity 6 and Godot 4 projects, query nodes and dependencies, preview scene changes, run native tests, capture frames, export and recover. Not for publishing or executing untrusted projects.
+description: Build character art, interactive physics, cinematics, spatial mixes, mobile controls, shaders, localization and asset packs. Create reusable moves, 3D routes, Blender assets, bilingual quests and resource ledgers. Inspect and edit existing Unreal 5, Unity 6 and Godot 4 projects, query nodes and dependencies, preview scene changes, run native tests, capture frames, export and recover. Not for publishing or executing untrusted projects.
 ---
 
 # Native project changes
@@ -26,6 +26,17 @@ Use `ga unreal inspect <dir> --json` before selecting startup settings or native
 Consult the [UE5 commands and checkout requirements](../../../harness/cli/lib/project/unreal/README.md).
 Respect locks and loaded selections. Ask for a new selection on conflict.
 Only run reviewed project code. Verify file changes separately from Editor, UAT and Gauntlet.
+
+## Standalone build tools
+
+Use [the build guide](../../../harness/cli/lib/project/production/STUDIO.md) for field meanings and integration.
+Run `ga project invoke --tool NAME --operation build --input request.json --json` before adding --out with a fresh directory.
+Use atelier for shared cast and stage variants, dynamics for hulls, barriers, buoyancy and constraints,
+director for cuts and lip cues, soundscape for positional events, handheld for mobile controls,
+weather for materials and post effects, languages for timed translation and pipeline for incremental packs.
+Keep overrides and the previous good build. For pipeline review the input roots and manifest before running the compiler.
+Check native outputs independently. Separate captured PCM from listening, device builds from measured power,
+and translation coverage from cultural review. Never launch a window for a requested offscreen check.
 
 ## Gameplay and production tools
 
