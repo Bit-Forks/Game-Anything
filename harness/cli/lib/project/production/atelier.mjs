@@ -1,4 +1,4 @@
-import {studio,id,obj,num,list,str,unique,check,json,digest} from './common.mjs';
+import {studio,id,obj,num,list,str,unique,check,json,template,digest} from './common.mjs';
 
 const point = list(num(),2,2);
 const layer = obj({name:id,ink:id,points:list(point,3,1024)});
@@ -7,12 +7,35 @@ const instance = obj({actor:id,at:point,scale:num(.01,100)});
 const header = '[gd_scene format=3]\n';
 const root = name => '\n[node name="'+name+'" type="Node2D"]\n';
 
+function validateContour(name,points){
+  unique(points.map(p=>p.join(',')),name+' vertex');
+  const cross=([x,y],[u,v],[a,b])=>(u-x)*(b-y)-(v-y)*(a-x);
+  const n=points.length;
+  const between=(a,b,c)=>c.every((v,i)=>v>=Math.min(a[i],b[i]) && v<=Math.max(a[i],b[i]));
+  const straddles=(a,b,c,d)=>cross(a,b,c)*cross(a,b,d)<0;
+  const touches=(a,b,c)=>cross(a,b,c)===0 && between(a,b,c);
+  let area=0;
+  for(let i=0;i<n;i++){
+    const a=points[i],b=points[(i+1)%n];
+    area+=a[0]*b[1]-b[0]*a[1];
+    for(let j=i+2;j<n;j++){
+      if(i===0 && j===n-1) continue;
+      const c=points[j],d=points[(j+1)%n];
+      check(!(straddles(a,b,c,d) && straddles(c,d,a,b)) && !touches(a,b,c) && !touches(a,b,d)
+        && !touches(c,d,a) && !touches(c,d,b),'Crossed contour '+name);
+    }
+  }
+  check(Math.abs(area)>1e-8,'Empty contour '+name);
+}
+
 export const atelier = studio('atelier','art','build',{
   palette:list(obj({name:id,color:{...str,pattern:'^#[0-9a-fA-F]{6}$'}}),1,256),
   actors:list(obj({name:id,variants:list(id,1,32),layers}),1,512),
   scenes:list(obj({name:id,layers,cast:list(instance,1,256)}),1,512)
 },({palette,actors,scenes})=>{
   const assets={}, identities={};
+  for(const item of [...actors,...scenes]) for(const layer of item.layers)
+    validateContour(item.name+'/'+layer.name,layer.points);
   unique(palette.map(p=>p.name),'ink');
   const inks=new Map(palette.map(p=>[p.name,p.color]));
   const paint = (parts,accent)=>{
@@ -49,6 +72,8 @@ export const atelier = studio('atelier','art','build',{
     assets['stage_'+s.name+'.tscn']=header+refs.join('')+root(s.name)+paint(s.layers)+s.cast.map(({actor,at,scale},i)=>
       '\n[node name="Cast'+i+'" parent="." instance=ExtResource("'+names.indexOf(actor)+'")]\nposition = Vector2('+at+')\nscale = Vector2('+scale+','+scale+')\n').join('');
   }
+  assets["baseline.json"]=json(assets);
+  assets["reimport.mjs"]=template("reimport.mjs");
   assets['concepts.json']=json({palette,identities,scenes});
   return {assets};
 });
