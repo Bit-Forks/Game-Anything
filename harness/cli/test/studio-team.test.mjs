@@ -65,3 +65,29 @@ test('translation deliveries survive unrelated edits and reject stale source and
   x.locales[0].lines[1].text='Revised';
   assert.throws(()=>integrate(x,es),/Stale/);
 });
+
+import {discover,impact,compile} from '../lib/project/production/compile.mjs';
+test('scan nested Godot links, trace impact, avoid publication on broken source',t=>{
+  const p=temp(t);
+  const x=sample('atelier');
+  writeBundle(p('art'),host.invoke('atelier','build',x));
+  const manifest={version:2,targets:['godot','web'],assets:[{name:'stage',path:'art/stage_Harbor.tscn',deps:[]}]};
+  const actor=p('art/actor_Finch.tscn');
+  fs.appendFileSync(actor,'\n[ext_resource type="Script" path="res://face.gd" id="3"]');
+  fs.writeFileSync(p('face.gd'),'const FACE = preload("res://skin.json")');
+  fs.writeFileSync(p('skin.json'),'{}');
+  const full=discover(manifest,p('.'));
+  assert.equal(full.assets.length,4);
+  compile(full,p('.'),p('first'));
+  fs.writeFileSync(p('skin.json'),'{"skin":1}');
+  const preview=impact(full,p('.'),p('first'));
+  assert.equal(preview.changed.length,4);
+  assert.deepEqual(preview.causes.stage.upstream,full.assets[0].deps);
+  assert.deepEqual(compile(full,p('.'),p('second'),p('first')).changed,preview.changed);
+  fs.writeFileSync(p('skin.json'),'{');
+  assert.throws(()=>compile(full,p('.'),p('bad'),p('second')),SyntaxError);
+  assert.ok(!fs.existsSync(p('bad')));
+  assert.ok(!fs.readdirSync(p('.')).some(s=>s.includes('.stage-')));
+  fs.writeFileSync(p('face.gd'),'const OUT = load("../../external")');
+  assert.throws(()=>discover(manifest,p('.')),/outside/);
+});
