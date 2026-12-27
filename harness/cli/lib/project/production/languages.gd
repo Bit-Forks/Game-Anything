@@ -52,3 +52,25 @@ func localize(shots, locale, values):
 		translated[i].voice = line.voice
 		time += shots[i].duration
 	return translated
+
+# A coarse three-state mouth envelope. Keep authored visemes for final direction.
+func envelope(clip: AudioStreamWAV, interval = .05):
+	if not clip or clip.format!=AudioStreamWAV.FORMAT_16_BITS or interval<.01 or interval>.25:
+		return []
+	var bytes = clip.data
+	var stride = 4 if clip.stereo else 2
+	var window = maxi(1,roundi(clip.mix_rate*interval))*stride
+	var result = []
+	for offset in range(0,bytes.size(),window):
+		var energy = 0.0
+		var end = mini(bytes.size(),offset+window)
+		for i in range(offset,end-1,2):
+			var amplitude = bytes.decode_s16(i)/32768.0
+			energy += amplitude*amplitude
+		var rms = sqrt(energy*2/maxi(1,end-offset))
+		var frame = 2 if rms>.055 else (1 if rms>.009 else 0)
+		if result.is_empty() or result[-1].frame!=frame:
+			result.append({"at":float(offset)/stride/clip.mix_rate,"frame":frame})
+	if not result.is_empty() and result[-1].frame!=0:
+		result.append({"at":clip.get_length(),"frame":0})
+	return result

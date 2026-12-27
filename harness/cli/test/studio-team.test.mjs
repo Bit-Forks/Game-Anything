@@ -48,3 +48,20 @@ test('batch art validates polygons and preserves shared identities',()=>{
   x.actors[0].layers[0].points=[[0,0],[12,12],[0,12],[12,0]];
   assert.throws(()=>host.invoke('atelier','build',x),/Crossed contour/);
 });
+
+import {checkout,integrate,vtt} from '../lib/project/production/translate.mjs';
+test('translation deliveries survive unrelated edits and reject stale source and timing',()=>{
+  const x=sample('languages'), es=checkout(x,'es');
+  es.lines[1].text='Ya está.';
+  x.locales[1].lines[1].text='已点亮。';
+  const updated=integrate(x,es);
+  assert.equal(updated.locales[1].lines[1].text,'已点亮。');
+  assert.equal(updated.locales[2].lines[1].text,'Ya está.');
+  assert.match(vtt(updated,'es',{name:'A<B'}),/00:00:00.000 --> 00:00:01.500\nA&lt;B/);
+  assert.throws(()=>vtt(updated,'es',{}),/Missing variable/);
+  x.cues[1].end=3;
+  assert.throws(()=>integrate(x,es),/Stale/);
+  x.cues[1].end=2.5;
+  x.locales[0].lines[1].text='Revised';
+  assert.throws(()=>integrate(x,es),/Stale/);
+});

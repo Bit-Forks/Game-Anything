@@ -22,20 +22,29 @@ func run():
 	var bytes = PackedByteArray()
 	bytes.resize(22050)
 	wav.data = bytes
+	var dir = OS.get_environment("GA_STUDIO_VOICES")
 	for code in ["zh_CN","es","en"]:
 		d.shots = locale.localize(original,code,{"name":"Sol"})
 		assert(d.shots.size()==2)
 		var voices = {}
 		for shot in d.shots:
 			voices[shot.voice] = wav
+			if not dir.is_empty():
+				var audio = AudioStreamWAV.load_from_file(dir.path_join(shot.voice+".wav"))
+				voices[shot.voice] = audio
+				shot.lips = locale.envelope(audio)
+				assert(shot.lips.size()>1)
 		assert(d.play(cam,{"Finch":actor},label,input,voices))
 		await process_frame
-		assert(d.player.playing and face.scale.y>1 and label.text.begins_with("Sol"))
+		assert(d.player.playing and label.text.begins_with("Sol"))
 		d.interrupt()
 		assert(d.player.stream_paused)
 		d.interrupt(false)
+		var opened = false
 		while d.active:
+			opened = opened or face.scale.y>1
 			await process_frame
+		assert(opened)
 		assert(not d.player.playing and input.can_process() and face.scale.y==1 and actor.position==Vector2(80,121))
 	original[0].duration = 2
 	assert(locale.localize(original,"en",{"name":"Sol"}).is_empty())

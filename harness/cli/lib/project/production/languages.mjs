@@ -1,9 +1,5 @@
 import {studio,id,int,num,str,obj,list,unique,check,json,template} from './common.mjs';
-const tokens = text => {
-  const pattern=/\{[a-zA-Z][a-zA-Z0-9_]*\}/g;
-  check(!/[{}]/.test(text.replace(pattern,'')),'Invalid placeholder');
-  return (text.match(pattern) || []).sort().join();
-};
+import {placeholders as tokens} from './translate.mjs';
 export const languages=studio('languages','narrative','build',{
   cues:list(obj({key:id,start:num(0),end:num(0),width:int(1,8192),height:int(1,8192)}),1),
   locales:list(obj({code:id,cultureNote:str,lines:list(obj({key:id,text:str,voice:id}),1)}),1,128)
@@ -24,7 +20,7 @@ export const languages=studio('languages','narrative','build',{
     }
     tables[l.code]=table;
   }
-  return {assets:{'languages.gd':template('languages.gd'),'languages.json':json({cues,tables}),
+  return {assets:{'translate.mjs':template('translate.mjs'),'languages.gd':template('languages.gd'),'languages.json':json({cues,tables}),
     'review.json':json(locales.map(({code,cultureNote})=>({code,cultureNote,status:'pending'})))},
     warnings:['Review cultural notes and run font and voice audit in engine']};
 });
