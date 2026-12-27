@@ -7,5 +7,5 @@ export const pipeline=studio('pipeline','release','build',{
   unique(input.targets,'target');
   const sorted = order(input.assets);
   check(sorted.length===input.assets.length,'Incomplete graph');
-  return {assets:{'manifest.json':json({version:2,...input}),'compile.mjs':template('compile.mjs')}};
+  return {assets:{'web-build.mjs':template('web-build.mjs'),'manifest.json':json({version:2,...input}),'compile.mjs':template('compile.mjs')}};
 });

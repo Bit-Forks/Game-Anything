@@ -73,6 +73,7 @@ export const atelier = studio('atelier','art','build',{
       '\n[node name="Cast'+i+'" parent="." instance=ExtResource("'+names.indexOf(actor)+'")]\nposition = Vector2('+at+')\nscale = Vector2('+scale+','+scale+')\n').join('');
   }
   assets["baseline.json"]=json(assets);
+  assets["cast3d.mjs"]=template("cast3d.mjs");
   assets["reimport.mjs"]=template("reimport.mjs");
   assets['concepts.json']=json({palette,identities,scenes});
   return {assets};

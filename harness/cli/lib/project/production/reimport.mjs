@@ -84,7 +84,8 @@ export function reimport(current,generated,out){
   files.set('concepts.json',JSON.stringify(concepts,null,2));
   files.set('baseline.json',JSON.stringify(b));
   files.set('reimport.mjs',fs.readFileSync(fileURLToPath(import.meta.url),'utf8'));
-  const report={edits,removed:Object.keys(a).filter(k=>!Object.hasOwn(b,k)),scenes:files.size-3};
+  if(fs.existsSync(path.join(generated,'cast3d.mjs'))) files.set('cast3d.mjs',read(generated,'cast3d.mjs'));
+  const report={edits,removed:Object.keys(a).filter(k=>!Object.hasOwn(b,k)),scenes:[...files.keys()].filter(k=>k.endsWith(".tscn")).length};
   files.set('merge.json',JSON.stringify(report,null,2));
   fs.mkdirSync(out);
   for(const [name,value] of files) fs.writeFileSync(path.join(out,name),value,{flag:'wx'});

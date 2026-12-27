@@ -20,7 +20,7 @@ export const languages=studio('languages','narrative','build',{
     }
     tables[l.code]=table;
   }
-  return {assets:{'translate.mjs':template('translate.mjs'),'languages.gd':template('languages.gd'),'languages.json':json({cues,tables}),
+  return {assets:{'locale-ui.mjs':template('locale-ui.mjs'),'translate.mjs':template('translate.mjs'),'languages.gd':template('languages.gd'),'languages.json':json({cues,tables}),
     'review.json':json(locales.map(({code,cultureNote})=>({code,cultureNote,status:'pending'})))},
     warnings:['Review cultural notes and run font and voice audit in engine']};
 });

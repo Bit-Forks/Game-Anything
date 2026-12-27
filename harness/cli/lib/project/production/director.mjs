@@ -8,5 +8,5 @@ export const director=studio('director','narrative','build',{
   for(const s of shots){
     check(s.lips[0].at===0 && s.lips.every(({at},i)=>at<s.duration && (!i || at>s.lips[i-1].at)),'Invalid lip timing');
   }
-  return {assets:{'director.json':json(shots),'director.gd':template('director.gd')}};
+  return {assets:{'shots3d.mjs':template('shots3d.mjs'),'director.json':json(shots),'director.gd':template('director.gd')}};
 });

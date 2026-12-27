@@ -6,5 +6,5 @@ export const soundscape=studio('soundscape','art','build',{
   unique(config.groups.map(g=>g.name),'group');
   unique(config.events.map(e=>e.name),'event');
   for(const e of config.events) check(config.groups.some(g=>g.name===e.group),'Missing mix group');
-  return {assets:{'soundscape.json':json(config),'soundscape.gd':template('soundscape.gd')}};
+  return {assets:{'mixer.mjs':template('mixer.mjs'),'soundscape.json':json(config),'soundscape.gd':template('soundscape.gd')}};
 });

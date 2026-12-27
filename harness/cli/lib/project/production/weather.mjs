@@ -12,6 +12,6 @@ ${rain}void fragment(){
 	COLOR = vec4(vec3(rain*rain_streak(SCREEN_UV)*0.42),1.0);
 }
 `;
-  return {assets:{'weather.json':json(config),'weather.gd':template('weather.gd'),
+  return {assets:{'reflection.mjs':template('reflection.mjs'),'weather.json':json(config),'weather.gd':template('weather.gd'),
     'wet.gdshader':template('wet.gdshader'),'storm.gdshader':full,'drizzle.gdshader':overlay}};
 });
