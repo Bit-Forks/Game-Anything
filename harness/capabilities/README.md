@@ -93,3 +93,17 @@ node harness/cli/test/studio/field/run.mjs .ga-legacy .
 The adoption trials retain the original game rules. Test hooks bind actions
 in disposable copies to the installed modules. The legacy runner uses the
 original single-tool CLI and requires the pinned Apple Silicon Godot runner.
+
+For a migration check, run the original single-tool path against an earlier
+local package. Compare it with the creation-enabled .ga-games run above.
+Keep the checkout, browser and game sources fixed across both runs.
+
+~~~sh
+node harness/cli/test/studio/field/trials.mjs .ga-before /path/to/earlier/game-anything
+node harness/cli/test/studio/field/migration.mjs .ga-before .ga-games
+~~~
+
+The comparison checks the puzzle solutions in both orientations, the traffic
+replay and the flight state, geometry, culling counts and hit decisions.
+Each browser trial independently checks rendering error. Timing is excluded
+from equality checks.

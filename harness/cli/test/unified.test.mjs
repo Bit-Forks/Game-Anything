@@ -108,3 +108,22 @@ test('offline discovery and CLI agree about builders and non-executing specialis
     if(command)assert.ok(inventory.cli.some(c=>c.command===command));
   }
 });
+
+test('an existing Air Mail project stages specialists without changing the playable files',t=>{
+  const p=tmp(t);
+  const original=fileURLToPath(new URL('../../../games/sky/',import.meta.url));
+  const root=p('flight');
+  fs.cpSync(original,root,{recursive:true});
+  const first=run('start',root,'增加 3D 物理和暴雨天气，手机触控 90 帧','--mode','native','--offline');
+  assert.deepEqual(first.creationKit.tools,['dynamics.space','handheld.build','weather.build']);
+  assert.equal(first.creationKit.state,'built');
+  assert.deepEqual(run('next',root,'--offline').creationKit,first.creationKit);
+  assert.equal(projectKit(root,{install:true}).state,'built');
+  const files=dir=>fs.readdirSync(path.join(dir,'game'),{recursive:true}).sort();
+  assert.deepEqual(files(root),files(original));
+  for(const name of ['ga.json',...files(root).map(file=>path.join('game',file))]){
+    const source=path.join(original,name);
+    if(fs.statSync(source).isFile())
+      assert.ok(fs.readFileSync(source).equals(fs.readFileSync(path.join(root,name))),name);
+  }
+});
