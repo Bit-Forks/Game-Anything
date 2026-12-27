@@ -19,7 +19,7 @@ export function projectHost(options = {}) {
   discover() {
     const result = host.discover();
     result.creation=describe();
-    result.nativeBinding={command:'project bind',engines:['godot','unity','unreal'],flags:['preview','brief','source','input','undo']};
+    result.nativeBinding={command:'project bind',engines:['godot','unity','unreal'],flags:['preview','brief','source','input','expect','undo']};
     const tools=workflows;
     for (const m of result.modules) if (tools[m.slot]) {
       m.commands = tools[m.slot].map(action => ({ command:'production ' + action, version:'1.0.0', trusted:!['balance','simulate'].includes(action) }));

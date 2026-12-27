@@ -40,7 +40,7 @@ async function execute(args) {
     requireThat(dir && !(args.undo && (args.preview || args.api || args.input || args.source || args.brief)), 'Supply a project and choose binding or undo');
     const native=host.bindNative(dir,args);
     if(native)return native;
-    requireThat(!args.source&&!args.brief&&!args.input,'--source and --brief require a native project');
+    requireThat(!args.source&&!args.brief&&!args.input&&!args.expect,'Native options require a native project');
     const {projectKit}=await import('../../../capabilities/creation.mjs');
     const kit=projectKit(fs.realpathSync(dir),{bind:true,install:!args.preview&&!args.undo,api:args.api,undo:args.undo});
     requireThat(kit,'Start a creation or polish round with browser tools first');

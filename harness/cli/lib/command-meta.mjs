@@ -128,7 +128,7 @@ export const commands = {
     ['[<dir>]', 'Prepare or import an independent review.', review]])),
   'session role': ['<dir>', 'Prepare a studio role session.', roles],
   'project capabilities': ['', 'List installed plugins and creation tools. Filter routes with --brief. Include skills, commands and reuse modules with --all.', 'all brief= json'],
-  'project bind': ['<dir>', 'Bind Web callbacks or native gameplay scripts (--brief, --source). Use --preview, --api <global> or --undo.', 'preview api= brief= source= input= undo json'],
+  'project bind': ['<dir>', 'Bind Web callbacks or native gameplay scripts (--brief, --source). Use --preview, --api <global> or --undo.', 'preview api= brief= source= input= expect= undo json'],
   'project compose': ['', 'Preview --input recipe.json or --brief text. Use --out for fresh editable bundles.', 'input= brief= out= json'],
   'project invoke': ['', 'Run --tool and --operation from --input. Use --out for a new bundle. Trusted art accepts --derive, --blend, --motion and --target, or --model and --low with --trusted-package.', 'tool= operation= input= out= derive blend= motion= target= model= low= trusted-package json'],
   'project inspect': ['<dir>', 'Read project metadata without running scripts.', 'json'],

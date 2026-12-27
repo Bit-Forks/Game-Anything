@@ -133,6 +133,49 @@ the served entries. It checks rollback and compares browser frame intervals
 on the same flight scene. These intervals include presentation scheduling
 and cannot isolate GPU time.
 
+## Native game scripts
+
+Use the actual engine root, including the engine directory of a new starter.
+The CLI and `projectHost({dataDir}).bindNative(root, options)` share discovery,
+application and undo. The API returns null for other project layouts.
+
+~~~sh
+ga project bind ./game --brief "3D physics and camera" --preview --json
+ga project bind ./game --source Scripts/Pilot.gd --brief "3D physics and camera" --input tuning.json --preview --json
+ga project bind ./game --source Scripts/Pilot.gd --brief "3D physics and camera" --input tuning.json --expect "$REVISION" --json
+ga project bind ./game --undo --json
+~~~
+
+Select a relative source from the candidate list when needed. Use the
+`revision` of the **second** preview as REVISION. Read the generated insertions,
+dependencies and unmatched tools. Without a brief the command requests all
+four supported adjustments. A profile is optional. Example tuning.json for
+a Godot actor with a float speed used in its velocity expression follows.
+
+~~~json
+{"speed":14,"snap":0.25,"fov":61}
+~~~
+
+| Engine | Evidence used | Runtime scope |
+| --- | --- | --- |
+| Godot 4 | GDScript _ready or physics callback, typed SubViewport, velocity assignment | Character floor snap and optional speed, rigid CCD, active camera, scene directional lights, actor child mesh first surface or material override |
+| Unity | MonoBehaviour initialization, fields, typed sibling out parameters, matching .meta GUID and same-object text scene or prefab | Rigidbody CCD, lens, light, renderer property block. A frame callback alone needs matching serialized components |
+| Unreal | C++ actor with matching header, Super call in BeginPlay or PostInitializeComponents | Component pointers and character accessors for CCD, camera, light and skeletal mesh material parameters |
+
+The defaults are FOV 68 degrees, orthographic vertical span 8 (Unity half
+height 4), snap 0.25, sun intensity 1.15 and tint 6cb8ca. A UE point light
+uses 1500 engine units. The material must support the relevant color parameter.
+The scanner matches common source forms and skips ambiguous or unsupported
+sites. It cannot infer Blueprint-only logic or resolve arbitrary macros.
+Godot and Unity log GA_NATIVE on matched paths. Run the project's normal
+play loop and check the actual values, controls and visible output. A linked
+report describes a source edit only. No compiler or editor runs during bind.
+
+One managed source is active per project. Keep the local journal (GA_PROJECT_DATA
+or ~/.ga/changes) for undo. Detach before changing profiles or scripts. When
+a file has changed, save your work separately and reconcile the diff before
+undo. The command refuses to overwrite an edited source.
+
 ## Existing project or explicit inputs
 
 Preview without --out. The same preview works through

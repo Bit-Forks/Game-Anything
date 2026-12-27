@@ -1,3 +1,4 @@
+import {unityScenes} from './unity-scenes.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {atomic,file,snapshot,store} from '../cli/lib/project/core/files.mjs';
@@ -55,7 +56,9 @@ function closing(src,start){
   return -1;
 }
 const csTypes={Camera:'director',Rigidbody:'dynamics',Light:'weather',MeshRenderer:'atelier',SkinnedMeshRenderer:'atelier',SpriteRenderer:'atelier'};
-function csPlan(src,jobs,tuning,sibling){
+function csPlan(src,jobs,tuning,sibling,scene){
+  const fromScene=()=>scene?.types.flatMap(type=>jobs.includes(csTypes[type])?
+    [{tool:csTypes[type],ref:'GetComponent<UnityEngine.'+type+'>()',via:'scene'}]:[])??[];
   const classes=[...src.matchAll(/\bclass\s+\w+\s*:\s*(?:UnityEngine\.)?MonoBehaviour\b[^{}]*\{/g)];
   if(classes.length!==1)return;
   const start=classes[0].index+classes[0][0].length;
@@ -63,7 +66,13 @@ function csPlan(src,jobs,tuning,sibling){
   const scope=src.slice(start,end);
   const method=/\b(?:void|IEnumerator)\s+Start\s*\(\s*\)\s*\{/.exec(scope)||
     /\bvoid\s+Awake\s*\(\s*\)\s*\{/.exec(scope);
-  if(!method||end<0)return;
+  if(end<0)return;
+  if(!method){
+    const sites=fromScene();
+    if(!sites.length||/\b(?:Start|Awake)\s*\(/.test(scope)||!/\bvoid\s+(?:LateUpdate|FixedUpdate|Update)\s*\(/.test(scope))return;
+    return {hook:'Start',sites,edits:[[end,'\n    private void Start() {\n        '+
+      sites.map(s=>unity(s.tool,s.ref,tuning)).join('\n        ')+'\n    }\n']]};
+  }
   const begin=start+method.index+method[0].length;
   const stop=closing(src,begin);
   if(stop<0||stop>=end)return;
@@ -71,6 +80,7 @@ function csPlan(src,jobs,tuning,sibling){
   const at=begin+(body.search(/^[ \t]*(?:while\s*\(true\)|yield\b)/m)<0?body.length:
     body.search(/^[ \t]*(?:while\s*\(true\)|yield\b)/m));
   const prefix=src.slice(begin,at);
+  if(/^[ \t]*#(?:if|else|endif)/m.test(prefix)||/\bgaTarget\b/.test(scope))return;
   if((prefix.match(/{/g)||[]).length!==(prefix.match(/}/g)||[]).length||/\b(?:return|yield)\b/.test(prefix))return;
   const sites=[];
   for(const [type,tool] of Object.entries(csTypes)){
@@ -96,6 +106,7 @@ function csPlan(src,jobs,tuning,sibling){
         sites.push({tool:'dynamics',ref:'this.'+owner+'.'+member});
     }
   }
+  for(const site of fromScene())if(!sites.some(s=>s.tool===site.tool))sites.push(site);
   if(sites.length)return {hook:method[0].includes('Start')?'Start':'Awake',sites,
     edits:[[at,'\n    '+sites.map(s=>unity(s.tool,s.ref,tuning)).join('\n    ')+'\n    ']]};
 }
@@ -110,7 +121,7 @@ function uePlan(src,header,jobs,tuning){
   if(!decl)return;
   const start=decl.index+decl[0].length;
   const fields=header.slice(start,closing(header,start));
-  const sites=[],includes=new Set(),lines=[];
+  const sites=[],includes=new Set(),lines=['// GA_NATIVE'];
   for(const [type,[tool,include,call]] of Object.entries(unrealTypes(tuning))){
     if(!jobs.includes(tool))continue;
     const refs=[...fields.matchAll(new RegExp('(?:TObjectPtr\\s*<\\s*(?:class\\s+)?'+type+'\\s*>|\\b'+type+'\\s*\\*)\\s*(\\w+)\\s*[;=]','g'))];
@@ -143,7 +154,7 @@ export function nativeBind(root,args={}){
   requireThat(kinds.length===1&&!args.api,'Choose one native project root without --api');
   const engine=kinds[0];
   if(engine==='godot')requireThat(/^config_version=5\s*$/m.test(fs.readFileSync(file(root,'project.godot'),'utf8')),'Requires Godot 4');
-  requireThat(!args.undo||!(args.input||args.preview||args.source||args.brief),'Undo takes no source or tuning');
+  requireThat(!args.undo||!(args.input||args.preview||args.source||args.brief||args.expect),'Undo takes no source or tuning');
   const tuning={fov:68,size:8,snap:0.25,sun:1.15,tint:'6cb8ca'};
   if(args.input){
     const input=JSON.parse(fs.readFileSync(args.input,'utf8'));
@@ -171,7 +182,8 @@ export function nativeBind(root,args={}){
       }
       if(now.digest===after){
         requireThat((!args.source||args.source===name)&&(!args.brief||args.brief===saved.brief)&&(!args.input||digest(tuning)===digest(report.tuning)),'Undo previous binding first');
-        if(saved.dependency)check(root,saved.dependency.path,saved.dependency.digest);
+        requireThat(!args.expect||args.expect===report.revision,'Native preview changed',4);
+        for(const ref of saved.refs??[saved.dependency].filter(Boolean))check(root,ref.path,ref.digest);
         return {...report,state:'linked'};
       }
     }
@@ -183,6 +195,7 @@ export function nativeBind(root,args={}){
     const [dir,ext]=engines[engine];
     const paths=[...walk(root,dir,ext)].sort();
     const headers=engine==='unreal'?[...walk(root,dir,'.h')]:[];
+    const sceneFor=engine==='unity'?unityScenes(root,[...walk(root,dir,'.unity'),...walk(root,dir,'.prefab')]):null;
     const choices=[];
     for(const name of paths){
       if(args.source&&args.source!==name)continue;
@@ -190,41 +203,48 @@ export function nativeBind(root,args={}){
       const src=snapshot(root,name),text=src.bytes.toString();
       if(!Buffer.from(text).equals(src.bytes)||text.includes('GA_NATIVE'))continue;
       let plan,dependency;
+      const scene=sceneFor?.(name);
       if(engine==='godot')plan=gdPlan(text,jobs,tuning);
       if(engine==='unity')plan=csPlan(mask(text),jobs,tuning,sibling=>{
         const other=path.posix.join(path.posix.dirname(name),sibling);
         if(!paths.includes(other))return;
         dependency=snapshot(root,other);
         return mask(dependency.bytes.toString());
-      });
+      },scene);
       if(engine==='unreal'){
         const matches=headers.filter(h=>path.basename(h)===path.basename(name,'.cpp')+'.h');
         if(matches.length!==1)continue;
         dependency=snapshot(root,matches[0]);
         plan=uePlan(mask(text),mask(dependency.bytes.toString()),jobs,tuning);
       }
-      if(plan)choices.push({name,plan,dependency,hash:src.digest});
+      if(plan){
+        const refs=plan.sites.some(s=>s.via==='scene')?scene.refs:[];
+        if(dependency)refs.push({path:dependency.path,digest:dependency.digest});
+        choices.push({name,plan,refs,hash:src.digest});
+      }
     }
-    const candidates=choices.map(({name,plan,dependency})=>({source:name,hook:plan.hook,sites:plan.sites,header:dependency?.path,
+    const candidates=choices.map(({name,plan,refs})=>({source:name,hook:plan.hook,sites:plan.sites,dependencies:refs.map(r=>r.path),
       unmatched:jobs.filter(tool=>!plan.sites.some(s=>s.tool===tool))}));
     if(choices.length!==1){
       const action=choices.length?'Choose --source from '+choices.map(c=>c.name).join(', '):'No supported native lifecycle and component pair';
       requireThat(args.preview,action);
       return {engine,state:'pending',candidates,action};
     }
-    const {name,plan,dependency,hash}=choices[0];
+    const {name,plan,refs,hash}=choices[0];
     const src=snapshot(root,name),before=src.bytes.toString();
     requireThat(src.digest===hash,'Source changed during discovery');
     let output=before;
     for(const [at,value] of plan.edits.sort((a,b)=>b[0]-a[0])){
       output=output.slice(0,at)+value.replaceAll('\n',before.includes('\r\n')?'\r\n':'\n')+output.slice(at);
     }
-    const report={engine,tuning,...candidates[0],verification:'source-only'};
+    const revision=digest({name,hash,refs,output:digest(output)});
+    requireThat(!args.expect||args.expect===revision,'Native preview changed. Inspect the new preview.',4);
+    const report={engine,tuning,revision,...candidates[0],verification:'source-only'};
     if(args.preview)return {...report,state:'preview',insertions:plan.edits.map(([at,code])=>({line:before.slice(0,at).split('\n').length,code}))};
-    atomic(record,JSON.stringify({name,before,after:digest(output),brief:args.brief,dependency:dependency&&{path:dependency.path,digest:dependency.digest},report}));
+    atomic(record,JSON.stringify({name,before,after:digest(output),brief:args.brief,refs,report}));
     atomic(file(root,name),output,src.mode,()=>{
       check(root,name,hash);
-      if(dependency)check(root,dependency.path,dependency.digest);
+      for(const ref of refs)check(root,ref.path,ref.digest);
     });
     return {...report,state:'linked'};
   });

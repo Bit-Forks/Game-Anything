@@ -3,6 +3,15 @@ name: ga-project
 description: Build character art, interactive physics, cinematics, spatial mixes, mobile controls, shaders, localization and asset packs. Create reusable moves, 3D routes, Blender assets, bilingual quests and resource ledgers. Inspect and edit existing Unreal 5, Unity 6 and Godot 4 projects, query nodes and dependencies, preview scene changes, run native tests, capture frames, export and recover. Not for publishing or executing untrusted projects.
 ---
 
+For new or existing Godot 4, Unity or Unreal projects, once gameplay code
+exists, preview `ga project bind <engine-root> --brief "<requested changes>" --preview --json`.
+Inspect candidates against the active scene and owner, then select --source
+yourself and preview again with any --input tuning JSON. Apply the same
+arguments without --preview and with --expect <revision> from that preview.
+Check unmatched tools. Exercise the ordinary entry and report engine evidence
+separately from source edits. Never wire the adapter from a test. Undo before
+switching scripts. See [native binding](../../../harness/capabilities/README.md#native-game-scripts).
+
 For Web gameplay changes, read creationKit.callbacks on start and next.
 When ready, run `ga project bind <dir> --json` yourself. New adoptions link
 automatically. For another public game object use --api with its global name.

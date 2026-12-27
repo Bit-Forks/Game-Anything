@@ -3,6 +3,15 @@ name: ga-start
 description: Create a new playable game from a brief or reshape a prototype. Choose what to make playable first and what to leave open. Not for packaging or publishing.
 ---
 
+For new or existing Godot 4, Unity or Unreal projects, once gameplay code
+exists, preview `ga project bind <engine-root> --brief "<requested changes>" --preview --json`.
+Inspect candidates against the active scene and owner, then select --source
+yourself and preview again with any --input tuning JSON. Apply the same
+arguments without --preview and with --expect <revision> from that preview.
+Check unmatched tools. Exercise the ordinary entry and report engine evidence
+separately from source edits. Never wire the adapter from a test. Undo before
+switching scripts. See [native binding](../../../harness/capabilities/README.md#native-game-scripts).
+
 For Web gameplay changes, read creationKit.callbacks on start and next.
 When ready, run `ga project bind <dir> --json` yourself. New adoptions link
 automatically. For another public game object use --api with its global name.
