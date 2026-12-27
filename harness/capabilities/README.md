@@ -75,7 +75,8 @@ Use `ga project bind ./my-game --undo` to detach the managed tag and disable
 automatic reattachment. Generated files are retained for review.
 
 Run `node harness/cli/test/studio/field/callbacks.mjs .ga-bind .` with
-GA_HEADLESS_SHELL as described below. This exercises normal served entries
+GA_HEADLESS_SHELL as described below. On Apple Silicon, set GA_TEST_METAL=1
+to use the local GPU in headless Chromium. This exercises normal served entries
 using touch input, without injecting test hooks into game files.
 
 ## Existing project or explicit inputs

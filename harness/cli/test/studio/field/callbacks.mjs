@@ -12,7 +12,7 @@ const base=path.resolve(out);
 fs.mkdirSync(base);
 const ga=(...args)=>execFileSync(process.execPath,[path.resolve(pkg,'harness/cli/ga.mjs'),...args],{encoding:'utf8'});
 const browser=await chromium.launchPersistentContext(path.join(base,'profile'),{
-  executablePath:process.env.GA_HEADLESS_SHELL,headless:true,hasTouch:true,deviceScaleFactor:0.5,viewport:{width:480,height:360},
+  executablePath:process.env.GA_HEADLESS_SHELL,headless:true,hasTouch:true,deviceScaleFactor:1,viewport:{width:480,height:360},
   args:['--use-mock-keychain',...(process.env.GA_TEST_METAL==='1'?['--enable-gpu','--use-gl=angle','--use-angle=metal']:['--use-angle=swiftshader','--enable-unsafe-swiftshader'])]
 });
 try{
@@ -69,13 +69,22 @@ try{
       }
       const end=await state();
       await page.screenshot({path:path.join(base,id+'.png')});
+      if(id==='traffic'){
+        assert.equal(end.turn,40);
+        assert.equal(await host.locator('button').count(),1);
+      }
       await tap('reset');
       const reset=await state();
       for(const k of ['turn','pours','attempts'])if(k in initial)assert.equal(reset[k],initial[k]);
       const report=await host.evaluate(el=>el.report);
       console.log(id,report);
       assert.deepEqual(errors,[]);assert.deepEqual(report.errors,[]);
-      assert.ok(report.actions>=2&&report.events.reset===1&&report.voices>0);
+      assert.equal(report.actions,({traffic:41,garden:5,sky:3,orbit:2})[id]);
+      assert.equal(report.events.reset,1);
+      assert.ok(report.voices>0);
+      if(id==='traffic')assert.equal(report.events.won,1);
+      const caption=await host.locator('output').textContent();
+      assert.match(caption,/^(重玩|Restart)$/);
       fs.writeFileSync(path.join(base,id+'.json'),JSON.stringify({initial,end,reset,report}));
     }catch(error){
       console.error(error.message,await page.locator('[data-ga-controls]').evaluate(h=>({report:h.report,open:h.shadowRoot.querySelector('details').open,box:h.getBoundingClientRect().toJSON()}),null,{timeout:3000}).catch(()=>null));

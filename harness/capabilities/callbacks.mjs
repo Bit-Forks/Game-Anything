@@ -81,10 +81,10 @@ function connect(game){
       b.type='button';b.dataset.action=key;b.textContent=text;
       row.append(b);
     }
-    if(ids.length&&typeof game.step==='function'){
+    if(typeof game.legalActions==='function'&&typeof game.step==='function'){
       for(const id of ids.slice(0,80)){
         const button=[...document.querySelectorAll('[data-ga-action]')].find(b=>b.dataset.gaAction===id);
-        add('step:'+id,button?.ariaLabel||button?.textContent.trim()||id,()=>{
+        add('step:'+id,button?.ariaLabel||button?.innerText.trim().replace(/\s+/g,' ')||id,()=>{
           if(!game.legalActions().some(a=>(a.id??a)===id))return;
           return game.step(id);
         });
@@ -93,6 +93,15 @@ function connect(game){
     if(typeof game.reset==='function')add('reset',labels?label('reset'):'Restart',()=>game.reset());
   }
   if(kit.handheld){
+    // A committed action may replace the touched button. Its subsequent
+    // compatibility click can land on the newly exposed summary.
+    const summary=view.querySelector('summary');
+    let openedHere=false;
+    panel.addEventListener('pointerdown',e=>{openedHere=e.target===summary;},true);
+    summary.addEventListener('click',e=>{
+      if(e.detail&&!openedHere)e.preventDefault();
+      openedHere=false;
+    });
     const pick=e=>view.elementFromPoint(e.clientX,e.clientY)?.closest('button')?.dataset.action;
     kit.handheld.transfer(row,pick,(a,b)=>{if(a===b)run(a);});
     row.addEventListener('click',e=>{if(e.detail===0)run(e.target.dataset.action);});
@@ -113,8 +122,9 @@ function connect(game){
       const n=Number.isFinite(count)?count:undefined;
       const next=JSON.stringify([status,n,s.level,s.leg,s.mode,s.win,s.phase,s.aim,locale()]);
       if(next===signature&&!forced)return;
-      const event=forced??(signature===undefined?'ready':status==='won'||status==='lost'?status:
-        n===0&&previous>0?'reset':'step');
+      const event=forced==='reset'||forced==='restore'?forced:
+        signature===undefined?'ready':status==='won'||status==='lost'?status:
+        n===0&&previous>0?'reset':'step';
       signature=next;previous=n;
       stats.state='active';stats.status=status;
       render();notify(event,n??stats.actions);
@@ -127,10 +137,13 @@ function connect(game){
     if(typeof original!=='function'||!Object.getOwnPropertyDescriptor(game,key)?.writable)continue;
     game[key]=function(...args){
       const result=Reflect.apply(original,this,args);
-      if(result!==false&&!queued){
+      function commit(value){
+        if(value===false||queued)return;
         queued=true;
-        queueMicrotask(()=>{queued=false;refresh(key==='step'?undefined:key);});
+        queueMicrotask(()=>{queued=false;refresh(key);});
       }
+      if(result instanceof Promise)result.then(commit,fail);
+      else commit(result);
       return result;
     };
   }

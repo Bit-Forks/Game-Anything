@@ -153,3 +153,32 @@ test('callback installation is repeatable, checks drift and detaches without los
   assert.match(fs.readFileSync(mod,'utf8'),/artist$/);
   assert.equal(projectKit(root,{install:true}).callbacks.state,'disabled');
 });
+
+test('custom entry discovery stays local and only links an identified public API',t=>{
+  const p=tmp(t),root=p('custom');
+  run('start',root,'touch controls and 3D physics','--again','--offline','--mode','guided');
+  const manifest=load(p('custom/ga.json'));
+  manifest.entry='game/pages/play.html';
+  fs.writeFileSync(p('custom/ga.json'),JSON.stringify(manifest));
+  fs.mkdirSync(p('custom/game/pages'),{recursive:true});
+  const entry=p('custom/game/pages/play.html');
+  const doc='<body><script src="../main.js"></script></body>';
+  fs.writeFileSync(entry,doc);
+  fs.writeFileSync(p('custom/game/main.js'),'window.Session={state(){return {turn:0}}};');
+  assert.equal(projectKit(root,{install:true}).callbacks.state,'missing-api');
+  assert.equal(fs.readFileSync(entry,'utf8'),doc);
+  const plan=run('project','bind',root,'--api','Session','--preview');
+  assert.deepEqual(plan.callbacks.pending,['dynamics']);
+  assert.equal(plan.callbacks.state,'ready');
+  assert.equal(fs.readFileSync(entry,'utf8'),doc);
+  run('project','bind',root,'--api','Session');
+  assert.match(fs.readFileSync(entry,'utf8'),/src="\.\.\/ga-tools\/callbacks-/);
+  assert.equal(projectKit(root).callbacks.api,'Session');
+  const linked=fs.readFileSync(entry,'utf8');
+  fs.writeFileSync(entry,doc);
+  assert.equal(projectKit(root,{install:true}).callbacks.state,'conflict');
+  assert.equal(fs.readFileSync(entry,'utf8'),doc);
+  fs.writeFileSync(entry,linked);
+  run('project','bind',root,'--undo');
+  assert.equal(fs.readFileSync(entry,'utf8'),doc);
+});
