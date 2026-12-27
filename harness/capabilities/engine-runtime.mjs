@@ -7,12 +7,12 @@ const fail=(tool,error)=>{
   report.errors.push({tool,message:String(error.message??error)});
 };
 const state=new WeakMap(),painted=new WeakSet();
-let start=performance.now(),skip=false;
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+let start,skip=false;
 const restart=()=>{start=performance.now();skip=false;};
-addEventListener('pointerdown',restart,{passive:true});
+addEventListener('pointerdown',()=>{skip=true;},{passive:true});
 addEventListener('keydown',e=>{
-  if(e.key==='Escape')skip=true;
-  else if(!e.repeat)restart();
+  if(!e.repeat)skip=true;
 });
 addEventListener('ga:gameplay',e=>{if(e.detail?.event==='reset')restart();});
 Object.defineProperty(document.documentElement,'gaEngine',{configurable:true,get:()=>structuredClone(report)});
@@ -50,13 +50,15 @@ function paint(T,actor){
 // The timeline supplies a camera-local dolly over the game's live tracking pose.
 // Restore it before the host projects UI markers or runs hit testing.
 function direct(T,camera,now){
-  if(skip||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(skip||motion.matches)return;
+  start??=now;
   const elapsed=(now-start)/1000;
   let track=state.get(camera);
   if(!track){
     const proxy=camera.clone(false);
-    const shots=config.shots.map((duration,i)=>({
-      duration,from:[0,0,0],to:[0,0,-1],aim:[0,0,-5],fov:50
+    const shots=config.shots.map(({duration,camera:[a,b]})=>({
+      duration,from:[0,0,0],to:[Math.tanh((b[0]-a[0])/100),Math.tanh((a[1]-b[1])/100),-1],
+      aim:[0,0,-5],fov:50
     }));
     const timeline=kit.director.sequence(proxy,shots,{lock:()=>()=>{},caption(){},pose(){}});
     timeline.play();
@@ -66,7 +68,10 @@ function direct(T,camera,now){
   const phase=-track.proxy.position.z;
   const amount=Math.sin(Math.PI*phase);
   if(amount<.001)return;
-  camera.translateZ(-amount*camera.near*.6);
+  const unit=amount*camera.near;
+  camera.translateX(track.proxy.position.x*unit*.35);
+  camera.translateY(track.proxy.position.y*unit*.35);
+  camera.translateZ(-unit*.6);
   camera.fov*=1-.06*amount;
   camera.updateProjectionMatrix();
   report.shots++;report.fov=camera.fov;
@@ -76,13 +81,13 @@ export function draw(T,renderer,scene,camera,actor){
   if(enabled.has('atelier')&&actor)try{paint(T,actor);}catch(e){fail('atelier',e);}
   const fog=scene.fog,light=kit.light;
   const exposure=renderer.toneMappingExposure,density=fog?.density,far=fog?.far;
-  const pos=camera.position.clone(),fov=camera.fov;
+  const {x,y,z}=camera.position,fov=camera.fov;
   try{
     if(enabled.has('weather')){
       renderer.toneMappingExposure=light.exposure;
       if(fog?.isFogExp2)fog.density=density*(1+light.rain*.45);
       if(fog?.isFog)fog.far=fog.near+(far-fog.near)/(1+light.rain*.45);
-      report.fog=[density??far,fog?.density??fog?.far];
+      report.fog??=[density??far,fog?.density??fog?.far];
       report.weather++;
     }
     if(enabled.has('director'))try{direct(T,camera,performance.now());}catch(e){fail('director',e);}
@@ -92,8 +97,8 @@ export function draw(T,renderer,scene,camera,actor){
     if(fog?.isFogExp2)fog.density=density;
     if(fog?.isFog)fog.far=far;
     renderer.toneMappingExposure=exposure;
-    if(camera.fov!==fov||!camera.position.equals(pos)){
-      camera.fov=fov;camera.position.copy(pos);camera.updateProjectionMatrix();camera.updateMatrixWorld();
+    if(camera.fov!==fov||camera.position.x!==x||camera.position.y!==y||camera.position.z!==z){
+      camera.fov=fov;camera.position.set(x,y,z);camera.updateProjectionMatrix();camera.updateMatrixWorld();
     }
     report.restored++;
   }
@@ -112,7 +117,10 @@ export function cross(sample,time,end,center,x,y,width,height,fallback){
     }
     const gate={center,right:{x:1,y:0,z:0},up:{x:0,y:1,z:0},width,height};
     const hit=kit.dynamics.crossing({origin,velocity,acceleration},gate,0,time+1e-8);
-    const accepted=!!hit;
+    // Preserve strict gameplay thresholds when fitting the sampled trajectory
+    // would turn a boundary miss into a hit through floating-point rounding.
+    const edge=Math.min(Math.abs(Math.abs(end.x-x)-width/2),Math.abs(Math.abs(end.y-y)-height/2));
+    const accepted=edge<1e-8?fallback():!!hit;
     report.gates.push({accepted,time:hit?.t??null,depth:center.z});
     if(report.gates.length>32)report.gates.shift();
     return accepted;

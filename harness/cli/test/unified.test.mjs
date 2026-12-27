@@ -182,3 +182,65 @@ test('custom entry discovery stays local and only links an identified public API
   run('project','bind',root,'--undo');
   assert.equal(fs.readFileSync(entry,'utf8'),doc);
 });
+
+test('private graph follows imports and refuses drift without touching the original source',t=>{
+  const p=tmp(t),root=p('private');
+  fs.cpSync(fileURLToPath(new URL('../../../games/relay/',import.meta.url)),root,{recursive:true});
+  const html=p('private/game/index.html'),entry=fs.readFileSync(html,'utf8');
+  const view=p('private/game/view.js'),original=fs.readFileSync(view,'utf8');
+  const bind=(...args)=>run('project','bind',root,...args).callbacks;
+  run('start',root,'character design and weather cinematics','--offline');
+  const plan=bind('--preview');
+  assert.equal(plan.engine.state,'ready');
+  assert.ok(plan.engine.sites.some(s=>s.actor==='crew'&&s.camera==='cam'));
+  assert.ok(!fs.existsSync(p('private/game/ga-tools')));
+  const linked=bind();
+  assert.deepEqual(linked,bind());
+  assert.equal(fs.readFileSync(view,'utf8'),original);
+  const sibling=path.join(root,linked.engine.files.find(f=>f.endsWith('-view.js')));
+  assert.match(fs.readFileSync(sibling,'utf8'),/__gaPrivate.draw/);
+  fs.appendFileSync(sibling,'// hand edit');
+  assert.equal(bind('--preview').state,'conflict');
+  fs.appendFileSync(view,'// custom');
+  fs.appendFileSync(html,'<!-- owner -->');
+  assert.equal(bind('--undo').state,'disabled');
+  assert.equal(fs.readFileSync(html,'utf8'),entry+'<!-- owner -->');
+  assert.equal(fs.readFileSync(view,'utf8'),original+'// custom');
+  assert.ok(fs.readFileSync(sibling,'utf8').endsWith('// hand edit'));
+  assert.equal(projectKit(root,{install:true}).callbacks.state,'disabled');
+  assert.notEqual(bind().engine.key,linked.engine.key);
+  fs.appendFileSync(view,'\n// new revision');
+  assert.equal(bind('--preview').state,'conflict');
+});
+
+test('engine discovery leaves ambiguous actors, unknown renderers and impure paths alone',async t=>{
+  const {enginePlan}=await import('../../capabilities/engine-source.mjs');
+  const p=tmp(t),root=p('custom');
+  fs.mkdirSync(p('custom/game'),{recursive:true});
+  const file=p('custom/game/main.js');
+  const preview=()=>enginePlan(root,{browser:['atelier','director','dynamics']},{jobs:[]},
+    'game/index.html','<script type="module" src="./main.js"></script>');
+  const source=`
+    import * as ThreeLib from './vendor/three.js';
+    const stage=new ThreeLib.Scene(), lens=new ThreeLib.PerspectiveCamera(), device=new ThreeLib.WebGLRenderer();
+    const a=makeActor(),b=createHero();
+    function render(){device.render(stage,lens)}
+    throw Error('The CLI must not execute the game');
+  `;
+  fs.writeFileSync(file,source);
+  const plan=preview();
+  assert.deepEqual(plan.info.tools,['director']);
+  assert.equal(plan.info.sites[0].actor,null);
+  fs.writeFileSync(file,source.replace('WebGLRenderer','OtherRenderer'));
+  assert.equal(preview(),undefined);
+  fs.writeFileSync(file,`
+    const target=group(), v=(...p)=>new T.Vector3(...p);
+    function path(t){log(t);return v(t,t,t)}
+    function check(x,y,t){
+      target.position.set(x,y,0);
+      const pos=path(t),dx=pos.x-x,dy=pos.y-y;
+      return Math.abs(dx)<1&&Math.abs(dy)<2;
+    }
+  `);
+  assert.equal(preview(),undefined);
+});

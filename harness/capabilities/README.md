@@ -67,7 +67,7 @@ follow the document language. Game-specific translations remain in the game.
 Check creationKit.callbacks. A linked tag still needs a live test. Verify an
 actual action, its visible result, reset and the report property of
 `document.querySelector('[data-ga-controls]')`. The host emits ga:gameplay.
-Inspect pending for tools requiring a specific world, character or camera.
+Inspect callbacks.engine.sites for private source locations. Check pending for unmatched tools.
 Do not infer collision rules or change private game state to force a match.
 For missing-api, inspect the public API or add a narrow state/action adapter
 in the game's source. Resolve conflicts against the author's edits first.
@@ -78,6 +78,60 @@ Run `node harness/cli/test/studio/field/callbacks.mjs .ga-bind .` with
 GA_HEADLESS_SHELL as described below. On Apple Silicon, set GA_TEST_METAL=1
 to use the local GPU in headless Chromium. This exercises normal served entries
 using touch input, without injecting test hooks into game files.
+
+## Private engine bindings
+
+Use the same project bind command when the browser game keeps its renderer,
+actors or physics world in closures. Preview reads the project's actual HTML
+entry, local ES modules and inline module imports with Acorn. It does not
+execute game code. For example, in a fresh copy of a Three.js project, run
+
+~~~sh
+ga start ./flight "3D ballistics, weather, character design and cinematics" --offline --json
+ga project bind ./flight --preview --json
+ga project bind ./flight --json
+ga next ./flight --offline --json
+~~~
+
+Read `callbacks.engine.sites` for the file, line and inferred bindings.
+A missing tool stays in `callbacks.pending`. The supported patterns are
+
+* A local Three.js namespace and a WebGLRenderer drawing a Scene through a
+  PerspectiveCamera. The adapter applies exposure and existing fog for the
+  draw, then restores both. The opening uses shot durations and camera travel
+  to animate a relative move over the host camera. Input ends the move.
+  Reduced motion disables it. Hit testing uses the original camera again.
+* One recognizable character factory or userData pilot in the drawing
+  scope. The adapter inspects the live mesh, prefers named clothing colors
+  and excludes recognized skin, hair and eye hex constants. It clones the
+  material or vertex paint and uses a new color from the selected palette.
+  Review the result on the actual actor. Names cannot identify every skin
+  tone, texture or costume.
+* A sampled three-axis flight with a separate target position and two
+  strict rectangular limits. The space module evaluates plane crossings.
+  The original rule handles boundary rounding and unsupported motion.
+* A Rapier class owning its world with an argument-free fixed step. Each
+  native step is advanced once through the space clock. A new world starts
+  a new clock. Fast dynamic bodies can enable CCD using the impact speed
+  and radius in the recipe. A timestep mismatch retains the host step and
+  records the mismatch.
+
+Original scripts stay in place. Generated sibling modules and their importers
+share a content key. The entry switches to the derived graph. Edit original
+sources only after detaching with `ga project bind ./flight --undo`, then
+bind again. Drift returns a conflict. Keep the generated files for comparison.
+Preview and binding do not run an editor or modify a native binary. Unresolved
+dynamic URLs, minified closures, ambiguous actors, custom shader pipelines
+and other engines may need a project-specific adapter.
+
+During local play inspect `document.documentElement.gaEngine` for actual
+draws, restored state, actor changes, gates, physics steps and errors.
+For a checkout with GA_HEADLESS_SHELL set, run
+`node harness/cli/test/studio/field/private.mjs .ga-private .`.
+On Apple Silicon set GA_TEST_METAL=1. The runner uses ordinary input and
+the served entries. It checks rollback and compares browser frame intervals
+on the same flight scene. These intervals include presentation scheduling
+and cannot isolate GPU time.
 
 ## Existing project or explicit inputs
 

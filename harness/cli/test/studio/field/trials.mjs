@@ -23,6 +23,11 @@ for(const id of games.length?games:['sky','garden','traffic']){
     const next=JSON.parse(ga('next',project,'--offline','--json'));
     assert.equal(next.creationKit.state,id==='traffic'?'built':'installed');
     fs.writeFileSync(path.join(root,id+'-creation.json'),JSON.stringify(next.creationKit,null,2));
+    // This older comparison measures the isolated SDK against its previous
+    // version. Detach the automatic layer before instrumenting the baseline.
+    // private.mjs and callbacks.mjs exercise the real, unmodified entries.
+    if(next.creationKit.callbacks?.state==='linked')
+      assert.equal(JSON.parse(ga('project','bind',project,'--undo','--json')).callbacks.state,'disabled');
   }else fs.cpSync('games/'+id+'/game',src,{recursive:true});
   const edit=(...args)=>patch(src,...args);
   const add=(file,s)=>fs.appendFileSync(path.join(src,file),'\n'+s+'\n');

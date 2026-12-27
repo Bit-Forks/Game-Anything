@@ -6,6 +6,11 @@ description: Build character art, interactive physics, cinematics, spatial mixes
 For Web gameplay changes, read creationKit.callbacks on start and next.
 When ready, run `ga project bind <dir> --json` yourself. New adoptions link
 automatically. For another public game object use --api with its global name.
+For private Web engines, preview `ga project bind <dir> --preview --json`.
+Read callbacks.engine.sites and the referenced source lines for the world,
+renderer, camera and actor. Apply the derived modules, then play the normal
+entry and verify document.documentElement.gaEngine alongside visible results.
+Detach before editing original scripts and rebind after changes.
 If missing or pending, inspect the actual input, state and render functions
 and implement the smallest adapter in the game itself. Never rely on a test
 script to connect it. Preserve conflicts. Play the served entry with real

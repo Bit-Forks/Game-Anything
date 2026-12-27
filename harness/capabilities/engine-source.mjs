@@ -39,12 +39,15 @@ function modules(root,entry,html){
       source=read(file);
     }catch{return;}
     total+=source.length;
-    const ast=js(source);
+    let ast;
+    try{ast=js(source);}catch(e){throw Error('Cannot analyze '+name+': '+e.message);}
     const row={name,source,ast,refs:[],edits:[],sites:[]};
     graph.set(name,row);
-    for(const stmt of ast.body){
+    const imports=[...ast.body];
+    visit(ast,n=>{if(n.type==='ImportExpression')imports.push(n);});
+    for(const stmt of imports){
       const spec=stmt.source;
-      if(!spec?.value?.startsWith('.'))continue;
+      if(typeof spec?.value!=='string'||!spec.value.startsWith('.'))continue;
       const target=load(name,spec.value);
       if(target)row.refs.push({target,spec});
     }
@@ -105,7 +108,24 @@ function flight(node,vars,positions,functions){
   return [fn,time,x.point,candidates[0].object+'.position',x.center,y.center,x.extent*2,y.extent*2].join(',');
 }
 
-function analyze(row,selected){
+function analyze(row,selected,graph){
+  const vectors=new Set();
+  function collect(module,imports){
+    for(const stmt of module.ast.body){
+      for(const item of (stmt.declaration??stmt).declarations??[]){
+        const expr=item.init?.body;
+        if(expr?.type!=='NewExpression'||member(expr.callee)!=='Vector3')continue;
+        const key=id(item.id);
+        if(!imports)vectors.add(key);
+        else for(const spec of imports)if(id(spec.imported)===key)vectors.add(id(spec.local));
+      }
+    }
+  }
+  collect(row);
+  for(const item of row.ast.body)if(item.type==='ImportDeclaration'){
+    const ref=row.refs.find(r=>r.spec===item.source);
+    if(ref)collect(graph.get(ref.target),item.specifiers);
+  }
   const {ast,source,sites,edits}=row;
   if(source.includes('__gaPrivate')||source.includes('ga-tools/index.mjs'))return;
   // Only fixed, argument-free host steps in the same class that owns a Rapier world.
@@ -133,7 +153,7 @@ function analyze(row,selected){
     if(n.type==='FunctionDeclaration'&&n.id){
       // Resampling is only safe for a local expression with no writes or nested calls.
       const body=n.body.body,ret=body.at(-1)?.argument;
-      if(ret?.type==='CallExpression'&&ret.arguments.length===3&&body.slice(0,-1).every(s=>s.kind==='const')){
+      if(ret?.type==='CallExpression'&&vectors.has(id(ret.callee))&&ret.arguments.length===3&&body.slice(0,-1).every(s=>s.kind==='const')){
         let pure=true;
         visit(n.body,x=>{
           if(['AssignmentExpression','UpdateExpression','NewExpression','AwaitExpression'].includes(x.type)||
@@ -187,11 +207,11 @@ export function enginePlan(root,kit,recipe,entry,html){
   const selected=new Set(kit.browser.filter(t=>supported.includes(t)));
   if(!selected.size)return;
   const {graph,tags,warnings}=modules(root,entry,html);
-  for(const row of graph.values())analyze(row,selected);
+  for(const row of graph.values())analyze(row,selected,graph);
   const sites=[...graph.values()].flatMap(r=>r.sites);
   if(!sites.length)return;
   const tools=[...new Set(sites.flatMap(s=>s.tools))];
-  const shots=recipe.jobs.find(j=>j.tool==='director')?.input.shots.map(s=>s.duration);
+  const shots=recipe.jobs.find(j=>j.tool==='director')?.input.shots.map(({duration,camera})=>({duration,camera}));
   const accents=[],protectedPaint=[];
   if(tools.includes('atelier'))for(const {ast} of graph.values())visit(ast,n=>{
     if(n.type!=='Property')return;
@@ -211,7 +231,13 @@ export function enginePlan(root,kit,recipe,entry,html){
   }
   const entries=tags.filter(t=>changed.has(t.target));
   if(!entries.length)return;
-  const sources=[...changed].map(name=>[name,sha256(graph.get(name).source)]);
+  const exposed=new Set(entries.map(t=>t.target));
+  for(let size=-1;size!==exposed.size;){
+    size=exposed.size;
+    for(const file of exposed)for(const {target} of graph.get(file).refs)exposed.add(target);
+  }
+  if([...changed].some(name=>!exposed.has(name)))throw Error('Unreachable engine module');
+  const sources=[...graph].map(([name,row])=>[name,sha256(row.source)]);
   const key=sha256(JSON.stringify([body,sources,kit.directory,sites])).slice(0,20);
   const prefix='ga-engine-'+key+'-';
   const out=new Map([['game/ga-tools/'+prefix+'runtime.mjs',body]]);
@@ -247,6 +273,7 @@ export function engineBinding(root,kit,recipe,entry,html,options,replace){
   if(prior?.key){
     if(!/^[0-9a-f]{20}$/.test(prior.key)||prior.entry!==entry)return conflict;
     const prefix='ga-engine-'+prior.key+'-';
+    if(!Array.isArray(prior.refs)||prior.refs.some(ref=>!/^[-.\w]+\.m?js$/.test(ref)||!html.includes(prefix+ref)))return conflict;
     const clean=html.replaceAll(prefix,'');
     if(clean===html||html.split(prefix).length-1!==prior.count)return conflict;
     if(options.undo){
@@ -254,9 +281,12 @@ export function engineBinding(root,kit,recipe,entry,html,options,replace){
       replace(record,previous,JSON.stringify({disabled:true}));
       return {state:'disabled'};
     }
-    const plan=enginePlan(root,kit,recipe,entry,clean);
+    let plan;
+    try{plan=enginePlan(root,kit,recipe,entry,clean);}catch{return conflict;}
     if(!plan||plan.linked!==html||plan.info.key!==prior.key)return conflict;
-    for(const [name,code] of plan.out)if(read(regularFile(root,name))!==code)return conflict;
+    for(const [name,code] of plan.out){
+      try{if(read(regularFile(root,name))!==code)return conflict;}catch{return conflict;}
+    }
     return {...plan.info,state:'linked'};
   }
   if(options.undo)return {state:'disabled'};
@@ -269,10 +299,11 @@ export function engineBinding(root,kit,recipe,entry,html,options,replace){
   for(const [name,code] of out){
     const dest=path.join(root,name);
     if(stat(dest)){
-      if(read(regularFile(root,name))!==code)return conflict;
+      if(!stat(dest).isFile()||read(regularFile(root,name))!==code)return conflict;
     }else paths.push([dest,code]);
   }
-  const next=JSON.stringify({entry,key:info.key,count:linked.split('ga-engine-'+info.key+'-').length-1});
+  const refs=[...linked.matchAll(new RegExp('ga-engine-'+info.key+'-([-.a-zA-Z_0-9]+[.]m?js)','g'))].map(m=>m[1]);
+  const next=JSON.stringify({entry,key:info.key,count:refs.length,refs});
   const created=[];
   try{
     for(const [dest,code] of paths){
