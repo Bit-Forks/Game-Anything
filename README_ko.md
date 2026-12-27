@@ -87,6 +87,10 @@
 
 ## 📰 소식
 
+- **2026-12-28** 🚀 **혼자 게임을 개발해도 전문 개발팀의 도구를 쓸 수 있습니다.** [다섯 가지 도구](harness/cli/lib/workshop/README.md)를 함께 쓰거나 팀에 필요한 도구 하나만 골라 기존 프로젝트에 연결하세요.
+  - 장르별 게임 설계 방법을 찾고, 플레이어 잔존율을 분석하고, 이벤트 일정을 잡아 보세요. 로컬 백엔드로 클라우드 저장과 길드 기능을 추가하고, NPC 행동 트리를 만들고, 증분 빌드 전에 에셋 충돌을 확인할 수 있습니다.
+  - 게임 24개에서 도구를 테스트했습니다. 그중 13개에서 [같은 시드를 사용해 각 전략을 416판씩 시뮬레이션한 결과](harness/cli/lib/workshop/README.md#compare-game-strategies), 게임별 맞춤 AI 전략은 392승, 기존 전략은 376승, 범용 전략은 30승을 거뒀습니다.
+
 - **2026-12-27** 🧩 **[하나의 `ga` CLI](integrations/skills/ga-project/SKILL.md)로 Godot 4, Unity 6, Unreal Engine 5 프로젝트를 개발하고 테스트하세요.** 변경 사항을 미리 보거나 되돌리고 [입력을 재생해 버그를 재현하고 끊기는 구간을 찾을 수 있습니다](harness/cli/lib/production/README.md). Godot의 32개 구역 실험에서는 부하가 높을 때 프레임 처리 시간과 구역 로딩 시간이 여전히 목표치를 초과합니다.
 
   📦 [다섯 가지 SDK](harness/cli/lib/project/production/README.md#single-package-and-tests) 중 필요한 것만 설치하세요. Gameplay로 콤보 판정을 조정하고 World로 군도를 만들고 Art로 Blender에서 애니메이션을 다른 캐릭터에 옮기세요. Narrative는 결말에 도달할 수 없는 분기를 찾고 Economy는 플레이어가 처음으로 잔액이 부족해지는 시점과 부족한 금액을 알려 줍니다. 같은 실행 환경을 쓰는 팀은 [오프라인용 CLI](harness/cli/lib/project/production/README.md#offline-cli-for-a-team)를 만들 수 있습니다. SDK는 파일을 쓰기 전에 내용과 해시를 확인합니다.
@@ -103,10 +107,10 @@
 
 - **2026-12-26** 🕹️ **서로 다른 네트워크에서도 친구와 함께 플레이하세요.** `ga online init`으로 실시간 협동 또는 턴제 게임을 만들고 [Cloudflare나 Pinggy](#다른-컴퓨터에-있는-친구와-플레이하기)로 임시 초대 링크를 공유하세요. 친구는 브라우저로 참가하고 연결이 끊겨도 30초 안에 재접속할 수 있습니다. [`ga online add`](integrations/skills/ga-online/SKILL.md)로 기존 규칙과 싱글플레이 모드를 유지하면서 멀티플레이 변경 사항을 미리 확인하세요. [`ga environment`](integrations/skills/ga-environment/SKILL.md)로 헤드리스 Godot 씬이나 게임 규칙을 버전별 과제로 패키징하고 JavaScript와 Python에서 같은 입력을 재생해 성공, 실패, 단계 수 제한에 따른 중단을 확인하세요. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
 
-- **2026-12-25** 🎮 **더 짧은 입력으로 버그를 재현하고 순간적인 끊김을 찾아냅니다.** Godot 테스트에서 [재생 도구](harness/cli/lib/production/README.md#automated-play-and-reproduction)는 버튼을 누르는 시간을 64프레임에서 15프레임으로 줄여도 같은 버그를 재현했습니다. [구간별 성능 검사](harness/cli/lib/production/README.md#performance-comparison-and-optimization)는 전체적으로 더 빠르지만 한 동작이 다섯 번 모두 12ms를 넘긴 빌드를 걸러냈습니다. [게임 경제 검사](harness/cli/lib/project/README.md#audit-a-game-economy)로 처음 잔액이 부족해지는 구매를 찾고 CSV 수정을 미리 보거나 되돌릴 수도 있습니다([#100](https://github.com/HKUDS/Game-Anything/pull/100)).
-
 <details>
 <summary>이전 업데이트 보기</summary>
+
+- **2026-12-25** 🎮 **더 짧은 입력으로 버그를 재현하고 순간적인 끊김을 찾아냅니다.** Godot 테스트에서 [재생 도구](harness/cli/lib/production/README.md#automated-play-and-reproduction)는 버튼을 누르는 시간을 64프레임에서 15프레임으로 줄여도 같은 버그를 재현했습니다. [구간별 성능 검사](harness/cli/lib/production/README.md#performance-comparison-and-optimization)는 전체적으로 더 빠르지만 한 동작이 다섯 번 모두 12ms를 넘긴 빌드를 걸러냈습니다. [게임 경제 검사](harness/cli/lib/project/README.md#audit-a-game-economy)로 처음 잔액이 부족해지는 구매를 찾고 CSV 수정을 미리 보거나 되돌릴 수도 있습니다([#100](https://github.com/HKUDS/Game-Anything/pull/100)).
 
 - **2026-12-24** 🛠️ **기존 [Godot 4, Unity 6, Unreal Engine 5 프로젝트](integrations/skills/ga-project/SKILL.md)를 AI로 편집하세요.** 변경 사항을 미리 보고 적용하거나 되돌릴 수 있습니다. 웹 게임은 [독립 AI 플레이어](integrations/HOSTS.md)에게 맡기고 수정 후 같은 입력을 재생해 보세요. [편집 가능한 구성 요소 30개](https://agx.cool/#/gamehub/assets)도 추가했습니다.
 

@@ -1,3 +1,4 @@
+import { workshopCommands } from './workshop/catalog.mjs';
 import { commands as productionCommands } from './production/index.mjs';
 import { commands as unrealCommands } from './project/unreal/request.mjs';
 import { commands as unityCommands } from './project/unity/request.mjs';
@@ -15,6 +16,7 @@ export const commands = {
   ...unityCommands,
   ...unrealCommands,
   ...productionCommands,
+  ...workshopCommands,
   help: ['', 'Show commands and usage.', 'all'],
   kit: ['<dir> <name>', 'Add scene (offline Three.js), object-storage or pointer-drag to a game. Preserve local edits.', 'json'],
   where: ['[dir]', 'Print the installed harness directory, or use --timing with a game directory for observed stage intervals.', 'timing json'],
@@ -159,6 +161,7 @@ const maxPositionals = (usage) => usage.split(' ').filter(Boolean).length;
 const MAIN = ['start', 'next', 'serve', 'verify', 'doctor'];
 const HELP_GROUPS = [
   ['Look and art', ['styles', 'style refresh', 'art cues', 'art bible', 'art tier', 'art studio', 'art plan', 'art assemble', 'art critique', 'art process', 'art family', 'art search', 'art use', 'art prompt', 'art gen', 'art add', 'art make', 'art recipes', 'assets lines', 'assets check', 'assets fetch', 'assets blender', 'assets import', 'assets gen', 'assets providers']],
+  ['Game development', Object.keys(workshopCommands)],
   ['Build', ['init', 'kit', 'reuse', 'starter card', 'team', 'edit', 'content check', 'shots', 'record', 'build', 'build-id', 'where']],
   ['Check and review', ['checkpoint', 'validate', 'playtest', 'playtest-summary', 'spec-check', 'replay', 'art-shots', 'art-board', 'art-check', 'judge', 'judge calibrate', 'blind-pack', 'blind-import', 'session review', 'session art-review', 'session blind', 'trust']],
   ['Agents and training', ['env', 'arena', 'window', 'evolve', 'runcard', 'wrap']],

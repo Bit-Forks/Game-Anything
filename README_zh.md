@@ -87,6 +87,10 @@
 
 ## 📰 近况
 
+- **2026-12-28** 🚀 **一个人做游戏，也能用上专业团队的研发工具。** 个人开发者可以组合使用[五项工具](harness/cli/lib/workshop/README.md)，团队也能按需挑选一项，接入已有项目。
+  - 按玩法查找设计方案，分析玩家留存、安排限时活动，用本地后端接入云存档和公会，编写 NPC 行为树，在增量构建前发现资产冲突。
+  - 我们在 24 款游戏中实测了这些工具。其中 13 款游戏进行了[同种子模拟对照](harness/cli/lib/workshop/README.md#compare-game-strategies)。每种策略各跑 416 局，针对玩法优化的 AI 策略赢了 392 局，游戏原有策略赢了 376 局，通用策略赢了 30 局。
+
 - **2026-12-27** 🧩 **用[同一套 `ga` 命令](integrations/skills/ga-project/SKILL.md)开发和测试 Godot 4、Unity 6 和 Unreal Engine 5 项目。** 预览或撤销改动，[回放操作、复现故障、定位卡顿](harness/cli/lib/production/README.md)。Godot 的 32 区域压力测试尚未达标，帧耗时和分区加载耗时仍超出预算。
 
   📦 [五个 SDK](harness/cli/lib/project/production/README.md#single-package-and-tests) 可按需独立安装，用 Gameplay 调整连招判定，用 World 生成群岛，用 Art 在 Blender 中迁移动画，用 Narrative 找出剧情死路，用 Economy 算出玩家首次买不起道具时还差多少钱。团队可为相同运行环境[打包离线 CLI](harness/cli/lib/project/production/README.md#offline-cli-for-a-team)。SDK 写入文件前会核对内容和摘要。
@@ -103,10 +107,10 @@
 
 - **2026-12-26** 🕹️ **和异地的朋友一起玩。** 用 `ga online init` 创建实时合作或回合对战游戏，通过 [Cloudflare 或 Pinggy](#和朋友在不同电脑上玩) 分享临时邀请链接。朋友用浏览器就能加入，掉线后有 30 秒重连。已有单机游戏可以用 [`ga online add`](integrations/skills/ga-online/SKILL.md) 预览联机改动，沿用原有规则并保留单机模式。用 [`ga environment`](integrations/skills/ga-environment/SKILL.md) 把无界面运行的 Godot 场景或独立规则打包成带版本号的任务，在 JavaScript 和 Python 中重放相同操作，核对成功、失败和达到步数上限时的结果。 ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
 
-- **2026-12-25** 🎮 **用更短的操作复现故障，找出一瞬间的卡顿。** 在 Godot 测试中，[回放工具](harness/cli/lib/production/README.md#automated-play-and-reproduction)把按键时长从 64 帧缩到 15 帧，仍能复现同一故障。另一个版本整体跑得更快，但同一个动作连续 5 次超过 12 毫秒的上限，被[分区性能检查](harness/cli/lib/production/README.md#performance-comparison-and-optimization)拦下。[游戏经济检查](harness/cli/lib/project/README.md#audit-a-game-economy)还能找出玩家第一次买不起的物品，支持预览和撤销 CSV 修改（[#100](https://github.com/HKUDS/Game-Anything/pull/100)）。
-
 <details>
 <summary>查看往期更新</summary>
+
+- **2026-12-25** 🎮 **用更短的操作复现故障，找出一瞬间的卡顿。** 在 Godot 测试中，[回放工具](harness/cli/lib/production/README.md#automated-play-and-reproduction)把按键时长从 64 帧缩到 15 帧，仍能复现同一故障。另一个版本整体跑得更快，但同一个动作连续 5 次超过 12 毫秒的上限，被[分区性能检查](harness/cli/lib/production/README.md#performance-comparison-and-optimization)拦下。[游戏经济检查](harness/cli/lib/project/README.md#audit-a-game-economy)还能找出玩家第一次买不起的物品，支持预览和撤销 CSV 修改（[#100](https://github.com/HKUDS/Game-Anything/pull/100)）。
 
 - **2026-12-24** 🛠️ **AI 现在能直接修改已有的 [Godot 4、Unity 6 和 Unreal Engine 5 工程](integrations/skills/ga-project/SKILL.md)。** 先预览改动，再应用或回滚。网页游戏可以请[独立 AI 玩家](integrations/HOSTS.md)试玩，改完再回放同一组操作。另有 [30 个可编辑组件](https://agx.cool/#/gamehub/assets)。
 
