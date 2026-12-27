@@ -11,16 +11,35 @@ const read=(dir,file)=>{
   return fs.readFileSync(src,'utf8');
 };
 function split(text) {
-  const map=new Map();
-  let section='header', ordinal=0;
-  for(const line of text.split('\n')){
-    if(line.startsWith('[')){section=line;ordinal=0;}
-    const prop=line.match(/^([\w/]+) = /);
-    const key=section+' '+(prop?.[1]??'#'+ordinal++);
+  const map=new Map(), headers=[];
+  let node;
+  const lines=text.split('\n');
+  for(const [i,line] of lines.entries()){
+    if(line.startsWith('[')){
+      headers.push(line);
+      const name=/^\[node name="([^"]+)"/.exec(line)?.[1];
+      const parent=/ parent="([^"]+)"/.exec(line)?.[1]??'';
+      const type=/ type="([^"]+)"/.exec(line)?.[1]??'instance';
+      node=name?parent+'/'+name+':'+type:null;
+      continue;
+    }
+    const prop=/^([\w/]+) = (.+)$/.exec(line);
+    if(!node || !prop) continue;
+    const key=node+' '+prop[1];
     if(map.has(key)) throw Error('Ambiguous property '+key);
-    map.set(key,line);
+    map.set(key,{value:prop[2],i});
   }
-  return map;
+  return {map,lines,headers};
+}
+
+// Godot serializes float32 values and may change spacing, property order and UIDs.
+function equal(a,b){
+  if(a===b) return true;
+  const parse=s=>/^(Vector2|Color|PackedVector2Array)\(([-+0-9eE., ]+)\)$/.exec(s);
+  const left=parse(a), right=parse(b);
+  if(!left || !right || left[1]!==right[1]) return false;
+  const x=left[2].split(',').map(Number), y=right[2].split(',').map(Number);
+  return x.length===y.length && x.every((n,i)=>Math.fround(n)===Math.fround(y[i]));
 }
 
 function merge(file,base,local,next,edits){
@@ -29,16 +48,19 @@ function merge(file,base,local,next,edits){
   if(next===base) return local;
   if(!base || !next || !local) throw Error('Add/delete conflict '+file);
   const [a,b,c]=[base,local,next].map(split);
-  // A node reorder can change painter's order. Require explicit reconciliation.
-  if(JSON.stringify([...a.keys()])!==JSON.stringify([...b.keys()]) ||
-     JSON.stringify([...a.keys()])!==JSON.stringify([...c.keys()])) throw Error('Structure conflict '+file);
-  return [...c].map(([key,value])=>{
-    if(a.get(key)===b.get(key)) return value;
-    if(a.get(key)!==value && value!==b.get(key)) throw Error('Property conflict '+file+' '+key);
-    return b.get(key);
-  }).join('\n');
+  if(JSON.stringify(a.headers)!==JSON.stringify(c.headers) || a.map.size!==c.map.size)
+    throw Error('Structure conflict '+file);
+  for(const [key,change] of c.map){
+    const old=a.map.get(key), artist=b.map.get(key);
+    if(!old) throw Error('Structure conflict '+file+' '+key);
+    if(old.value===change.value) continue;
+    if(!artist) throw Error('Deleted property '+file+' '+key);
+    if(equal(artist.value,change.value)) continue;
+    if(!equal(artist.value,old.value)) throw Error('Property conflict '+file+' '+key);
+    b.lines[artist.i]=c.lines[change.i];
+  }
+  return b.lines.join('\n');
 }
-
 export function reimport(current,generated,out){
   const baseline=dir=>{
     const table=JSON.parse(read(dir,'baseline.json'));

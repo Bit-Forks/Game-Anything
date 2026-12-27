@@ -22,8 +22,17 @@ console.log(run(path.join(root,'pipeline/compile.mjs'),'build',root,pack));
 const web=(await import(path.join(pack,'assets.mjs'))).default;
 if(web.length!==3 || web.find(item=>item.name==='dialogue').data[0].speaker!=='Finch') throw Error('Web pack mismatch');
 
-for(const name of [...probes,'combined']) {
+for(const name of [...probes,'combined','save','merged']) {
   const dir=name==='pipeline'?pack:path.join(root,name);
+  if(name==='save') fs.cpSync(path.join(root,'atelier'),dir,{recursive:true});
+  if(name==='merged'){
+    const input=JSON.parse(fs.readFileSync(path.join(cli,'lib/project/production/examples/atelier.json')));
+    input.palette[0].color='#007744';
+    const request=path.join(root,'recolor.json'), candidate=path.join(root,'candidate');
+    fs.writeFileSync(request,JSON.stringify(input));
+    run(path.join(cli,'ga.mjs'),'project','invoke','--tool','atelier','--operation','build','--input',request,'--out',candidate,'--json');
+    console.log(run(path.join(candidate,'reimport.mjs'),path.join(root,'save'),candidate,dir));
+  }
   if(name==='combined'){
     fs.mkdirSync(dir);
     for(const tool of ['atelier','director','languages','soundscape']){
