@@ -1,3 +1,4 @@
+import {engineBinding} from './engine-source.mjs';
 // Discover local entry points without evaluating project code.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -61,7 +62,7 @@ function replace(file,before,after){
   }finally{fs.rmSync(temp,{recursive:true,force:true});}
 }
 
-export function callbacks(root,kit,recipe,{install=false,bind=false,undo=false,api}={}){
+function publicCallbacks(root,kit,recipe,{install=false,bind=false,undo=false,api}={}){
   const available=kit.browser.filter(t=>supported.includes(t));
   const pending=kit.browser.filter(t=>!available.includes(t));
   if(!available.length)return {state:'unsupported',pending};
@@ -110,4 +111,19 @@ export function callbacks(root,kit,recipe,{install=false,bind=false,undo=false,a
   else fs.writeFileSync(receipt,record,{flag:'wx'});
   replace(file,html,html.slice(0,found.end)+tag(id)+html.slice(found.end));
   return {...info,state:'linked'};
+}
+
+
+export function callbacks(root,kit,recipe,options={}){
+  const publicKit=publicCallbacks(root,kit,recipe,options);
+  if(!kit.browser.some(t=>['weather','dynamics','director','atelier'].includes(t))||
+    !stat(path.join(root,'ga.json'))?.isFile())return publicKit;
+  const {entry}=JSON.parse(read(regularFile(root,'ga.json')));
+  if(!/^game\/(?:[\w-]+\/)*[\w.-]+\.html?$/.test(entry))return publicKit;
+  const file=regularFile(root,entry);
+  const engine=engineBinding(root,kit,recipe,entry,read(file),options,replace);
+  if(!engine||engine.state==='unsupported')return publicKit;
+  const pending=kit.browser.filter(t=>!publicKit.available?.includes(t)&&!engine.tools?.includes(t));
+  const state=[publicKit.state,engine.state].includes('conflict')?'conflict':engine.state;
+  return {...publicKit,state,entry,engine,pending,...(engine.action&&{action:engine.action})};
 }
