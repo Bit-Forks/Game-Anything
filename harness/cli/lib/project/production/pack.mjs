@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const assets = {
+  handheld: ['handheld.gd', 'handheld.h', 'touch.c', 'touch.m'],
   soundscape: ['soundscape.gd'],
   director: ['director.gd'],
   dynamics: ['dynamics.gd'],
