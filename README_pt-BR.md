@@ -87,6 +87,10 @@ Em [Twelve Months at the Bank][play-monetary], você define os juros. E se compr
 
 ## 📰 Novidades
 
+- **2026-12-28** 🚀 **Ferramentas de estúdio para quem desenvolve jogos por conta própria.** Combine as [cinco ferramentas](harness/cli/lib/workshop/README.md) ou integre ao projeto atual só a ferramenta de que sua equipe precisa.
+  - Busque soluções de design por gênero, analise a retenção de jogadores e agende eventos. Use um backend local para oferecer salvamento na nuvem e guildas, crie árvores de comportamento para NPCs e detecte conflitos entre assets antes de uma build incremental.
+  - Testamos as ferramentas em 24 jogos. Em 13 deles, [simulamos 416 partidas por estratégia com as mesmas sementes](harness/cli/lib/workshop/README.md#compare-game-strategies). As estratégias de IA adaptadas a cada jogo venceram 392 partidas, as originais venceram 376 e a estratégia genérica venceu 30.
+
 - **2026-12-26** 🕹️ **Jogue com amigos em redes diferentes.** Crie um jogo cooperativo em tempo real ou uma disputa por turnos com `ga online init` e abra um [túnel público temporário](#jogue-com-alguém-em-outro-computador) pela Cloudflare ou pelo Pinggy. Seus amigos entram pelo link de convite no navegador e têm 30 segundos para recuperar o lugar se a conexão cair.
   - **Adicione um modo multijogador ao seu jogo solo.** Com [`ga online add`](integrations/skills/ga-online/SKILL.md), você reaproveita as regras e mantém o modo solo. Confira as alterações antes de aplicá-las.
   - **Transforme uma cena nativa do Godot em um ambiente de jogo.** Use [`ga environment`](integrations/skills/ga-environment/SKILL.md) para empacotar uma cena sem interface gráfica ou apenas as regras como uma tarefa com controle de versão. Reproduza as mesmas ações em JavaScript e Python para verificar os casos de sucesso, falha e interrupção pelo limite de passos. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))

@@ -87,6 +87,10 @@ Bu konuları [22 tarayıcı oyununda][gamehub] keşfedin.
 
 ## 📰 Haberler
 
+- **2026-12-28** 🚀 **Tek başınıza oyun geliştirirken de profesyonel bir ekibin araçlarını kullanabilirsiniz.** [Beş aracı](harness/cli/lib/workshop/README.md) birlikte kullanabilir veya mevcut projenize yalnızca ekibinizin ihtiyaç duyduğu aracı ekleyebilirsiniz.
+  - Oyun türüne göre tasarım önerileri bulun, oyuncuların ne sıklıkla geri döndüğünü ölçün ve etkinlikleri planlayın. Yerel bir sunucuyla buluta kaydetme ve lonca özellikleri ekleyin, NPC davranış ağaçları oluşturun ve artımlı derlemeden önce oyun varlıklarındaki çakışmaları tespit edin.
+  - Araçları 24 oyunda test ettik. Bunların 13’ünde [her strateji için aynı başlangıç değerleriyle 416 tur simüle ettik](harness/cli/lib/workshop/README.md#compare-game-strategies). Oyuna özel yapay zekâ stratejileri 392 tur, oyunların mevcut stratejileri 376 tur, genel strateji ise 30 tur kazandı.
+
 - **2026-12-26** 🕹️ **Farklı ağlardaki arkadaşlarınızla oynayın.** `ga online init` ile gerçek zamanlı bir iş birliği oyunu veya sıra tabanlı bir karşılaşma oluşturun. Cloudflare ya da Pinggy üzerinden [geçici bir tünelle oyunu internete açın](#başka-bir-bilgisayardaki-arkadaşınızla-oynayın). Arkadaşlarınız davet bağlantısını tarayıcıda açarak katılabilir ve bağlantı koparsa 30 saniye içinde yerlerine dönebilir.
   - **Mevcut tek oyunculu oyununuza çok oyunculu mod ekleyin.** [`ga online add`](integrations/skills/ga-online/SKILL.md) ile oyunun kurallarını yeniden kullanıp tek oyunculu modu koruyabilirsiniz. Değişiklikleri uygulamadan önce önizleyin.
   - **Godot’ta oluşturduğunuz bir sahneyi oyun ortamına dönüştürün.** [`ga environment`](integrations/skills/ga-environment/SKILL.md) ile grafik arayüzü olmadan çalışan bir sahneyi veya yalnızca oyun kurallarını sürüm numarası olan bir görev olarak paketleyin. Aynı girdileri JavaScript ve Python ile yeniden oynatarak görev başarıyla tamamlandığında, başarısız olduğunda veya adım sınırına ulaştığında sonuçları karşılaştırın. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))

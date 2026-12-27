@@ -87,6 +87,10 @@ In [Twelve Months at the Bank][play-monetary], you set interest rates. What if y
 
 ## 📰 News
 
+- **2026-12-28** 🚀 **Professional game development tools for solo developers.** Use [five tools](harness/cli/lib/workshop/README.md) together or add just the one your team needs to an existing project.
+  - Find design recipes for your genre, measure player retention and schedule events. Run a local backend for cloud saves and guilds, build NPC behavior trees, and catch asset conflicts before an incremental build.
+  - We tested the tools across 24 games. In 13 of them, we [ran each strategy through the same 416 simulated games](harness/cli/lib/workshop/README.md#compare-game-strategies). Game-specific AI strategies won 392 times, the games’ existing strategies won 376 times, and the generic baseline won 30 times.
+
 - **2026-12-26** 🕹️ **Play with friends on different networks.** Create a real-time co-op or turn-based game with `ga online init`, then host it through a [temporary public tunnel](#play-with-a-friend-on-another-computer) with Cloudflare or Pinggy. Friends join by opening an invitation link in their browser and have 30 seconds to reclaim their seat after a disconnect.
   - **Add multiplayer to an existing single-player game.** Use [`ga online add`](integrations/skills/ga-online/SKILL.md) to reuse your rules and keep the original single-player mode. Preview the changes before applying them.
   - **Turn a native Godot scene into a game environment.** Use [`ga environment`](integrations/skills/ga-environment/SKILL.md) to package a headless scene or standalone rules as a versioned task. Replay the same inputs in JavaScript and Python to verify success, failure and what happens at the step limit. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))

@@ -87,6 +87,10 @@
 
 ## 📰 近况
 
+- **2026-12-28** 🚀 **一个人做游戏，也能用上专业团队的研发工具。** 个人开发者可以组合使用[五项工具](harness/cli/lib/workshop/README.md)，团队也能按需挑选一项，接入已有项目。
+  - 按玩法查找设计方案，分析玩家留存、安排限时活动，用本地后端接入云存档和公会，编写 NPC 行为树，在增量构建前发现资产冲突。
+  - 我们在 24 款游戏中实测了这些工具。其中 13 款游戏进行了[同种子模拟对照](harness/cli/lib/workshop/README.md#compare-game-strategies)。每种策略各跑 416 局，针对玩法优化的 AI 策略赢了 392 局，游戏原有策略赢了 376 局，通用策略赢了 30 局。
+
 - **2026-12-26** 🕹️ **和异地的朋友一起玩。** 用 `ga online init` 创建实时合作或回合对战游戏，再通过 Cloudflare 或 Pinggy [开启临时公网隧道](#和朋友在不同电脑上玩)。朋友用浏览器打开邀请链接就能加入，掉线后可在 30 秒内回到原来的座位。
   - **给已有单机游戏加联机模式。** 用 [`ga online add`](integrations/skills/ga-online/SKILL.md) 接入原有规则，保留单机入口。可以先预览改动，再决定是否应用。
   - **把原生 Godot 场景做成游戏环境。** 用 [`ga environment`](integrations/skills/ga-environment/SKILL.md) 把无界面运行的场景或纯游戏规则打包成带版本号的任务。用 JavaScript 和 Python 重放同一组操作，核对任务成功、失败或达到步数上限时的结果。 ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
