@@ -60,7 +60,7 @@ export function partitionInstances(T,meshes,size=12){
   if(!(Number.isFinite(size)&&size>0)||new Set(meshes).size!==meshes.length)throw Error('Invalid partition');
   const plans=[],lookup=new Map(),matrix=new T.Matrix4(),color=new T.Color();
   for(const m of meshes){
-    if(!m.isInstancedMesh||!m.parent||!m.visible||m.morphTexture||m.children.length||
+    if(!m.isInstancedMesh||!m.count||!m.parent||!m.visible||m.morphTexture||m.children.length||
        !m.material?.isMaterial||m.material.transparent||m.material.isShaderMaterial||
        Object.values(m.geometry.attributes).some(a=>a.isInstancedBufferAttribute))
       throw Error('Expected static opaque instances');

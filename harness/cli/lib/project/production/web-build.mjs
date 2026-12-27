@@ -22,7 +22,7 @@ export async function packageWeb(root,entry,out,{esbuild,previous,publicFiles=[]
   check(Array.isArray(publicFiles),'Expected public file list');
   const dir=path.dirname(entry);
   const entries=[...js,...css].map(m=>inside(root,path.join(dir,m[1])));
-  const copies=[...new Set([...classic.map(m=>m[1]),...publicFiles])];
+  const copies=[...new Set([...classic.map(m=>m[1].replace(/^\.\//,'')),...publicFiles])];
   const compiler=esbuild||await import('esbuild');
   const result=await compiler.build({absWorkingDir:root,entryPoints:entries,write:false,outdir:path.resolve(out),
     metafile:true,format:'esm',target:'es2022',bundle:true,minify:true,entryNames:'[name]-[hash]',
@@ -79,7 +79,7 @@ export async function packageWeb(root,entry,out,{esbuild,previous,publicFiles=[]
   return report;
 }
 if(process.argv[1]&&fs.existsSync(process.argv[1])&&fs.realpathSync(process.argv[1])===fileURLToPath(import.meta.url)){
-  const [root,entry,out,previous]=process.argv.slice(2);
-  const report=await packageWeb(root,entry,out,{previous});
+  const [root,entry,out,previous,manifest]=process.argv.slice(2);
+  const report=await packageWeb(root,entry,out,{previous:previous==='-'?undefined:previous,publicFiles:manifest?JSON.parse(read(manifest)):[]});
   console.log(JSON.stringify({changed:report.changed,affected:report.affected,outputs:report.outputs}));
 }

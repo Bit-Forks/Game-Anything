@@ -20,6 +20,7 @@ func run():
 		root.add_child(shot)
 		shots.append(shot)
 	for size in sizes:
+		var started=Time.get_ticks_usec()
 		var group=Node3D.new()
 		root.add_child(group)
 		groups.append(group)
@@ -56,7 +57,11 @@ func run():
 			assert(mapping.size()>0)
 			for ids in mapping.values():
 				count+=ids.size()
-		print("size ",size," batches ",group.get_child_count()," instances ",count)
+		var batches=group.get_child_count()
+		if size==-1:
+			for shot in shots:
+				batches+=shot.get_child_count()
+		print("size ",size," batches ",batches," instances ",count," build_us ",Time.get_ticks_usec()-started)
 	var refs=[]
 	for idx in [0,1,2,3,3,2,1,0,0,3,3,0]:
 		for group in groups:
@@ -79,7 +84,7 @@ func run():
 				refs.append(image)
 				image.save_png("res://view%d.png"%j)
 			var error=refs[j].compute_image_metrics(image,false).get("mean",-1)
-			assert(error>=0 and error<0.01)
+			assert(error>=0 and error<0.01 and image.get_size()==Vector2i(960,540))
 			print("sample ",JSON.stringify([sizes[idx],j,elapsed,root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME),error]))
 	print("PASS forest")
 	quit()

@@ -121,3 +121,29 @@ test('swept gate handles moving planes, high speed, tangent and second root',asy
   assert.equal(crossing({...arc,origin:v(0,0,2.25)},gate,0,3),null);
   assert.throws(()=>crossing(arc,{...gate,up:gate.right},0,1),/Invalid/);
 });
+
+test('plural coverage, checkpoint validation and actor paint conflicts',async()=>{
+  const {counts}=await import('../lib/project/production/locale-ui.mjs');
+  assert.throws(()=>counts({en:{other:'{count}'}}),/one/);
+  const format=counts({en:{one:'{count} jar',other:'{count} jars'}});
+  assert.equal(format('en',1),'1 jar');
+  assert.equal(format('en',0),'0 jars');
+  assert.throws(()=>format('en',-.1),/Invalid/);
+  const T=await import('../../../games/relay/game/vendor/three.js');
+  const {paintProps}=await import('../lib/project/production/cast3d.mjs');
+  const shared=new T.MeshBasicMaterial({color:0xffffff});
+  const a=new T.Mesh(new T.BoxGeometry(),shared),b=a.clone();
+  const look=paintProps([a],'#ffffff','#111111');
+  assert.equal(b.material,shared);
+  a.material.opacity=.5;
+  assert.throws(()=>look.restore(),/Artist/);
+  a.material.opacity=1;look.restore();assert.equal(a.material,shared);
+  const {sequence}=await import('../lib/project/production/shots3d.mjs');
+  const shot={from:[1,2,3],to:[2,1,3],aim:[0,0,0],duration:4,fov:46};
+  let held=false;
+  const timeline=sequence(new T.PerspectiveCamera(),[shot],{lock(){held=true;return ()=>held=false;},caption(){},pose(){}});
+  timeline.play();timeline.advance(1);
+  const checkpoint=timeline.checkpoint();timeline.stop();
+  assert.throws(()=>timeline.play({...checkpoint,revision:'old'}),/Stale/);
+  assert.equal(held,false);
+});

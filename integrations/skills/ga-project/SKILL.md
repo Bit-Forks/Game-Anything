@@ -377,3 +377,8 @@ Keep dynamics build for 2D. For Three.js, Web Audio, pointer, locale and packagi
 bindings see [existing 3D and web games](../../../harness/cli/lib/project/production/STUDIO.md#existing-3d-and-web-games).
 Verify the original win conditions on a project copy. Report scripted browser,
 native engine and device measurements separately.
+
+For moving targets, camera clearance, static instance budgets or game-specific
+undo and resume use [sweeps and team revisions](../../../harness/cli/lib/project/production/STUDIO.md#sweeps-rendering-and-team-revisions).
+Measure construction cost and image parity as well as frame time. Keep fixed-view
+culling restricted to unshadowed locked shots and restore full geometry on cuts.

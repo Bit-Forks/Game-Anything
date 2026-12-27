@@ -335,9 +335,12 @@ Keep the host libraries at the project's versions.
 | languages | catalog(tables,fallback).line(locale,key,vars) checks named variables. Run audit(elements) on each visible UI state after layout. Inspect missing keys and overflow separately from glyph, voice and cultural review. |
 | pipeline | Run node pipeline/web-build.mjs game index.html dist2 dist1 with a fresh output and optional previous build. Install esbuild locally beside the module or inject it via packageWeb. |
 
-The web packer expects one external module script (type then src) and at most
-one stylesheet (rel then href). Bundle local imports under the game root.
-Handle public assets addressed only by runtime strings separately. web-report.json
+The web packer expects one external module script (type then src) and local
+stylesheets (rel then href). Scripts with defer then src retain their order and
+names. Keep imported modules under the game root. For runtime fetches pass a
+JSON array of relative files as the fifth CLI argument after the previous
+directory (use - for no previous directory), or pass publicFiles to packageWeb.
+For example use ["i18n/en.json","i18n/zh-CN.json"] next to a deferred loader. web-report.json
 tracks digests and reverse impact. Each web build recompiles fully.
 
 ### Repeat the project trials
@@ -353,3 +356,45 @@ Omit the last argument for the checkout CLI. Review wreck.log, godot*.log,
 cafe/check and relay/{desktop,phone} reports and frames. Scripted actions run
 against isolated game copies. Software WebGL and a portrait viewport do not
 establish device GPU performance, power use or physical touch reliability.
+
+### Sweeps, rendering and team revisions
+
+- dynamics space exports crossing(path,gate,start,end) for a point under constant
+  acceleration through a moving rectangular aperture. Supply origin, velocity and
+  acceleration at time zero. Give the gate its center, orthonormal right and up,
+  full width and height and optional drift velocity. Query consecutive times in
+  seconds. A crossing belongs to the interval ending at the hit. Tangents, edge
+  grazes and parallel travel are excluded. This does not sweep a solid body.
+- For camera clearance call cameraBoom(R,world,{radius,ignore}).resolve(pivot,desired,dt)
+  after physics. Pass the followed rigid body to ignore. Apply position to a
+  world-space camera. An embedded pivot yields zero clearance. Reset on hard cuts.
+- weather exports partitionInstances(THREE,meshes,cellSize) from reflection.mjs.
+  Select static opaque instanced meshes only. Use source(cell,id) to remap picks,
+  sync after local transforms and restore before editing. Keep hidden originals
+  outside your raycast list. For moving cameras use cells.gd build(parent,mesh,
+  poses,size,colors) with a zero-size baseline. For a locked shot use for_shot
+  with camera after parent. Prebuild off the critical path. Rebuild if pose,
+  viewport or projection changes. Use only on unshadowed objects, since offscreen
+  casters can affect the shot. Budget both startup and retained memory.
+- Preview common prop colors with paintProps(roots,from,to). Call restore once.
+  Resolve reported conflicts before unloading. Persist a sequence checkpoint()
+  with the save. Pass it to play(checkpoint) to skip duplicate event dispatch.
+  Recreate ongoing sound separately. Count labels use counts({en:{one:'{count} jar',
+  other:'{count} jars'}})('en',1). Supply every cardinal form required by Intl.
+- For object transfers use transfer(canvas,pick,commit,{active}). Return null on
+  pick misses. Cancel on pause, dispose on exit. For Web Audio call
+  voicePool(limit).track(source,actionId) on a retained pool after start.
+  Call cancel(actionId) on undo. Oldest sources are stopped at capacity.
+
+Run these from the checkout with GA_HEADLESS_SHELL exported as above. The first
+command drives Air Mail, Three Glass Jars and Traffic in isolated copies. Append
+individual game directories by name (sky, garden or traffic) after the package
+path to narrow the test. The second replays only the extracted static instances
+and camera views with unlit materials on Metal. It measures 32-frame blocks
+including a final readback. Inspect build_us separately. In summary.json 0 is
+the original batch layout, 12 and 24 are grid sizes and -1 is fixed-shot culling.
+
+~~~sh
+node harness/cli/test/studio/field/trials.mjs .ga-games .
+node harness/cli/test/studio/field/metal.mjs .ga-games/forest.json .ga-metal .
+~~~

@@ -41,11 +41,28 @@ for(const id of games.length?games:['sky','garden','traffic']){
     const {packageWeb}=await import(path.join(root,'pipeline/web-build.mjs'));
     const publicFiles=['i18n/en.json','i18n/zh-CN.json'];
     site=path.join(root,'town');
-    await packageWeb(src,'index.html',site,{publicFiles});
+    const base=path.join(root,'base');
+    await packageWeb(src,'index.html',base,{publicFiles});
+    fs.appendFileSync(path.join(src,'i18n/en.json'),'\n');
+    const report=await packageWeb(src,'index.html',site,{publicFiles,previous:base});
+    assert.deepEqual(report.affected,['i18n/en.json','index.html']);
+    const clean=await packageWeb(src,'index.html',path.join(root,'clean'),{publicFiles});
+    assert.deepEqual(clean.outputs,report.outputs);
+    await assert.rejects(packageWeb(src,'index.html',path.join(root,'bad'),{publicFiles:['../secret']}),/Invalid public/);
+    assert.ok(!fs.existsSync(path.join(root,'bad')));
   }
   const r=await runBrowser(site,'index.html',640,360,path.join(root,id+'-check'));
   assert.equal(r.status,'won');
   const {forest,...data}=r;
-  if(forest)fs.writeFileSync(path.join(root,'forest.json'),JSON.stringify(forest));
+  if(forest){
+    fs.writeFileSync(path.join(root,'forest.json'),JSON.stringify(forest));
+    const grid=execFileSync(process.execPath,[new URL('./aim-grid.mjs',import.meta.url).pathname,path.join(root,'dynamics')]);
+    fs.writeFileSync(path.join(root,'aim-grid.json'),grid);
+  }
+  if(id==='garden'){
+    const portrait=await runBrowser(site,'index.html',390,844,path.join(root,'garden-portrait'));
+    assert.equal(portrait.status,'won');
+    assert.deepEqual(portrait.levels,r.levels);
+  }
   console.log(id,JSON.stringify(data));
 }
