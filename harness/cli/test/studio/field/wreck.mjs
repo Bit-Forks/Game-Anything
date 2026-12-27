@@ -76,5 +76,9 @@ for(const hz of [30,60,120]){
   assert.equal(water.splash(-20,0,1),false);
   console.log(JSON.stringify({hz,elapsed,steps:s.stats.steps,positions}));
   assert.equal(s.tick(1),config.maxSteps);assert.ok(s.stats.dropped>.8);
+  car.dispose();car.dispose();cloth.dispose();rope.dispose();
+  assert.equal(world.bodies.len(),initial+1);
+  for(let i=0;i<32;i++)s.fabric(v(1,4,1),6,7).dispose();
+  assert.equal(world.bodies.len(),initial+1);s.tick(config.step);
   s.dispose();assert.equal(world.bodies.len(),initial);model.free();
 }

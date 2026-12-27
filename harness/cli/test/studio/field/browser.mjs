@@ -40,7 +40,7 @@ export async function runBrowser(root,entry,width,height,out){
       const mime={js:'text/javascript',mjs:'text/javascript',html:'text/html',json:'application/json',css:'text/css',wasm:'application/wasm',wav:'audio/wav'};
       res.setHeader('Content-Type',(mime[path.extname(name).slice(1)]||'application/octet-stream')+'; charset=utf-8');
       let bytes=fs.readFileSync(file);
-      if(name===entry)bytes=bytes.toString().replace('<head>','<head>').replace(/<script\b/,`<script>
+      if(name===entry)bytes=bytes.toString().replace(/<script\b/,`<script>
         window.report=value=>fetch('/${token}',{method:'POST',body:JSON.stringify(value)});
         onerror=(message,url,line)=>report({error:message+' '+url+':'+line});
         onunhandledrejection=e=>report({error:String(e.reason?.stack||e.reason)});

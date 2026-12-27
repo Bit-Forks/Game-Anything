@@ -52,7 +52,7 @@ export function pool(config,origin){
 export function bindSpace(R,world,config,{advance=()=>world.step(),impact=()=>{}}={}){
   const dt=config.step;
   check(dt>0 && Math.abs(world.timestep-dt)<1e-7,'Match the host physics timestep');
-  const bodies=new Set(),fabrics=[],vehicles=[],shots=new Map();
+  const bodies=new Set(),fabrics=new Set(),vehicles=new Set(),shots=new Map();
   let debt=0,closed=false,nodeCount=0;
   const stats={steps:0,dropped:0,contacts:0,fractures:0};
   function add(desc){
@@ -87,7 +87,12 @@ export function bindSpace(R,world,config,{advance=()=>world.step(),impact=()=>{}
       }
       car.updateVehicle(dt);
     }};
-    vehicles.push(state);return state;
+    state.dispose=()=>{
+      if(!vehicles.delete(state))return;
+      world.removeVehicleController(car);
+      remove(body);
+    };
+    vehicles.add(state);return state;
   }
   function fabric(origin,cols,rows,{pin=(x,y)=>y===0,wind=zero}={}){
     const {mass,radius,spacing:h,maxNodes}=config.fabric;
@@ -123,7 +128,13 @@ export function bindSpace(R,world,config,{advance=()=>world.step(),impact=()=>{}
         const impulse=v(a.x*mass*dt,a.y*mass*dt,a.z*mass*dt);
         for(const p of points)if(p.isDynamic())p.applyImpulse(impulse,true);
       }};
-    fabrics.push(sheet);return sheet;
+    sheet.dispose=()=>{
+      if(!fabrics.delete(sheet))return;
+      for(const b of points)remove(b);
+      links.clear();
+      nodeCount-=points.length;
+    };
+    fabrics.add(sheet);return sheet;
   }
   function fire(origin,velocity){
     check(finite(origin)&&finite(velocity)&&shots.size<128,'Invalid shot or projectile budget');
@@ -144,7 +155,7 @@ export function bindSpace(R,world,config,{advance=()=>world.step(),impact=()=>{}
       for(const item of fabrics)item.step();
       for(const [body,s] of shots)s.velocity=body.linvel();
       advance();stats.steps++;
-      const events=[];
+      const events=[],expired=[];
       for(const [body,s] of shots){
         const collider=body.collider(0);
         let hit=null;
@@ -156,9 +167,10 @@ export function bindSpace(R,world,config,{advance=()=>world.step(),impact=()=>{}
             if(!hit || speed>hit.speed)hit={body:b,collider:other,point:manifold.solverContactPoint(0),speed};
           });
         });
-        if(hit || (s.ttl-=dt)<=0){shots.delete(body);remove(body);}
+        if(hit || (s.ttl-=dt)<=0)expired.push(body);
         if(hit && !bodies.has(hit.body))events.push(hit);
       }
+      for(const body of expired){shots.delete(body);remove(body);}
       for(const event of events){
         stats.contacts++;
         if(event.speed>=config.impact.speed && impact(event))stats.fractures++;
@@ -168,7 +180,8 @@ export function bindSpace(R,world,config,{advance=()=>world.step(),impact=()=>{}
   }
   function dispose(){
     if(closed)return;
-    for(const {car} of vehicles)world.removeVehicleController(car);
+    for(const item of vehicles)item.dispose();
+    for(const item of fabrics)item.dispose();
     for(const b of bodies)remove(b);
     closed=true;shots.clear();
   }

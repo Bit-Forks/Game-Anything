@@ -20,5 +20,5 @@ dynamics.operations.space=studio('dynamics','gameplay','space',{
 },c=>{
   check(c.water.speed*c.step/c.water.spacing<.65,'Unstable wave step');
   check(c.fabric.radius*2<c.fabric.spacing,'Overlapping fabric nodes');
-  return {assets:{'space.json':json(c),'space.mjs':template('space.mjs')}};
+  return {assets:{'space.json':json(c),'space.mjs':template('space.mjs'),'space.gd':template('space.gd')}};
 }).operations.space;

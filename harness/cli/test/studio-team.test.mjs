@@ -91,3 +91,18 @@ test('scan nested Godot links, trace impact, avoid publication on broken source'
   fs.writeFileSync(p('face.gd'),'const OUT = load("../../external")');
   assert.throws(()=>discover(manifest,p('.')),/outside/);
 });
+
+test('isolated 3D SDK includes both engines and rejects unsafe grids',async t=>{
+  const p=temp(t);
+  execFileSync(process.execPath,[new URL('../lib/project/pack-sdk.mjs',import.meta.url).pathname,'dynamics',p('sdk')]);
+  const tar=execFileSync('npm',['pack','./sdk','--silent','--offline','--ignore-scripts'],{cwd:p('.'),encoding:'utf8'}).trim();
+  execFileSync('npm',['install','--offline','--ignore-scripts','--no-fund','--no-audit','./'+tar],{cwd:p('.')});
+  fs.rmSync(p('sdk'),{recursive:true});
+  const sdk=await import(p('node_modules/@game-anything/dynamics/index.mjs'));
+  const input=JSON.parse(fs.readFileSync(p('node_modules/@game-anything/dynamics/space.json')));
+  const output=sdk.invoke('space',input);
+  assert.deepEqual(output,host.invoke('dynamics','space',input));
+  assert.deepEqual(output.files.map(f=>f.name),['space.json','space.mjs','space.gd']);
+  input.water.speed=200;assert.throws(()=>sdk.invoke('space',input),/Unstable/);
+  input.water.speed=3;input.fabric.radius=.5;assert.throws(()=>sdk.invoke('space',input),/Overlapping/);
+});
