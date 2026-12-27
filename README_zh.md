@@ -93,13 +93,13 @@
 
 - **2026-12-27** 🧩 **用[同一套 `ga` 命令](integrations/skills/ga-project/SKILL.md)开发和测试 Godot 4、Unity 6 和 Unreal Engine 5 项目。** 预览或撤销改动，[回放操作、复现故障、定位卡顿](harness/cli/lib/production/README.md)。Godot 的 32 区域压力测试尚未达标，帧耗时和分区加载耗时仍超出预算。
 
-  📦 [五个 SDK](https://github.com/HKUDS/Game-Anything/blob/7e2640baea6ee657eec232f7b77ea3a57881ad5f/harness/cli/lib/project/production/README.md#single-package-and-tests) 可按需独立安装，用 Gameplay 调整连招判定，用 World 生成群岛，用 Art 在 Blender 中迁移动画，用 Narrative 找出剧情死路，用 Economy 算出玩家首次买不起道具时还差多少钱。团队可为相同运行环境[打包离线 CLI](https://github.com/HKUDS/Game-Anything/blob/7e2640baea6ee657eec232f7b77ea3a57881ad5f/harness/cli/lib/project/production/README.md#offline-cli-for-a-team)。SDK 写入文件前会核对内容和摘要。
+  📦 [五个 SDK](harness/cli/lib/project/production/README.md#single-package-and-tests) 可按需独立安装，用 Gameplay 调整连招判定，用 World 生成群岛，用 Art 在 Blender 中迁移动画，用 Narrative 找出剧情死路，用 Economy 算出玩家首次买不起道具时还差多少钱。团队可为相同运行环境[打包离线 CLI](harness/cli/lib/project/production/README.md#offline-cli-for-a-team)。SDK 写入文件前会核对内容和摘要。
 
-  ⛴️ **先救船员，还是追上快艇？** 在 [Godot 双语剧情示例](https://github.com/HKUDS/Game-Anything/blob/7e2640baea6ee657eec232f7b77ea3a57881ad5f/harness/cli/lib/project/README.md#build-a-bilingual-campaign)中，按 T 切换中英文，读档后接着走原来的路线，已付的船费不会再扣。感谢 [@TAN-Yiyang](https://github.com/TAN-Yiyang) 贡献 [#104](https://github.com/HKUDS/Game-Anything/pull/104)，已随 [#109](https://github.com/HKUDS/Game-Anything/pull/109) 合入。
+  ⛴️ **先救船员，还是追上快艇？** 在 [Godot 双语剧情示例](harness/cli/lib/project/README.md#build-a-bilingual-campaign)中，按 T 切换中英文，读档后接着走原来的路线，已付的船费不会再扣。感谢 [@TAN-Yiyang](https://github.com/TAN-Yiyang) 贡献 [#104](https://github.com/HKUDS/Game-Anything/pull/104)，已随 [#109](https://github.com/HKUDS/Game-Anything/pull/109) 合入。
 
-  🧰 在 [GameHub](https://github.com/HKUDS/Game-Anything/blob/7e2640baea6ee657eec232f7b77ea3a57881ad5f/gamehub/README.md#editable-components) 按引擎筛选可编辑组件、查看商用权限，再从 [AGX](https://agx.cool/#/gamehub/assets?type=source&cat=component) [锁定版本并导入社区源码](https://github.com/HKUDS/Game-Anything/blob/7e2640baea6ee657eec232f7b77ea3a57881ad5f/gamehub/README.md#install-a-web-component-from-agx)，改编时保留原作者署名和许可证。运行 `ga component audit` 可查看本地改过哪些文件。
+  🧰 在 [GameHub](gamehub/README.md#editable-components) 按引擎筛选可编辑组件、查看商用权限，再从 [AGX](https://agx.cool/#/gamehub/assets?type=source&cat=component) [锁定版本并导入社区源码](gamehub/README.md#install-a-web-component-from-agx)，改编时保留原作者署名和许可证。运行 `ga component audit` 可查看本地改过哪些文件。
 
-  🎭 **Folio 新增 15 个互动场景和 15 幅插画。** 在《[孔雀剧场](https://github.com/HKUDS/Game-Anything/tree/7e2640baea6ee657eec232f7b77ea3a57881ad5f/harness/reuse/community/folio-palazzo)》里拉开帷幕，舞者会跟着鼠标在台上左右移动。感谢 [@TAN-Yiyang](https://github.com/TAN-Yiyang) 在 [#110](https://github.com/HKUDS/Game-Anything/pull/110) 中以 MIT 许可分享这 30 件作品。
+  🎭 **Folio 新增 15 个互动场景和 15 幅插画。** 在《[孔雀剧场](harness/reuse/community/folio-palazzo)》里拉开帷幕，舞者会跟着鼠标在台上左右移动。感谢 [@TAN-Yiyang](https://github.com/TAN-Yiyang) 在 [#110](https://github.com/HKUDS/Game-Anything/pull/110) 中以 MIT 许可分享这 30 件作品。
 
   🛠️ **Agent API 修复。** 在 Python 中，`VecEnv.step_selected()` 返回后可以直接复用动作对象，已排队的动作不受影响（[#107](https://github.com/HKUDS/Game-Anything/pull/107)）。通过 stdio 或 HTTP 发送的请求超过 4 MiB 时，JavaScript 客户端会明确提示超限，并继续处理下一条请求（[#108](https://github.com/HKUDS/Game-Anything/pull/108)）。感谢 [@asahikiko](https://github.com/asahikiko) 提交这两项修复。
 
