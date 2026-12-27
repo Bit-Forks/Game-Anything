@@ -36,6 +36,15 @@ async function execute(args) {
     if(args.brief)inventory.routes=(await import('../../../capabilities/routes.mjs')).routesFor(args.brief);
     return inventory;
   }
+  if (action === 'bind') {
+    requireThat(dir && !(args.undo && (args.preview || args.api)), 'Supply a project and choose binding or undo');
+    const {projectKit}=await import('../../../capabilities/creation.mjs');
+    const kit=projectKit(fs.realpathSync(dir),{bind:true,install:!args.preview&&!args.undo,api:args.api,undo:args.undo});
+    requireThat(kit,'Start a creation or polish round with browser tools first');
+    requireThat(args.preview||['linked','direct','disabled'].includes(kit.callbacks?.state),
+      kit.callbacks?.action||kit.action||'Cannot bind: '+(kit.callbacks?.state??kit.state));
+    return kit;
+  }
   if (action === 'compose') {
     requireThat(Boolean(args.input)!==Boolean(args.brief),'Choose --input or --brief');
     return host.compose(args.input?json(args.input):args.brief,{out:args.out});

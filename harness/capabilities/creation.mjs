@@ -1,3 +1,4 @@
+import {callbacks} from './bindings.mjs';
 import {projectHost} from './index.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,7 +36,8 @@ function matches(dir,files){
 
 // Staging does not claim that the game uses the tools. Only install on a
 // normal creation turn after game/ exists. Never replace an author's module.
-export function inspectKit(root,flow,{install=false}={}){
+export function inspectKit(root,flow,options={}){
+  const {install=false,bind=false}=options;
   const id=flow?.creationKit;
   if(typeof id!=='string'||!/^[a-f0-9]{16}$/.test(id))return;
   const base=kit(id),dir=path.join(root,base);
@@ -55,14 +57,17 @@ export function inspectKit(root,flow,{install=false}={}){
     const game=path.join(root,'game'),target=path.join(game,'ga-tools');
     if(!stat(game))return {...info,state:'waiting-for-game'};
     check(stat(game).isDirectory(),'Expected real game directory');
-    if(!stat(target)&&install&&flow.mode!=='polish'){
+    if(!stat(target)&&install&&(bind||flow.mode!=='polish')){
       writeFresh(target,stage=>{
         for(const {name,content} of web)fs.writeFileSync(path.join(stage,name),content,{flag:'wx'});
       });
     }
-    if(!stat(target))return {...info,state:'built'};
+    if(!stat(target))return {...info,state:'built',callbacks:callbacks(root,{...info,state:'built'},generated.recipe,options)};
     if(!matches(target,web))return {...info,state:'conflict',action:'Keep the existing game/ga-tools. Compare it with '+base+'/web.'};
-    return {...info,state:'installed',entry:'game/ga-tools/index.mjs'};
+    const kit={...info,state:'installed',entry:'game/ga-tools/index.mjs'};
+    try{kit.callbacks=callbacks(root,kit,generated.recipe,{...options,install:install&&(bind||flow.mode!=='polish')});}
+    catch(e){kit.callbacks={state:'unavailable',action:e.message};}
+    return kit;
   }catch(e){return {directory:base,state:'unavailable',action:e.message};}
 }
 

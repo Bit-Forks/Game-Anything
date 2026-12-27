@@ -127,3 +127,29 @@ test('an existing Air Mail project stages specialists without changing the playa
       assert.ok(fs.readFileSync(source).equals(fs.readFileSync(path.join(root,name))),name);
   }
 });
+
+test('callback installation is repeatable, checks drift and detaches without losing unrelated edits',t=>{
+  const p=tmp(t),root=p('existing'),file=p('existing/game/index.html');
+  fs.cpSync(fileURLToPath(new URL('../../../games/garden/',import.meta.url)),root,{recursive:true});
+  const original=fs.readFileSync(file,'utf8');
+  run('start',root,'手机触控、音效、中英字幕','--offline');
+  const bind=(...args)=>run('project','bind',root,...args);
+  const plan=bind('--preview');
+  assert.equal(plan.callbacks.state,'ready');
+  assert.equal(fs.existsSync(p('existing/game/ga-tools')),false);
+  const kit=bind();
+  assert.equal(kit.callbacks.state,'linked');
+  assert.deepEqual([...kit.callbacks.keys].sort(),['1','2','3','Backspace']);
+  const linked=fs.readFileSync(file,'utf8');
+  assert.deepEqual(bind(),kit);
+  assert.equal(fs.readFileSync(file,'utf8'),linked);
+  const name=linked.match(/ga-tools\/callbacks-[a-f0-9]+\.mjs/)[0];
+  const mod=p('existing/game/'+name);
+  fs.appendFileSync(mod,'// artist');
+  assert.equal(bind('--preview').callbacks.state,'conflict');
+  fs.appendFileSync(file,'<!-- user edit -->');
+  assert.equal(bind('--undo').callbacks.state,'disabled');
+  assert.equal(fs.readFileSync(file,'utf8'),original+'<!-- user edit -->');
+  assert.match(fs.readFileSync(mod,'utf8'),/artist$/);
+  assert.equal(projectKit(root,{install:true}).callbacks.state,'disabled');
+});

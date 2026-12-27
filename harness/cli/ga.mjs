@@ -798,7 +798,7 @@ async function main() {
       if (cmd === 'start' && status.mode !== 'polish') console.log(`✓ ${status.lang === 'zh-CN' ? '已创建' : 'started'} ${dir}\n`);
       console.log(formatNext(status, dir, { all: args.all === true }));
       const kit=status.creationKit;
-      if(kit)console.log([kit.state,kit.tools?.join(', '),kit.directory,kit.entry,kit.action].filter(Boolean).join(' · '));
+      if(kit)console.log([kit.state,kit.tools?.join(', '),kit.directory,kit.entry,kit.callbacks?.state,kit.callbacks?.action,kit.action].filter(Boolean).join(' · '));
       const work=status.loop?.workspace;
       if(work?.plays?.length || work?.verification?.length) {
         const zh=status.lang==='zh-CN';
@@ -854,7 +854,7 @@ async function main() {
         result = await adoptTarget(dir, args, init, console.log, selection);
         const {projectKit}=await import('../capabilities/creation.mjs');
         const kit=projectKit(root,{install:true});
-        if(kit)console.log([kit.state,kit.directory,kit.entry,kit.action].filter(Boolean).join(' · '));
+        if(kit)console.log([kit.state,kit.directory,kit.entry,kit.callbacks?.state,kit.callbacks?.action,kit.action].filter(Boolean).join(' · '));
       }
       else result = await init(dir, args);
       if (result?.guide) console.log(`Starter card: ${result.guide.card}\nAdaptation guide: ${result.guide.guide}`);

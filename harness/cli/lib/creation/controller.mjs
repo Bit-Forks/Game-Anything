@@ -181,6 +181,7 @@ function attachKit(status,install){
   }
   const kit=projectKit(status.root,{install});
   if(!kit)return;
+  if(kit.callbacks?.state==='ready')kit.callbacks.action='ga project bind '+argument(status.root)+' --json';
   status.creationKit=kit;
   if(status.loop)status.loop.creationKit=kit;
 }

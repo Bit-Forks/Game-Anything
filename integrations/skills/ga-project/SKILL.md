@@ -3,6 +3,15 @@ name: ga-project
 description: Build character art, interactive physics, cinematics, spatial mixes, mobile controls, shaders, localization and asset packs. Create reusable moves, 3D routes, Blender assets, bilingual quests and resource ledgers. Inspect and edit existing Unreal 5, Unity 6 and Godot 4 projects, query nodes and dependencies, preview scene changes, run native tests, capture frames, export and recover. Not for publishing or executing untrusted projects.
 ---
 
+For Web gameplay changes, read creationKit.callbacks on start and next.
+When ready, run `ga project bind <dir> --json` yourself. New adoptions link
+automatically. For another public game object use --api with its global name.
+If missing or pending, inspect the actual input, state and render functions
+and implement the smallest adapter in the game itself. Never rely on a test
+script to connect it. Preserve conflicts. Play the served entry with real
+input, verify the state, visible feedback and reset. Check for double steps.
+Use `ga project bind <dir> --undo` to detach a managed link.
+
 # Native project changes
 
 Use the installed ga CLI. From source, substitute `node harness/cli/ga.mjs` for `ga`.

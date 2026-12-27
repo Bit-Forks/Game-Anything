@@ -128,6 +128,7 @@ export const commands = {
     ['[<dir>]', 'Prepare or import an independent review.', review]])),
   'session role': ['<dir>', 'Prepare a studio role session.', roles],
   'project capabilities': ['', 'List installed plugins and creation tools. Filter routes with --brief. Include skills, commands and reuse modules with --all.', 'all brief= json'],
+  'project bind': ['<dir>', 'Connect gameplay callbacks to the current creation kit. Use --preview, --api <global> or --undo.', 'preview api= undo json'],
   'project compose': ['', 'Preview --input recipe.json or --brief text. Use --out for fresh editable bundles.', 'input= brief= out= json'],
   'project invoke': ['', 'Run --tool and --operation from --input. Use --out for a new bundle. Trusted art accepts --derive, --blend, --motion and --target, or --model and --low with --trusted-package.', 'tool= operation= input= out= derive blend= motion= target= model= low= trusted-package json'],
   'project inspect': ['<dir>', 'Read project metadata without running scripts.', 'json'],
@@ -188,7 +189,7 @@ const HELP_GROUPS = [
   ['Unreal Engine', Object.keys(unrealCommands)],
   ['Unity editor and runtime', Object.keys(unityCommands)],
   ['Godot editor and runtime', Object.keys(godotCommands)],
-  ['Native projects', ['project capabilities', 'project compose', 'project invoke', 'project inspect', 'project plan', 'world plan', 'world benchmark', 'project apply', 'project verify', 'project revert', 'project run']],
+  ['Native projects', ['project capabilities', 'project compose', 'project bind', 'project invoke', 'project inspect', 'project plan', 'world plan', 'world benchmark', 'project apply', 'project verify', 'project revert', 'project run']],
   ['Mods for games you own', ['mod match', 'mod init', 'mod remix', 'mod plan', 'mod build', 'mod verify', 'mod release']],
 ];
 

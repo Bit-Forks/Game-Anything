@@ -3,6 +3,15 @@ name: ga-start
 description: Create a new playable game from a brief or reshape a prototype. Choose what to make playable first and what to leave open. Not for packaging or publishing.
 ---
 
+For Web gameplay changes, read creationKit.callbacks on start and next.
+When ready, run `ga project bind <dir> --json` yourself. New adoptions link
+automatically. For another public game object use --api with its global name.
+If missing or pending, inspect the actual input, state and render functions
+and implement the smallest adapter in the game itself. Never rely on a test
+script to connect it. Preserve conflicts. Play the served entry with real
+input, verify the state, visible feedback and reset. Check for double steps.
+Use `ga project bind <dir> --undo` to detach a managed link.
+
 Read `creationKit` from the existing `ga start` or `ga next` result. Use
 `ga project capabilities --all --brief "<request>" --json` for available
 tools and specialist routes. Follow the [integration guide](../../../harness/capabilities/README.md).

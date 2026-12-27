@@ -30,16 +30,53 @@ come from the request. The cap is a target, not a measurement.
   an editable interaction, not a completed game.
 * Template adoption or the next active creation turn can install the selected
   browser modules in game/ga-tools once game/ exists. An existing game in a
-  polish round only receives staged outputs. For a custom game, import the
-  selected namespaces from ./ga-tools/index.mjs in your entry and wire the
-  callbacks to game state. Installed means files match, not that actions
-  reached them. Check actual input, outcomes and reset before claiming use.
+  polish round initially receives staged outputs. The Agent should run
+  `ga project bind <dir> --json` when callbacks are ready. See below.
   Native scripts and build tools remain in the kit. See the
   [engine and browser bindings](../cli/lib/project/production/STUDIO.md).
 * A conflict or edited state preserves the existing version. Compare with a
   fresh build, carry over intentional changes, and re-run the original game
   tests. Use the [artist handoff](../cli/lib/project/production/STUDIO.md#artist-handoff)
   for generated Godot scenes. Keep engine execution on its reviewed command path.
+
+## Automatic gameplay callbacks
+
+For an existing Web game with a ga.json entry, start a change using the
+player request. On a fresh creation, adoption or the next active creation
+turn links compatible controls automatically.
+
+~~~sh
+ga start ./my-game "Add touch controls, sound effects and bilingual subtitles" --offline --json
+ga project bind ./my-game --preview --json
+ga project bind ./my-game --json
+ga next ./my-game --offline --json
+~~~
+
+The binder reads local HTML and scripts without running them. It adds one
+external module tag and a content-addressed adapter under game/ga-tools.
+It recognizes window.__GA__, window.game or window.Game with state().
+Use --api GameSession for another public global. Compatible actions come
+from legalActions() and step(id), or from detected arrow, number, Enter,
+Space and Backspace handlers. Reset uses reset(). Action labels reuse native
+controls when possible. Open Controls to use the additional touch panel.
+The original inputs stay available. The adapter follows changes in turn,
+pours, attempts, level, flight mode, aim and terminal state. Sound feedback
+uses the selected mixer after interaction. English and Chinese captions
+follow the document language. Game-specific translations remain in the game.
+
+Check creationKit.callbacks. A linked tag still needs a live test. Verify an
+actual action, its visible result, reset and the report property of
+`document.querySelector('[data-ga-controls]')`. The host emits ga:gameplay.
+Inspect pending for tools requiring a specific world, character or camera.
+Do not infer collision rules or change private game state to force a match.
+For missing-api, inspect the public API or add a narrow state/action adapter
+in the game's source. Resolve conflicts against the author's edits first.
+Use `ga project bind ./my-game --undo` to detach the managed tag and disable
+automatic reattachment. Generated files are retained for review.
+
+Run `node harness/cli/test/studio/field/callbacks.mjs .ga-bind .` with
+GA_HEADLESS_SHELL as described below. This exercises normal served entries
+using touch input, without injecting test hooks into game files.
 
 ## Existing project or explicit inputs
 
