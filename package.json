@@ -16,6 +16,7 @@
     "npm-shrinkwrap.json",
     "harness/cli/ga.mjs",
     "harness/cli/lib",
+    "harness/capabilities",
     "harness/contracts/*.schema.json",
     "harness/contracts/compatibility.md",
     "harness/core/*.mjs",

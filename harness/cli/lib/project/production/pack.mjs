@@ -2,28 +2,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const assets = {
-  pipeline: ['web-build.mjs','compile.mjs'],
-  languages: ['locale-ui.mjs','languages.gd','translate.mjs'],
-  weather: ['cells.gd','reflection.mjs','weather.gd', 'wet.gdshader', 'storm.gdshader'],
-  handheld: ['pointer.mjs','handheld.gd', 'handheld.h', 'touch.c', 'touch.m'],
-  soundscape: ['mixer.mjs','soundscape.gd'],
-  director: ['shots3d.mjs','director.gd'],
-  dynamics: ['dynamics.gd','space.mjs','space.gd'],
-  atelier: ['cast3d.mjs','reimport.mjs'],
-  gameplay: ['stride_fighter.gd','check_stride.gd','compare_grip.gd','pose_surface.gd','combat_pose.gd','weapon_sweep.gd','moving_contacts.gd','cues.gd','performer.tscn','timeline.gd','compare.gd','combat.gd','fighter.gd','fighter.tscn','practice.gd','practice.tscn'],
-  world: ['offscreen.mjs','survey.gd','survey_stream.gd','walk_stream.gd','survey_cliffs.gd','survey_ports.gd','survey_flight.gd','survey_islands.gd','survey_water.gd','survey_channel.gd','channel.gd','archipelago.gd','stream.gd','pager.gd','cluster.gd','instances.gd','placements.gd','coast.mjs','frontage.mjs','reef.mjs','shore.mjs','shore.gd','woodland.mjs','coast.gd','landmark.gd','bake_coast.gd','bands.gd','tile_surface.gd','tile_payload.gd','tree_proxy.gd','tree_lod.gd','tree_lod.gdshader','tree_morph.gdshader','survey_pair.gd','view_budget.gd','split_view.gd','survey_pads.gd','survey_road.gd','survey_lod.gd','travel_canopy.gd','review_canopy.gd','meadow.gd','meadow.gdshader','trail.gdshader','terrain_lod.gd','far_field.gd','ground.gdshader','tide.gdshader','sky.gdshader','daylight.gd'],
-  art: ['blender.mjs','retarget.py','skin_audit.py','face_tracks.py','contact_ik.py','check_motion.gd','check_prop.gd','fit_socket.gd','compare_motion.gd','pose_surface.gd','fit.gd','fit.mjs','derive.py','preview.gd','preview.tscn','asset.gd','asset.tscn','pulse.gdshader'],
-  narrative: ['quest.gd','check_audio.gd','campaign.gd','checkpoint.gd','recover-slot.mjs','journey.gd','journey.tscn'],
-  economy: [],
-};
+import {assets} from '../../../../capabilities/resources.mjs';
+import {tools} from '../../../../capabilities/registry.mjs';
 const [name, dir] = process.argv.slice(2);
 if (!Object.hasOwn(assets,name) || !dir) throw new Error('Expected a production plugin and a new directory');
 fs.mkdirSync(dir);
 fs.mkdirSync(path.join(dir,'core'));
 fs.mkdirSync(path.join(dir,'production'));
 const copy = (src,dst) => fs.copyFileSync(new URL(src,import.meta.url),path.join(dir,dst),fs.constants.COPYFILE_EXCL);
-if (['atelier','dynamics','director','soundscape','handheld','weather','languages','pipeline'].includes(name))
+if (tools[name].operation==='build')
   copy('STUDIO.md','README.md');
 copy('../core/contracts.mjs','core/contracts.mjs');
 if (name === 'world') copy('../core/files.mjs','core/files.mjs');
@@ -53,7 +40,11 @@ if (name === 'world') copy('examples/frontage.json','frontage.json');
 if (name === 'world') copy('examples/reef.json','reef.json');
 if (name === 'world') copy('examples/stacks.json','stacks.json');
 if (name === 'world') copy('examples/stands.json','stands.json');
-for (const filename of ['common.mjs',name+'.mjs',...assets[name]]) copy(filename,'production/'+filename);
+for (const filename of ['common.mjs',...assets[name]]) copy(filename,'production/'+filename);
+// Keep the original flat SDK layout while sharing the domain implementation.
+const source = fs.readFileSync(tools[name].source,'utf8');
+fs.writeFileSync(path.join(dir,'production',name+'.mjs'),
+  source.replaceAll("from '../../cli/lib/project/production/","from './"),{flag:'wx'});
 const symbol = name === 'world' ? 'layout' : name;
 fs.writeFileSync(path.join(dir,'index.mjs'),`import { registry } from './core/contracts.mjs';
 import { ${symbol} as plugin } from './production/${name}.mjs';

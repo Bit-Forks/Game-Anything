@@ -31,7 +31,7 @@ async function execute(args) {
   }
   const { projectHost } = await import('./index.mjs');
   const host = projectHost({ dataDir: process.env.GA_PROJECT_DATA });
-  if (action === 'capabilities') return host.discover();
+  if (action === 'capabilities') return args.all ? (await import('../../../capabilities/catalog.mjs')).catalog(host) : host.discover();
   if (action === 'invoke') {
     const input = json(args.input);
     if (args.model || args.low) {
