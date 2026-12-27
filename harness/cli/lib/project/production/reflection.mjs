@@ -53,3 +53,53 @@ export function atmosphere(T,mesh,{color='#617888',density=.01}={}){
     mesh.material=original;next.dispose();
   }};
 }
+
+// Split only explicitly selected, static opaque instance sets. Retain originals
+// for ray hits and rollback. Cell bounds include the full transformed geometry.
+export function partitionInstances(T,meshes,size=12){
+  if(!(Number.isFinite(size)&&size>0)||new Set(meshes).size!==meshes.length)throw Error('Invalid partition');
+  const plans=[],lookup=new Map(),matrix=new T.Matrix4(),color=new T.Color();
+  for(const m of meshes){
+    if(!m.isInstancedMesh||!m.parent||!m.visible||m.morphTexture||m.children.length||
+       !m.material?.isMaterial||m.material.transparent||m.material.isShaderMaterial||
+       Object.values(m.geometry.attributes).some(a=>a.isInstancedBufferAttribute))
+      throw Error('Expected static opaque instances');
+    const groups=new Map();
+    for(let i=0;i<m.count;i++){
+      m.getMatrixAt(i,matrix);
+      if(!matrix.elements.every(Number.isFinite))throw Error('Nonfinite instance');
+      const key=[12,14].map(j=>Math.floor(matrix.elements[j]/size)).join(',');
+      if(!groups.has(key))groups.set(key,[]);
+      groups.get(key).push(i);
+    }
+    plans.push({m,groups});
+  }
+  for(const {m,groups} of plans){
+    for(const ids of groups.values()){
+      const cell=new T.InstancedMesh(m.geometry,m.material,ids.length);
+      cell.layers.mask=m.layers.mask;cell.renderOrder=m.renderOrder;
+      cell.castShadow=m.castShadow;cell.receiveShadow=m.receiveShadow;
+      ids.forEach((id,i)=>{
+        m.getMatrixAt(id,matrix);cell.setMatrixAt(i,matrix);
+        if(m.instanceColor){m.getColorAt(id,color);cell.setColorAt(i,color);}
+      });
+      cell.computeBoundingSphere();
+      lookup.set(cell,{m,ids});m.parent.add(cell);
+    }
+    m.visible=false;
+  }
+  function sync(){
+    for(const [cell,{m}] of lookup){
+      if(m.matrixAutoUpdate)m.updateMatrix();
+      cell.matrixAutoUpdate=false;cell.matrix.copy(m.matrix);cell.matrixWorldNeedsUpdate=true;
+    }
+  }
+  sync();
+  return {sync,cells:[...lookup.keys()],source(object,id){
+    const ref=lookup.get(object);
+    return ref&&Number.isInteger(id)&&id>=0&&id<ref.ids.length?{object:ref.m,instanceId:ref.ids[id]}:null;
+  },restore(){
+    for(const [cell,{m}] of lookup){cell.removeFromParent();cell.dispose();m.visible=true;}
+    lookup.clear();
+  }};
+}

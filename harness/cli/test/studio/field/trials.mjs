@@ -1,0 +1,49 @@
+import {patch,runBrowser} from './browser.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+const [dest,pkg='.',...games]=process.argv.slice(2);
+const root=path.resolve(dest),cli=path.resolve(pkg,'harness/cli');
+fs.mkdirSync(root);
+for(const id of games.length?games:['sky','garden','traffic']){
+  const src=path.join(root,id);
+  fs.cpSync('games/'+id+'/game',src,{recursive:true});
+  const edit=(...args)=>patch(src,...args);
+  const add=(file,s)=>fs.appendFileSync(path.join(src,file),'\n'+s+'\n');
+  const tools=id==='sky'?['dynamics','weather']:id==='garden'?['atelier','director','languages','soundscape','handheld']:['pipeline'];
+  for(const tool of tools){
+    const out=path.join(root,tool),name=tool==='dynamics'?'space':tool;
+    const result=JSON.parse(execFileSync(process.execPath,[cli+'/ga.mjs','project','invoke','--tool',tool,
+      '--operation',name==='space'?'space':'build','--input',cli+'/lib/project/production/examples/'+name+'.json','--out',out,'--json']));
+    for(const f of result.changed.filter(f=>f.endsWith('.mjs')))fs.copyFileSync(path.join(out,f),path.join(src,f));
+  }
+  if(id!=='traffic'){
+    edit('core.js','requestAnimationFrame(frame)\n}',"document.body.dataset.sleep='test';window.engine={T,scene,camera,renderer,canvas,advance(dt){time+=dt;game.frame(dt)}}\n}");
+    edit('index.html','</body>','<script type="module" src="./trial.mjs"></script></body>');
+  }
+  if(id==='sky'){
+    add('sky.js','window.route={trips,at,origin}');
+    edit('sky.js','function launch()', "import {crossing} from './space.mjs'\nfunction launch()");
+    edit('sky.js','ok=Math.abs(dx)<1.78&&Math.abs(dy)<1.47',`ok=!!crossing({origin:v(0,origin.y,-leg*7),velocity:v(aim.x,aim.y,-10),acceleration:v(F,-2.06,0)},
+      {center:balloon.position,right:v(1,0,0),up:v(0,1,0),width:3.56,height:2.94},0,duration)
+    if(ok!==(Math.abs(dx)<1.78&&Math.abs(dy)<1.47))throw Error('basket disagreement')`);
+  }
+  if(id==='traffic'){
+    fs.copyFileSync('games/traffic/agents/informed.mjs',path.join(src,'agent.mjs'));
+    add('main.js',"window.town={city,frame};import('./trial.mjs')");
+  }
+  fs.copyFileSync(new URL('./'+id+'-trial.mjs',import.meta.url),path.join(src,'trial.mjs'));
+  let site=src;
+  if(id==='traffic'){
+    const {packageWeb}=await import(path.join(root,'pipeline/web-build.mjs'));
+    const publicFiles=['i18n/en.json','i18n/zh-CN.json'];
+    site=path.join(root,'town');
+    await packageWeb(src,'index.html',site,{publicFiles});
+  }
+  const r=await runBrowser(site,'index.html',640,360,path.join(root,id+'-check'));
+  assert.equal(r.status,'won');
+  const {forest,...data}=r;
+  if(forest)fs.writeFileSync(path.join(root,'forest.json'),JSON.stringify(forest));
+  console.log(id,JSON.stringify(data));
+}

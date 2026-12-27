@@ -187,3 +187,30 @@ export function bindSpace(R,world,config,{advance=()=>world.step(),impact=()=>{}
   }
   return {stats,vehicle,fabric,fire,tick,dispose};
 }
+
+// Continuous point crossing of a moving aperture. All vectors are in world
+// space at epoch zero. The target translates without rotating during the shot.
+export function crossing(path,gate,start,end){
+  const {origin,velocity,acceleration=zero}=path;
+  const {center,right,up,drift=zero,width,height}=gate;
+  const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
+  const sub=(a,b)=>v(a.x-b.x,a.y-b.y,a.z-b.z);
+  check([origin,velocity,acceleration,center,right,up,drift].every(finite)&&
+    [start,end,width,height].every(Number.isFinite)&&start>=0&&end>start&&width>0&&height>0&&
+    Math.abs(dot(right,up))<1e-6&&[right,up].every(a=>Math.abs(dot(a,a)-1)<1e-6),'Invalid gate');
+  const n=v(right.y*up.z-right.z*up.y,right.z*up.x-right.x*up.z,right.x*up.y-right.y*up.x);
+  const p=sub(origin,center),u=sub(velocity,drift);
+  const a=.5*dot(acceleration,n),b=dot(u,n),c=dot(p,n);
+  const d=b*b-4*a*c;
+  // A tangent touch never enters the gate. Each time slice owns (start,end].
+  if(d<=0)return null;
+  const q=-.5*(b+(b<0?-1:1)*Math.sqrt(d));
+  const roots=a===0?[-c/b]:[q/a,c/q].sort((x,y)=>x-y);
+  for(const t of roots){
+    if(!(t>start&&t<=end))continue;
+    const offset=axis=>dot(p,axis)+t*(dot(u,axis)+.5*t*dot(acceleration,axis));
+    const x=offset(right),y=offset(up);
+    if(Math.abs(x)<width/2&&Math.abs(y)<height/2)return {t,x,y,normalSpeed:b+2*a*t};
+  }
+  return null;
+}

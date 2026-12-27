@@ -106,3 +106,18 @@ test('isolated 3D SDK includes both engines and rejects unsafe grids',async t=>{
   input.water.speed=200;assert.throws(()=>sdk.invoke('space',input),/Unstable/);
   input.water.speed=3;input.fabric.radius=.5;assert.throws(()=>sdk.invoke('space',input),/Overlapping/);
 });
+
+test('swept gate handles moving planes, high speed, tangent and second root',async()=>{
+  const {crossing}=await import('../lib/project/production/space.mjs');
+  const v=(x,y,z)=>({x,y,z});
+  const gate={center:v(0,0,0),right:v(1,0,0),up:v(0,1,0),width:2,height:2};
+  const shot={origin:v(0,0,1),velocity:v(0,0,-1000)};
+  assert.equal(crossing(shot,gate,0,.001).t,.001);
+  assert.equal(crossing(shot,gate,.001,1),null);
+  assert.equal(crossing(shot,{...gate,drift:v(0,0,-500)},0,1).t,.002);
+  assert.equal(crossing({...shot,origin:v(1,0,1)},gate,0,1),null);
+  const arc={origin:v(3,0,2),velocity:v(-1.5,0,-3),acceleration:v(0,0,2)};
+  assert.equal(crossing(arc,gate,0,3).t,2);
+  assert.equal(crossing({...arc,origin:v(0,0,2.25)},gate,0,3),null);
+  assert.throws(()=>crossing(arc,{...gate,up:gate.right},0,1),/Invalid/);
+});

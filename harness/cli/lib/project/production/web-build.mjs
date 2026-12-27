@@ -11,15 +11,18 @@ function inside(root,file){
   check(abs.startsWith(root+path.sep) && fs.realpathSync(abs)===abs,'External or linked input '+file);
   return abs;
 }
-export async function packageWeb(root,entry,out,{esbuild,previous}={}){
+export async function packageWeb(root,entry,out,{esbuild,previous,publicFiles=[]}={}){
   root=fs.realpathSync(root);
   const html=read(inside(root,entry));
   const script=/<script\s+type=["']module["']\s+src=["']([^"']+)["']\s*><\/script>/g;
-  const links=/<link\s+rel=["']stylesheet["']\s+href=["']([^"']+)["']\s*\/?>/g;
+  const links=/<link\s+rel=["']stylesheet["']\s+href=["']([^"']+)["'][^>]*>/g;
   const js=[...html.matchAll(script)],css=[...html.matchAll(links)];
-  check(js.length===1 && css.length<=1,'Expected one external module and at most one stylesheet');
+  check(js.length===1,'Expected one external module');
+  const classic=[...html.matchAll(/<script\s+defer\s+src=["']([^"']+)["']\s*><\/script>/g)];
+  check(Array.isArray(publicFiles),'Expected public file list');
   const dir=path.dirname(entry);
   const entries=[...js,...css].map(m=>inside(root,path.join(dir,m[1])));
+  const copies=[...new Set([...classic.map(m=>m[1]),...publicFiles])];
   const compiler=esbuild||await import('esbuild');
   const result=await compiler.build({absWorkingDir:root,entryPoints:entries,write:false,outdir:path.resolve(out),
     metafile:true,format:'esm',target:'es2022',bundle:true,minify:true,entryNames:'[name]-[hash]',
@@ -33,12 +36,27 @@ export async function packageWeb(root,entry,out,{esbuild,previous}={}){
   }
   inputs[entry]={digest:hash(html),deps:entries.map(file=>path.relative(root,file))};
   let page=html;
+  for(const name of copies){
+    check(typeof name==='string'&&name.split('/').every(part=>/^[a-zA-Z0-9_-][a-zA-Z0-9._-]*$/.test(part))&&
+      !['web-report.json','index.html'].includes(name),'Invalid public file');
+    const key=path.join(dir,name);
+    const data=fs.readFileSync(inside(root,key));
+    files.set(name,data);
+    inputs[key]??={digest:hash(data),deps:[]};
+    inputs[entry].deps.push(key);
+  }
   for(const file of result.outputFiles){
     const name=path.basename(file.path);
     check(path.dirname(file.path)===path.resolve(out),'Nested output');
+    check(!files.has(name),'Duplicate web output '+name);
     files.set(name,file.contents);
     if(name.endsWith('.js'))page=page.replace(js[0][0],'<script type="module" src="./'+name+'"></script>');
-    if(name.endsWith('.css')&&css.length)page=page.replace(css[0][0],'<link rel="stylesheet" href="./'+name+'">');
+    if(name.endsWith('.css')){
+      const origin=result.metafile.outputs[path.relative(root,file.path)]?.entryPoint;
+      const tag=css.find(m=>path.join(dir,m[1])===origin);
+      check(tag,'Unknown CSS entry '+origin);
+      page=page.replace(tag[0],tag[0].replace(tag[1],'./'+name));
+    }
   }
   files.set('index.html',Buffer.from(page));
   const old=previous?JSON.parse(read(path.join(previous,'web-report.json'))).inputs:{};
@@ -53,7 +71,10 @@ export async function packageWeb(root,entry,out,{esbuild,previous}={}){
   const report={inputs,changed,affected:[...affected],removed:Object.keys(old).filter(k=>!Object.hasOwn(inputs,k)),
     outputs:Object.fromEntries([...files].map(([key,data])=>[key,hash(data)]))};
   fs.mkdirSync(out);
-  for(const [key,data] of files)fs.writeFileSync(path.join(out,key),data,{flag:'wx'});
+  for(const [key,data] of files){
+    fs.mkdirSync(path.dirname(path.join(out,key)),{recursive:true});
+    fs.writeFileSync(path.join(out,key),data,{flag:'wx'});
+  }
   fs.writeFileSync(path.join(out,'web-report.json'),JSON.stringify(report,null,2),{flag:'wx'});
   return report;
 }

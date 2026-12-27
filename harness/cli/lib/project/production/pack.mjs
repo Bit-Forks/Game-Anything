@@ -5,7 +5,7 @@ import path from 'node:path';
 const assets = {
   pipeline: ['web-build.mjs','compile.mjs'],
   languages: ['locale-ui.mjs','languages.gd','translate.mjs'],
-  weather: ['reflection.mjs','weather.gd', 'wet.gdshader', 'storm.gdshader'],
+  weather: ['cells.gd','reflection.mjs','weather.gd', 'wet.gdshader', 'storm.gdshader'],
   handheld: ['pointer.mjs','handheld.gd', 'handheld.h', 'touch.c', 'touch.m'],
   soundscape: ['mixer.mjs','soundscape.gd'],
   director: ['shots3d.mjs','director.gd'],
