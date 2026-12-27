@@ -1,3 +1,4 @@
+import { atelier } from './production/atelier.mjs';
 import { art } from './production/art.mjs';
 import { narrative } from './production/narrative.mjs';
 import { gameplay } from './production/gameplay.mjs';
@@ -11,7 +12,7 @@ export { openUnity } from './unity/index.mjs';
 import { world } from './world.mjs';
 
 export function projectHost(options = {}) {
-  const host = createHost({ plugins: [godot, unity, unreal, gameplay, art, narrative, economy, world], ...options });
+  const host = createHost({ plugins: [godot, unity, unreal, gameplay, art, narrative, economy, atelier, world], ...options });
   if (options.plugins) return host;
   return { ...host, discover() {
     const result = host.discover();
