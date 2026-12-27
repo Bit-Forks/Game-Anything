@@ -17,6 +17,10 @@ func run():
 		root.add_child(n)
 	assert(d.bind_face("Finch",face))
 	d.player.bus = mix.buses.Effects
+	var capture = AudioEffectCapture.new()
+	capture.buffer_length = .5
+	var bus = AudioServer.get_bus_index(d.player.bus)
+	AudioServer.add_bus_effect(bus,capture)
 	var original = d.shots
 	var wav = AudioStreamWAV.new()
 	var bytes = PackedByteArray()
@@ -40,14 +44,26 @@ func run():
 		d.interrupt()
 		assert(d.player.stream_paused)
 		d.interrupt(false)
+		var peaks = [0.0,0.0]
 		var opened = false
+		capture.clear_buffer()
 		while d.active:
 			opened = opened or face.scale.y>1
+			var samples = capture.get_frames_available()
+			if samples>0:
+				for f in capture.get_buffer(samples):
+					if d.elapsed>.12:
+						peaks[d.index] = maxf(peaks[d.index],absf(f.x))
+			assert(label.text==d.shots[d.index].line)
 			await process_frame
+		if not dir.is_empty():
+			print("voice peaks ",code," ",peaks)
+			assert(peaks.min()>.001 and peaks.max()<1.0)
 		assert(opened)
 		assert(not d.player.playing and input.can_process() and face.scale.y==1 and actor.position==Vector2(80,121))
 	original[0].duration = 2
 	assert(locale.localize(original,"en",{"name":"Sol"}).is_empty())
+	AudioServer.remove_bus_effect(bus,0)
 	d.free()
 	mix.free()
 	await create_timer(.15).timeout

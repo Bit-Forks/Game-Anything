@@ -134,8 +134,7 @@ A native speaker should review regional wording, context and imagery separately 
 Declare named assets, relative paths and direct dependencies. The example expects atelier and director bundles
 under the supplied root. Only listed assets enter the graph. Symlinks, missing edges and cycles are rejected.
 Use trusted source and prior output directories. Each run reads source bytes for hashing and compiles only
-changed nodes and descendants. Every destination receives a complete copy. Allow memory for the combined payload
-and Base64 expansion. This builds asset packs for a host application.
+changed nodes and descendants. Every destination receives a complete copy. Plan for Base64 expansion at runtime. This builds asset packs for a host application.
 
 ~~~sh
 node pipeline/compile.mjs build . full
@@ -157,7 +156,7 @@ in Godot for parsed JSON and byte arrays. Arbitrary scene bytes remain data and 
 ## Reproduce from source
 
 ~~~sh
-GA_STUDIO_COUNT=10000 node --test harness/cli/test/studio-tools.test.mjs
+GA_STUDIO_COUNT=10000 node --test harness/cli/test/studio-tools.test.mjs harness/cli/test/studio-team.test.mjs
 node harness/cli/test/studio/run.mjs ./native-results
 ~~~
 
@@ -165,3 +164,109 @@ The native runner requires Apple Silicon, the pinned official Godot 4.7.2 binary
 Pass a second argument pointing to an installed game-anything package to test that copy.
 It writes probes into disposable projects, uses embedded Metal and Dummy audio,
 and keeps per-run logs and readbacks. Test streams exercise timing and routing only.
+
+## Iteration in a shared project
+
+### Artist handoff
+
+Keep baseline.json in the editable copy. Build the revised request into a new candidate.
+Run the candidate helper from outside the game.
+
+~~~sh
+node candidate/reimport.mjs working-copy candidate reconciled
+~~~
+
+The helper compares each managed scene with its prior generated text. It matches properties by
+parent, node name and type, tolerating Godot property order, unique IDs and float32 serialization.
+Review edits and removals in merge.json before adopting the new directory. Keep unrelated scripts,
+textures and additional artist files in the project. The helper stages only managed scenes and
+regenerates metadata. Load both scenes in context before replacing references. A conflicting value,
+deleted property needed by a patch or simultaneous structural revision requires manual reconciliation.
+Never use a generated baseline as an artist copy. Give actors stable names and retain variant order.
+
+### Physical interactions
+
+Use cut(localStart,localEnd) to sever intersecting constraints, tug(index,velocity) for a free node
+and splash(localX,impulse) for a ripple within the sampled strip. Query the number of severed edges
+before updating a cloth mesh. Set wind (Vector2 acceleration) and current (horizontal flow parameter)
+in local pixel units. Pins resist tug. The height field has fixed edges and one sample every five pixels.
+The 120 Hz accumulator handles variable dt, with eight steps maximum per tick. Inspect simulated_steps,
+dropped_seconds and simulation_usec before increasing mesh density. Ropes use distance constraints,
+without self-collision. Body and fabric contacts are approximate.
+
+### Cinematic editing and playback
+
+Call seek_to(seconds) during playback, including while interrupted. The endpoint is exclusive.
+The dedicated player samples its pose at the shot time. Persist checkpoint() with the game save.
+After recreating the same localized shots and calling play, pass the dictionary to resume_at.
+A mismatched timeline, invalid timestamp or destroyed actor rejects restoration. Handle false explicitly,
+for example by stopping playback and offering a restart. Keep timeline-specific effects outside the
+per-frame performance signal unless they are idempotent.
+
+### Sound direction
+
+Set voice_limit before triggering events. At capacity the lowest priority channel is replaced, oldest
+first on ties. A lower priority request returns null without disturbing the current mix.
+Use trigger("bed","wind",Vector2.ZERO,1.0,3,0.4) for priority 3 and a 400 ms linear gain transition.
+Each channel may retain one extra fading player. Replacing it interrupts the old fade.
+Inspect rejected and stolen. Call duck("speech","Air",-18) during a speech cue, then
+duck("speech","Air",0) to release only that token. The strongest active attenuation applies to the base mix.
+
+### Handheld budgets
+
+Call add_stick("move",Vector2(0.2,0.75),0.14) and listen to stick(name,vector).
+Center is normalized to the safe rectangle, radius is relative to its shortest side.
+The first contact owns the stick until release or cancellation. Focus loss clears all contacts.
+report() exposes the cap, last 60-frame p95 in milliseconds and the cause of throttling.
+One overloaded active window lowers the cap. Three healthy windows permit an active-rate retry.
+The Android C API requires API 30. Use gaAndroidPointer to map an event index to a stable pointer ID.
+Poll gaAndroidStatus occasionally and supply thermal according to the game's device policy.
+Treat a negative status as unknown. From a checkout run the native compilation and host math probes with
+`NDK_BIN=/path/to/bin sh harness/cli/test/studio/mobile.sh /path/to/handheld` in a disposable copy.
+
+### Weather groups
+
+Use attach_all([meshA,meshB],sun) for a shared wet material. Keep a group homogeneous.
+The overlay preserves current rain across quality changes and hides on a dry reduced pass.
+Feed observe(measured_frame_ms,budget_ms) a positive wall-clock or measured GPU duration per draw.
+Two consecutive 60-frame windows with p95 over 110% lower quality by one step. Four below 72% restore
+one step. Listen to quality_changed(level,p95). Disabling the overlay restores the group's saved
+materials if the tool still owns them. Validate the HUD layer order and compare images as well as times.
+
+### Localization handoff
+
+The first locale is the source. Give each translator a separate checkout. Edit text and voice fields only.
+Review cultureNote separately and keep any review decisions in the team's review system.
+Use the current input for integration. A changed source, target, timing or culture note invalidates that delivery.
+A parallel edit to a different target locale survives.
+
+~~~sh
+node languages/translate.mjs checkout request.json es es-work.json
+node languages/translate.mjs integrate request.json es-work.json revised.json
+printf '%s\n' '{"name":"Sol"}' > values.json
+node languages/translate.mjs vtt revised.json es preview.vtt values.json
+~~~
+
+Rebuild from revised.json and run the font and clip audit. To preview speech use envelope(clip)
+on a 16-bit PCM AudioStreamWAV and assign the resulting array to the localized shot's lips.
+Review length against shot duration before attaching. Energy levels approximate mouth opening.
+For a spoken regression, set GA_STUDIO_VOICES to an absolute directory with six PCM16 WAVs
+named for the example voice IDs and long.wav longer than one second. Leave it unset for timing-only fixtures.
+
+### Asset change review
+
+~~~sh
+node pipeline/compile.mjs scan . resolved.json
+node pipeline/compile.mjs build . first - resolved.json
+node pipeline/compile.mjs scan . revised-graph.json
+node pipeline/compile.mjs impact . first revised-graph.json
+node pipeline/compile.mjs build . next first revised-graph.json
+~~~
+
+Scan follows literal Godot ext_resource paths, shader includes and simple GDScript load/preload
+strings. Review resolved.json for dependencies in comments and declare dynamic paths explicitly.
+Scan again from the original manifest after edits. Review causes, removed nodes and downstream IDs
+before building. Only use a trusted private cache. The compiler streams each asset into both consumers,
+so budget memory for the graph and largest individual asset. It stages on the destination volume
+and needs hard link support. Require report.json before consuming a new directory. Keep the previous
+good pack until the new build passes a load test. Do not update sources during compilation.

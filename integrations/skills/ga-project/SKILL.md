@@ -38,6 +38,13 @@ Keep overrides and the previous good build. For pipeline review the input roots 
 Check native outputs independently. Separate captured PCM from listening, device builds from measured power,
 and translation coverage from cultural review. Never launch a window for a requested offscreen check.
 
+For team revisions see [iteration and handoff](../../../harness/cli/lib/project/production/STUDIO.md#iteration-in-a-shared-project).
+Reconcile atelier edits with the prior baseline and reload both scenes. Check dropped physics time,
+timeline checkpoint identity and voice priorities. Audit real clips before assigning mouth envelopes.
+Use the languages helper to reject stale deliveries. Review the resolved dependency graph and impact
+before compiling into a new directory. Require report.json and validate both target readers.
+Distinguish frame budget injection from actual timing, and thermal policy tests from hardware measurements.
+
 ## Gameplay and production tools
 
 Read [the operation guide](../../../harness/cli/lib/project/production/README.md) and inspect
