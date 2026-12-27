@@ -87,6 +87,14 @@ Bu konuları [22 tarayıcı oyununda][gamehub] keşfedin.
 
 ## 📰 Haberler
 
+- **2026-12-29** 🎬 **Karakterin rengini bir kez değiştirin. İki sahne de güncellensin, sanatçının elle ayarladığı konumlar korunsun.** Oyun geliştirme altyapısına [sekiz üretim aracı](harness/cli/lib/project/production/STUDIO.md) eklendi. Mevcut projenizde `ga project` ile ihtiyacınız olan aracı seçip çıktıları düzenlemeye devam edebilirsiniz.
+
+  🎙️ **Yeni ses kaydından sonra hangi planların kurgusu değişmeli?** [Süreyi aşan replikleri, eksik karakterleri ve taşan altyazıları bulun](harness/cli/lib/project/production/STUDIO.md#localization-handoff). Ağız hareketlerini ses kaydına göre ayarlayın ve diyalog sırasında ortam sesini kısın. Oyuncu sahneyi atlayıp kontrolü hemen geri alabilir veya kaydı yükleyip sahnenin ortasından devam edebilir.
+
+  🏗️ **Üç duvarı ve iki kolonu yıkınca kafe ayakta kalır mı?** WRECK IT! oyununun test kopyasında [3D fizik](harness/cli/lib/project/production/STUDIO.md#dynamics-in-3d) 12 çarpışma kaydetti ve oyun tamamlanan iş için 1.000 puan verdi. Araç süspansiyonunu, halat kesmeyi, kumaşı ve kaldırma kuvvetini de 30, 60 ve 120 Hz’de test ettik.
+
+  🌲 **Optimizasyonun etkisini oyunda ölçün.** [Mevcut beş oyundaki otomatik testlerde](harness/cli/lib/project/production/STUDIO.md#repeat-the-project-trials) eş zamanlı dokunuşları, iptal edilen hareketleri ve kayıtlı oyunların tekrarını sınadık. Air Mail’in son bölümünde aynı kamera açısından, görünmeyen bölgeleri eleyerek çizime gönderilen üçgen sayısını %38 azalttık. Ayrı bir [10.000 varlıklı derleme testinde](harness/cli/lib/project/production/STUDIO.md#asset-change-review) yalnızca dört varlık yeniden derlendi. Web ve Godot çıktıları tam derlemelerle aynıydı.
+
 - **2026-12-27** 🧩 **Godot 4, Unity 6 ve Unreal Engine 5 projelerini [aynı `ga` komutlarıyla](integrations/skills/ga-project/SKILL.md) geliştirin ve test edin.** Değişiklikleri önizleyin veya geri alın, [girdileri yeniden oynatarak hataları tekrarlayın ve takılmaların yerini bulun](harness/cli/lib/production/README.md). Godot’ta 32 bölgeyle yapılan deneyde yüksek yük altında kare işleme ve bölge yükleme süreleri hâlâ hedefleri aşıyor.
 
   📦 [Beş SDK](harness/cli/lib/project/production/README.md#single-package-and-tests) arasından yalnızca ihtiyacınız olanları kurun. Gameplay ile komboları ayarlayın, World ile takımadalar oluşturun ve Art ile Blender’da animasyonları karakterler arasında aktarın. Narrative hikâyedeki çıkmazları bulur. Economy oyuncunun ilk kez hangi alışverişte ne kadar parasının eksik kaldığını gösterir. Aynı çalışma ortamını kullanan ekipler [CLI’yi çevrimdışı kullanım için paketleyebilir](harness/cli/lib/project/production/README.md#offline-cli-for-a-team). SDK dosyaları yazmadan önce içeriklerini ve özet değerlerini doğrular.

@@ -87,6 +87,14 @@
 
 ## 📰 近况
 
+- **2026-12-29** 🎬 **改一次角色配色，两场戏一起更新，美术手调的站位照样保留。** 游戏开发 Harness 新增[八项制作工具](harness/cli/lib/project/production/STUDIO.md)。在已有项目里用 `ga project` 按需调用，产物可以继续编辑。
+
+  🎙️ **换一版配音，哪些镜头要重剪？** [检查台词时长、缺字和字幕溢出](harness/cli/lib/project/production/STUDIO.md#localization-handoff)，用录音驱动口型，对白响起时自动压低环境声。玩家跳过演出就能接手操作，读档也能从中断处继续。
+
+  🏗️ **拆掉三面墙、两根柱子，咖啡馆还能站稳吗？** 在 WRECK IT! 的测试副本里，[3D 物理](harness/cli/lib/project/production/STUDIO.md#dynamics-in-3d)记录了 12 次撞击，原游戏判定合同完成，拿到 1,000 分。载具悬挂、断绳、布料和浮力也在 30、60、120 Hz 下复测。
+
+  🌲 **把性能优化放回游戏里验证。** [五款已有游戏的自动化实测](harness/cli/lib/project/production/STUDIO.md#repeat-the-project-trials)覆盖了双指抢控、触控取消和存档重放。《山谷邮差》末关同一镜位，分区剔除让提交渲染的三角形减少了 38%。在另一组 [10,000 项资产的构建测试](harness/cli/lib/project/production/STUDIO.md#asset-change-review)中，只重编了 4 项，Web 和 Godot 产物均与全量构建一致。
+
 - **2026-12-27** 🧩 **用[同一套 `ga` 命令](integrations/skills/ga-project/SKILL.md)开发和测试 Godot 4、Unity 6 和 Unreal Engine 5 项目。** 预览或撤销改动，[回放操作、复现故障、定位卡顿](harness/cli/lib/production/README.md)。Godot 的 32 区域压力测试尚未达标，帧耗时和分区加载耗时仍超出预算。
 
   📦 [五个 SDK](harness/cli/lib/project/production/README.md#single-package-and-tests) 可按需独立安装，用 Gameplay 调整连招判定，用 World 生成群岛，用 Art 在 Blender 中迁移动画，用 Narrative 找出剧情死路，用 Economy 算出玩家首次买不起道具时还差多少钱。团队可为相同运行环境[打包离线 CLI](harness/cli/lib/project/production/README.md#offline-cli-for-a-team)。SDK 写入文件前会核对内容和摘要。

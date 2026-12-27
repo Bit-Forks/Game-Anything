@@ -87,6 +87,14 @@ Em [Twelve Months at the Bank][play-monetary], você define os juros. E se compr
 
 ## 📰 Novidades
 
+- **2026-12-29** 🎬 **Mude a cor de um personagem uma vez. As duas cenas são atualizadas e as posições ajustadas pelo artista ficam intactas.** O harness de desenvolvimento de jogos ganhou [oito ferramentas de produção](harness/cli/lib/project/production/STUDIO.md). Use cada uma pelo `ga project` e continue editando os resultados no seu projeto.
+
+  🎙️ **Quais cenas precisam de um novo corte depois de regravar uma fala?** [Identifique falas longas demais, glifos ausentes e legendas que não cabem na tela](harness/cli/lib/project/production/STUDIO.md#localization-handoff). Use a gravação para animar a boca e reduza o som ambiente durante o diálogo. O jogador pode pular a cena e retomar o controle ou carregar uma partida salva no meio da cena.
+
+  🏗️ **O café fica de pé sem três paredes e duas colunas?** Em uma cópia de teste de WRECK IT!, a [física 3D](harness/cli/lib/project/production/STUDIO.md#dynamics-in-3d) registrou 12 impactos e o jogo concedeu 1.000 pontos pelo contrato. Também testamos suspensão, corte de cordas, tecidos e flutuação a 30, 60 e 120 Hz.
+
+  🌲 **Meça o efeito das otimizações no jogo.** [Testes automatizados em cinco jogos existentes](harness/cli/lib/project/production/STUDIO.md#repeat-the-project-trials) cobriram toques simultâneos, cancelamento de gestos e reprodução de partidas salvas. Com a mesma câmera na última fase de Air Mail, o descarte por região reduziu em 38% os triângulos enviados para renderização. Em outro [teste com 10.000 recursos](harness/cli/lib/project/production/STUDIO.md#asset-change-review), só quatro precisaram ser recompilados. Os resultados para Web e Godot foram idênticos aos das compilações completas.
+
 - **2026-12-27** 🧩 **Desenvolva e teste projetos do Godot 4, Unity 6 e Unreal Engine 5 com [uma única CLI, `ga`](integrations/skills/ga-project/SKILL.md).** Visualize ou desfaça alterações e [repita comandos para reproduzir falhas e localizar travamentos](harness/cli/lib/production/README.md). Sob carga alta, o teste experimental com 32 distritos no Godot ainda excede os limites de tempo por quadro e de carregamento das regiões.
 
   📦 Escolha quais dos [cinco SDKs](harness/cli/lib/project/production/README.md#single-package-and-tests) instalar. Ajuste combos com Gameplay, gere arquipélagos com World e transfira animações entre personagens no Blender com Art. Narrative identifica caminhos sem saída na história e Economy mostra quando o saldo do jogador fica insuficiente pela primeira vez e quanto falta. Equipes com ambientes idênticos podem [preparar a CLI para uso offline](harness/cli/lib/project/production/README.md#offline-cli-for-a-team). O SDK verifica o conteúdo e os hashes antes de gravar os arquivos.

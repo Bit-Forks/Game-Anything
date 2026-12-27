@@ -87,6 +87,14 @@
 
 ## 📰 소식
 
+- **2026-12-29** 🎬 **캐릭터 색상을 한 번 바꾸면 두 장면에 모두 반영되고, 아티스트가 직접 잡은 위치는 그대로 유지됩니다.** 게임 개발 하네스에 [제작 도구 8개](harness/cli/lib/project/production/STUDIO.md)를 추가했습니다. 기존 프로젝트에서 `ga project`로 필요한 도구만 호출하고 결과물을 계속 편집하세요.
+
+  🎙️ **대사를 다시 녹음하면 어느 장면을 다시 편집해야 할까요?** [장면보다 긴 대사, 누락된 글리프, 자막 넘침을 확인하세요](harness/cli/lib/project/production/STUDIO.md#localization-handoff). 녹음에 맞춰 입을 움직이고 대화 중에는 환경음을 낮출 수 있습니다. 플레이어는 연출을 건너뛰고 바로 조작하거나 저장한 장면 중간부터 이어갈 수 있습니다.
+
+  🏗️ **벽 세 개와 기둥 두 개를 철거해도 카페가 버틸까요?** WRECK IT! 테스트 사본에서 [3D 물리](harness/cli/lib/project/production/STUDIO.md#dynamics-in-3d)가 충돌 12회를 기록했고 게임은 계약 완료로 1,000점을 부여했습니다. 차량 서스펜션, 밧줄 절단, 천과 부력도 30, 60, 120 Hz에서 테스트했습니다.
+
+  🌲 **실제 게임에서 최적화 효과를 측정했습니다.** [기존 게임 5종의 자동화 테스트](harness/cli/lib/project/production/STUDIO.md#repeat-the-project-trials)로 멀티터치 충돌, 제스처 취소, 저장 상태 재생을 확인했습니다. Air Mail 마지막 레벨의 같은 시점에서 공간 분할 컬링으로 렌더링에 제출한 삼각형 수가 38% 줄었습니다. 별도의 [에셋 10,000개 빌드 테스트](harness/cli/lib/project/production/STUDIO.md#asset-change-review)에서는 4개만 다시 빌드했고 Web과 Godot 모두 전체 빌드와 결과가 같았습니다.
+
 - **2026-12-27** 🧩 **[하나의 `ga` CLI](integrations/skills/ga-project/SKILL.md)로 Godot 4, Unity 6, Unreal Engine 5 프로젝트를 개발하고 테스트하세요.** 변경 사항을 미리 보거나 되돌리고 [입력을 재생해 버그를 재현하고 끊기는 구간을 찾을 수 있습니다](harness/cli/lib/production/README.md). Godot의 32개 구역 실험에서는 부하가 높을 때 프레임 처리 시간과 구역 로딩 시간이 여전히 목표치를 초과합니다.
 
   📦 [다섯 가지 SDK](harness/cli/lib/project/production/README.md#single-package-and-tests) 중 필요한 것만 설치하세요. Gameplay로 콤보 판정을 조정하고 World로 군도를 만들고 Art로 Blender에서 애니메이션을 다른 캐릭터에 옮기세요. Narrative는 결말에 도달할 수 없는 분기를 찾고 Economy는 플레이어가 처음으로 잔액이 부족해지는 시점과 부족한 금액을 알려 줍니다. 같은 실행 환경을 쓰는 팀은 [오프라인용 CLI](harness/cli/lib/project/production/README.md#offline-cli-for-a-team)를 만들 수 있습니다. SDK는 파일을 쓰기 전에 내용과 해시를 확인합니다.

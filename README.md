@@ -87,6 +87,14 @@ In [Twelve Months at the Bank][play-monetary], you set interest rates. What if y
 
 ## 📰 News
 
+- **2026-12-29** 🎬 **Recolor a character once. Both scenes update, and the artist’s hand-placed positions stay put.** The game development harness adds [eight production tools](harness/cli/lib/project/production/STUDIO.md). Use them individually through `ga project` and keep editing the results in your existing project.
+
+  🎙️ **Which shots need a recut after a new voice take?** [Flag lines that run long, missing glyphs and subtitle overflow](harness/cli/lib/project/production/STUDIO.md#localization-handoff). Drive mouth movement from the recording and lower ambient sound during dialogue. Players can skip straight back to gameplay or load a save mid-scene.
+
+  🏗️ **Can the café stay standing after you knock out three walls and two columns?** In a test copy of WRECK IT!, [3D physics](harness/cli/lib/project/production/STUDIO.md#dynamics-in-3d) registered 12 impacts and the game awarded 1,000 points for the contract. We also tested suspension, rope cuts, cloth and buoyancy at 30, 60 and 120 Hz.
+
+  🌲 **Measure what changes in a real game.** [Automated runs across five existing games](harness/cli/lib/project/production/STUDIO.md#repeat-the-project-trials) covered competing touches, canceled gestures and save replays. In the same view of Air Mail’s final level, spatial culling cut submitted triangles by 38%. In a separate [10,000-asset build test](harness/cli/lib/project/production/STUDIO.md#asset-change-review), only four assets needed rebuilding. Both Web and Godot outputs matched clean builds.
+
 - **2026-12-27** 🧩 **Use [one `ga` CLI](integrations/skills/ga-project/SKILL.md) to develop and test Godot 4, Unity 6 and Unreal Engine 5 projects.** Preview or undo edits and [replay inputs to reproduce bugs and pinpoint stalls](harness/cli/lib/production/README.md). The experimental 32-district Godot benchmark still exceeds its frame and streaming budgets under load.
 
   📦 Choose from [five standalone SDKs](harness/cli/lib/project/production/README.md#single-package-and-tests). Tune combos with Gameplay, generate islands with World and retarget animations in Blender with Art. Narrative finds dead ends in branching stories. Economy shows when players first run short of funds and how much they need. Teams can [pack the CLI for offline use](harness/cli/lib/project/production/README.md#offline-cli-for-a-team) on matching systems. The SDK checks files and digests before writing a bundle.
