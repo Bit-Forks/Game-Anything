@@ -87,7 +87,13 @@
 
 ## 📰 소식
 
-- **2026-12-29** 🎬 **캐릭터 색상을 한 번 바꾸면 두 장면에 모두 반영되고, 아티스트가 직접 잡은 위치는 그대로 유지됩니다.** 게임 개발 하네스에 [제작 도구 8개](harness/cli/lib/project/production/STUDIO.md)를 추가했습니다. 기존 프로젝트에서 `ga project`로 필요한 도구만 호출하고 결과물을 계속 편집하세요.
+- **2026-12-29** 🧩 **새 게임과 기존 프로젝트에 같은 [하네스](harness/capabilities/README.md)를 사용합니다.** “3D racing in heavy rain with touch steering”을 입력하면 `ga start`가 [제작 도구 8개](harness/cli/lib/project/production/STUDIO.md) 중 물리, 날씨, 모바일 터치 조작을 선택합니다. 기존 게임에서도 필요한 도구만 골라 쓸 수 있습니다.
+
+  🎮 **기존 게임 로직을 그대로 활용하세요.** 에이전트가 웹 게임 소스를 읽고 터치 버튼을 [기존 동작과 초기화 콜백에 자동으로 연결합니다](harness/capabilities/README.md#automatic-gameplay-callbacks). [Godot, Unity, Unreal 프로젝트](harness/capabilities/README.md#native-game-scripts)에서는 `ga project bind`로 감지한 스크립트와 컴포넌트, 변경 내용을 미리 보고 적용하거나 되돌릴 수 있습니다.
+
+  🧪 Godot 게임 Space Shooter 3D에서 속도를 10에서 14로 올리자 물리 프레임 12회 동안 이동한 거리가 2에서 2.8로 늘었습니다. Unity 게임 Rolling Ball에서는 아이템 8개를 모두 모아 클리어했습니다. Unreal은 소스 수정과 복원만 검증했습니다.
+
+  🎬 **캐릭터 색상을 한 번 바꾸면 두 장면에 모두 반영되고, 아티스트가 직접 잡은 위치는 그대로 유지됩니다.**
 
   🎙️ **대사를 다시 녹음하면 어느 장면을 다시 편집해야 할까요?** [장면보다 긴 대사, 누락된 글리프, 자막 넘침을 확인하세요](harness/cli/lib/project/production/STUDIO.md#localization-handoff). 녹음에 맞춰 입을 움직이고 대화 중에는 환경음을 낮출 수 있습니다. 플레이어는 연출을 건너뛰고 바로 조작하거나 저장한 장면 중간부터 이어갈 수 있습니다.
 

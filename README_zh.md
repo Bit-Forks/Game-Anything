@@ -87,7 +87,13 @@
 
 ## 📰 近况
 
-- **2026-12-29** 🎬 **改一次角色配色，两场戏一起更新，美术手调的站位照样保留。** 游戏开发 Harness 新增[八项制作工具](harness/cli/lib/project/production/STUDIO.md)。在已有项目里用 `ga project` 按需调用，产物可以继续编辑。
+- **2026-12-29** 🧩 **新建游戏和接手老项目，共用一套 [Harness](harness/capabilities/README.md)。** 输入“做一款 3D 赛车游戏，天气设为暴雨，支持触控转向”，`ga start` 就会从[八项制作工具](harness/cli/lib/project/production/STUDIO.md)里自动选用物理、天气和移动触控。已有项目也能按需调用，产物可以继续编辑。
+
+  🎮 **让 Agent 接上游戏原有的玩法。** Agent 读取 Web 游戏源码，把触控按钮[自动绑定到已有的操作和重置回调](harness/capabilities/README.md#automatic-gameplay-callbacks)。在 [Godot、Unity 和 Unreal 项目](harness/capabilities/README.md#native-game-scripts)里，用 `ga project bind` 可以预览匹配到的脚本、组件和改动，应用后也能撤销。
+
+  🧪 在 Godot 游戏 Space Shooter 3D 里，把飞船速度从 10 调到 14，同样 12 个物理帧，飞行距离从 2 增至 2.8。Unity 游戏 Rolling Ball 接入后仍能集齐 8 个收集物并通关。Unreal 本轮验证了源码修改和回滚，尚未编译运行。
+
+  🎬 **改一次角色配色，两场戏一起更新，美术手调的站位照样保留。**
 
   🎙️ **换一版配音，哪些镜头要重剪？** [检查台词时长、缺字和字幕溢出](harness/cli/lib/project/production/STUDIO.md#localization-handoff)，用录音驱动口型，对白响起时自动压低环境声。玩家跳过演出就能接手操作，读档也能从中断处继续。
 

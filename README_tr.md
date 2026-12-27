@@ -87,7 +87,13 @@ Bu konuları [22 tarayıcı oyununda][gamehub] keşfedin.
 
 ## 📰 Haberler
 
-- **2026-12-29** 🎬 **Karakterin rengini bir kez değiştirin. İki sahne de güncellensin, sanatçının elle ayarladığı konumlar korunsun.** Oyun geliştirme altyapısına [sekiz üretim aracı](harness/cli/lib/project/production/STUDIO.md) eklendi. Mevcut projenizde `ga project` ile ihtiyacınız olan aracı seçip çıktıları düzenlemeye devam edebilirsiniz.
+- **2026-12-29** 🧩 **Yeni oyunlar ve mevcut projeler için tek bir [Harness](harness/capabilities/README.md).** “3D racing in heavy rain with touch steering” yazın. `ga start`, mevcut oyunlarda da kullanabileceğiniz [sekiz üretim aracı](harness/cli/lib/project/production/STUDIO.md) arasından fizik, hava durumu ve mobil dokunmatik kontrolleri seçer.
+
+  🎮 **Oyununuzun mevcut mantığını kullanın.** Ajan, Web oyununun kaynak kodunu okuyup [dokunmatik düğmeleri mevcut eylemlere ve sıfırlama işlevine otomatik olarak bağlar](harness/capabilities/README.md#automatic-gameplay-callbacks). [Godot, Unity ve Unreal projelerinde](harness/capabilities/README.md#native-game-scripts) `ga project bind` ile bulunan betikleri, bileşenleri ve değişiklikleri inceleyebilir, uygulayabilir veya geri alabilirsiniz.
+
+  🧪 Godot ile geliştirilen Space Shooter 3D’de hızı 10’dan 14’e çıkardığımızda geminin 12 fizik adımında aldığı yol 2 birimden 2,8 birime çıktı. Unity ile geliştirilen Rolling Ball’da sekiz nesnenin tamamını toplayıp oyunu bitirdik. Unreal’da yalnızca kaynak kodu değişikliklerini ve geri alma işlemini doğruladık.
+
+  🎬 **Karakterin rengini bir kez değiştirin. İki sahne de güncellensin, sanatçının elle ayarladığı konumlar korunsun.**
 
   🎙️ **Yeni ses kaydından sonra hangi planların kurgusu değişmeli?** [Süreyi aşan replikleri, eksik karakterleri ve taşan altyazıları bulun](harness/cli/lib/project/production/STUDIO.md#localization-handoff). Ağız hareketlerini ses kaydına göre ayarlayın ve diyalog sırasında ortam sesini kısın. Oyuncu sahneyi atlayıp kontrolü hemen geri alabilir veya kaydı yükleyip sahnenin ortasından devam edebilir.
 

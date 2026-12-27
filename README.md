@@ -87,7 +87,13 @@ In [Twelve Months at the Bank][play-monetary], you set interest rates. What if y
 
 ## 📰 News
 
-- **2026-12-29** 🎬 **Recolor a character once. Both scenes update, and the artist’s hand-placed positions stay put.** The game development harness adds [eight production tools](harness/cli/lib/project/production/STUDIO.md). Use them individually through `ga project` and keep editing the results in your existing project.
+- **2026-12-29** 🧩 **One [Harness](harness/capabilities/README.md) for new games and existing projects.** Try “3D racing in heavy rain with touch steering”. `ga start` selects physics, weather and mobile controls from the same [eight production tools](harness/cli/lib/project/production/STUDIO.md) you can use in an existing game.
+
+  🎮 **Keep your gameplay code.** The Agent reads Web game scripts and [binds supported actions and resets](harness/capabilities/README.md#automatic-gameplay-callbacks) to touch controls. For [Godot, Unity and Unreal](harness/capabilities/README.md#native-game-scripts), preview what `ga project bind` found in your code before applying or undoing an edit.
+
+  🧪 In Space Shooter 3D, changing the speed from 10 to 14 moved the ship 2.8 units instead of 2 over 12 physics frames. Rolling Ball still let players collect all eight pickups in Unity. For Unreal we verified source edits and rollback only.
+
+  🎬 **Recolor a character once. Both scenes update and the artist’s hand-placed positions stay put.**
 
   🎙️ **Which shots need a recut after a new voice take?** [Flag lines that run long, missing glyphs and subtitle overflow](harness/cli/lib/project/production/STUDIO.md#localization-handoff). Drive mouth movement from the recording and lower ambient sound during dialogue. Players can skip straight back to gameplay or load a save mid-scene.
 

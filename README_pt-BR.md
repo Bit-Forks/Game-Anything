@@ -87,7 +87,13 @@ Em [Twelve Months at the Bank][play-monetary], você define os juros. E se compr
 
 ## 📰 Novidades
 
-- **2026-12-29** 🎬 **Mude a cor de um personagem uma vez. As duas cenas são atualizadas e as posições ajustadas pelo artista ficam intactas.** O harness de desenvolvimento de jogos ganhou [oito ferramentas de produção](harness/cli/lib/project/production/STUDIO.md). Use cada uma pelo `ga project` e continue editando os resultados no seu projeto.
+- **2026-12-29** 🧩 **Um só [Harness](harness/capabilities/README.md) para jogos novos e projetos existentes.** Experimente “3D racing in heavy rain with touch steering”. O `ga start` seleciona física, clima e controles móveis entre as [oito ferramentas de produção](harness/cli/lib/project/production/STUDIO.md) que você também pode usar em jogos existentes.
+
+  🎮 **Aproveite a lógica do seu jogo.** O agente lê o código de jogos Web e [conecta os controles de toque às ações e à reinicialização](harness/capabilities/README.md#automatic-gameplay-callbacks). Em projetos [Godot, Unity e Unreal](harness/capabilities/README.md#native-game-scripts), use `ga project bind` para conferir os scripts e componentes identificados, aplicar as alterações ou desfazê-las.
+
+  🧪 Em Space Shooter 3D, feito em Godot, aumentar a velocidade de 10 para 14 fez a nave percorrer 2,8 unidades em vez de 2 em 12 passos de física. Em Rolling Ball, feito em Unity, coletamos os oito itens e vencemos. No Unreal, verificamos apenas a edição do código e a reversão.
+
+  🎬 **Mude a cor de um personagem uma vez. As duas cenas são atualizadas e as posições ajustadas pelo artista ficam intactas.**
 
   🎙️ **Quais cenas precisam de um novo corte depois de regravar uma fala?** [Identifique falas longas demais, glifos ausentes e legendas que não cabem na tela](harness/cli/lib/project/production/STUDIO.md#localization-handoff). Use a gravação para animar a boca e reduza o som ambiente durante o diálogo. O jogador pode pular a cena e retomar o controle ou carregar uma partida salva no meio da cena.
 
