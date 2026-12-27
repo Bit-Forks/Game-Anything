@@ -5,6 +5,7 @@ import { soundscape } from './production/soundscape.mjs';
 import { handheld } from './production/handheld.mjs';
 import { weather } from './production/weather.mjs';
 import { languages } from './production/languages.mjs';
+import { pipeline } from './production/pipeline.mjs';
 import { art } from './production/art.mjs';
 import { narrative } from './production/narrative.mjs';
 import { gameplay } from './production/gameplay.mjs';
@@ -18,7 +19,7 @@ export { openUnity } from './unity/index.mjs';
 import { world } from './world.mjs';
 
 export function projectHost(options = {}) {
-  const host = createHost({ plugins: [godot, unity, unreal, gameplay, art, narrative, economy, atelier, dynamics, director, soundscape, handheld, weather, languages, world], ...options });
+  const host = createHost({ plugins: [godot, unity, unreal, gameplay, art, narrative, economy, atelier, dynamics, director, soundscape, handheld, weather, languages, pipeline, world], ...options });
   if (options.plugins) return host;
   return { ...host, discover() {
     const result = host.discover();
