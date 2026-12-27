@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const assets = {
+  dynamics: ['dynamics.gd'],
   atelier: [],
   gameplay: ['stride_fighter.gd','check_stride.gd','compare_grip.gd','pose_surface.gd','combat_pose.gd','weapon_sweep.gd','moving_contacts.gd','cues.gd','performer.tscn','timeline.gd','compare.gd','combat.gd','fighter.gd','fighter.tscn','practice.gd','practice.tscn'],
   world: ['offscreen.mjs','survey.gd','survey_stream.gd','walk_stream.gd','survey_cliffs.gd','survey_ports.gd','survey_flight.gd','survey_islands.gd','survey_water.gd','survey_channel.gd','channel.gd','archipelago.gd','stream.gd','pager.gd','cluster.gd','instances.gd','placements.gd','coast.mjs','frontage.mjs','reef.mjs','shore.mjs','shore.gd','woodland.mjs','coast.gd','landmark.gd','bake_coast.gd','bands.gd','tile_surface.gd','tile_payload.gd','tree_proxy.gd','tree_lod.gd','tree_lod.gdshader','tree_morph.gdshader','survey_pair.gd','view_budget.gd','split_view.gd','survey_pads.gd','survey_road.gd','survey_lod.gd','travel_canopy.gd','review_canopy.gd','meadow.gd','meadow.gdshader','trail.gdshader','terrain_lod.gd','far_field.gd','ground.gdshader','tide.gdshader','sky.gdshader','daylight.gd'],
