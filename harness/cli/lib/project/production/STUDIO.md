@@ -114,7 +114,7 @@ with fixed brightness, workload and duration, recording temperature, measured en
 ## weather
 
 Add weather.gd as a CanvasLayer below the HUD. Call attach(meshInstance3D,directionalLight3D)
-with a mesh using UVs and tangents. Use set_rain(0.5), set_quality(2) for the full kernel, 1 for two taps,
+with a mesh using UVs and tangents. Use set_rain(0.5), set_quality(2) for the full kernel, 1 for additive rain without screen copy, glow or exposure,
 or 0 to return to the original light and material. Select zero before detaching. Values outside the
 4–48 full-quality sample range fail generation. Compare warmed frame distributions on the same viewport.
 The probe uses an embedded Metal surface and saves PNGs. Its wall clock includes terminal readback.

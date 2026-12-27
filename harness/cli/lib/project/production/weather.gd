@@ -3,6 +3,8 @@ extends CanvasLayer
 var config
 var post := ColorRect.new()
 var surface := ShaderMaterial.new()
+var full
+var overlay
 var target
 var light
 var original
@@ -18,7 +20,9 @@ func _ready():
 	surface = material("wet.gdshader")
 	var c = config.albedo
 	surface.set_shader_parameter("base_color",Color(c[0],c[1],c[2]))
-	post.material = material("storm.gdshader")
+	full = material("storm.gdshader")
+	overlay = material("drizzle.gdshader")
+	post.material = full
 	post.material.set_shader_parameter("exposure",config.exposure)
 	post.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	post.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -41,7 +45,7 @@ func set_quality(level):
 	target.material_override = surface
 	light.light_energy = config.sun
 	post.show()
-	post.material.set_shader_parameter("economy",level == 1)
+	post.material = overlay if level == 1 else full
 	set_rain(config.rain)
 
 func set_rain(amount):

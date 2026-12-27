@@ -26,6 +26,7 @@ func run():
 			baseline = center
 		else:
 			assert(center!=baseline and w.post.size.x==640)
+			assert(w.post.material == (w.overlay if level==1 else w.full))
 		frame.save_png("res://level%d.png"%level)
 		var start = Time.get_ticks_usec()
 		for i in 120:
