@@ -34,5 +34,35 @@ func run():
 		root.get_texture().get_image()
 		totals[level].append((Time.get_ticks_usec()-start)/120.0)
 		print(level," ",center," ",frame.get_size())
+	var extra = MeshInstance3D.new()
+	extra.mesh = BoxMesh.new()
+	extra.position.x = 1.25
+	root.add_child(extra)
+	var source = StandardMaterial3D.new()
+	extra.material_override = source
+	assert(w.attach_all([target,extra],light))
+	assert(extra.material_override==w.surface)
+	assert(not w.attach_all([null],light) and w.quality==2)
+	w.set_rain(.31)
+	for i in 119:
+		assert(not w.observe(20,16))
+	assert(w.observe(20,16) and w.quality==1 and is_equal_approx(w.rain,.31))
+	w.set_rain(0)
+	assert(not w.post.visible)
+	for i in 120:
+		w.observe(20,16)
+	assert(w.quality==0 and extra.material_override==source)
+	for i in 240:
+		w.observe(9,16)
+	assert(w.quality==1 and not w.post.visible)
+	w.set_rain(1.0)
+	assert(w.post.visible)
+	extra.free()
+	w.set_quality(2)
+	var replacement = StandardMaterial3D.new()
+	target.material_override = replacement
+	w.restore()
+	assert(target.material_override==replacement)
+	print("PASS group restore and sustained quality transitions")
 	print("PASS wall us/frame including terminal readback, original eco full ",totals)
 	quit()
