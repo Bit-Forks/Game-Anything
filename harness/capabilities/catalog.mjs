@@ -11,7 +11,8 @@ export function catalog(host){
       return [{id,file,description:read(file).match(/^description:\s*(.+)$/m)?.[1]??''}];
     });
   const modules=JSON.parse(read('harness/reuse/index.json')).modules.map(({id,game,kind,description})=>({id,game,kind,description}));
+  const kits=JSON.parse(read('harness/reuse/components/index.json')).modules;
   const cli=Object.entries(commands).map(([command,[usage,help,flags]])=>({command,usage,help,flags}));
-  return {...host.discover(),skills,cli,reuse:{modules,search:'ga reuse',components:'ga component find'},
+  return {...host.discover(),skills,cli,reuse:{modules,kits,search:'ga reuse',components:'ga component find'},
     engines:['godot','unity','unreal'].map(engine=>({engine,commands:cli.filter(x=>x.command.startsWith(engine+' ')).map(x=>x.command)}))};
 }

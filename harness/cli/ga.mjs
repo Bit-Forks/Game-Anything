@@ -48,7 +48,7 @@ import { basicQualifications, nativePlayer, qualifications, downgradeProblems, v
 import { player, agent } from './lib/player.mjs';
 import { reviewEvidence, licenseProblems, checkAssetLicenses, checkPreviewEntry, checkRegistry, detachedEvidenceDigest, machinePortions, packageInventory, portfolioGateProblems, registryAdmission, evidenceSet, evidenceSetProblems, pendingEvidence, portfolioPeers, readRegistry, playerCheckResults, suiteApplicability, verificationDigest, verificationPlan, verificationStatus } from './lib/registry.mjs';
 import { externalEvidenceDirectory, packageLayoutProblems, releaseEvidenceDirectory } from './lib/package-layout.mjs';
-import { commands, readCommand, renderHelp } from './lib/command-meta.mjs';
+import { readCommand, renderHelp } from './lib/command-meta.mjs';
 import * as envCmds from './lib/commands-env.mjs';
 import { checkContent, serveEditor } from './lib/editor/index.mjs';
 import { artChecks } from './lib/artchecks.mjs';
@@ -523,25 +523,6 @@ async function main() {
     console.log(VERSION);
     return 0;
   }
-  for (const command of ['start','next','reuse','init']) commands[command][2] += ' offline revision=';
-  commands.next[2] += ' select-lesson=';
-  commands.next[3] += ' Use --select-lesson <id> to record a repair choice for the current failed route. Rebuild and run ga next to check it.';
-  for (const command of ['start','next']) commands[command][2] += ' catalog=';
-  for (const command of ['start','next','reuse']) {
-    commands[command][2] += ' lesson-workspace= lesson-case= lesson-platform=';
-    commands[command][3] += ' Read applicable local lessons with --lesson-workspace <directory> --lesson-case <id> --lesson-platform <device>.';
-  }
-  commands.reuse[2] += ' freeze-request start= adopt= experience-platform= inspect= source-root= derive= changes= as= params= compose= explore= compare= abandon= plan= entry= symbol=';
-  commands.reuse[3] += ' Use --start <id> for an optional executable start shown by ga next. Add --freeze-request to explicitly freeze an untouched single creation request verbatim. Explore before freezing with --explore <id> or --compare <id> --params <JSON containing initial and choices>. Use --symbol <name> for isolated extraction and --entry <path> for an ambiguous ID. Choose --adopt <ids> after freezing (--use retains legacy preselection), --abandon <id> to decline, or --plan <composition.json> to validate connections. With --observe, add --experience-platform desktop|phone|tablet and --evidence-dir <runs> to save paired-run evidence. Inspect --inspect <id> [--source-root <local-root>] [--params <JSON>]. After installation use --derive <id> --as <new-id> --changes <JSON-file> or --compose <id,id>.';
-  commands.verify[2] += ' quick';
-  commands.verify[3] += ' Use --quick for local diagnostics only. Full verification always reruns.';
-  commands.serve[2] += ' feedback';
-  commands.serve[3] += ' Add --feedback for a background diagnostic replay.';
-  commands.start[2] += ' discover opening= feedback';
-  commands.start[3] += ' Empty by default. --opening ID or --opening spatial installs your choice. --feedback requests a diagnostic replay. --discover explicitly runs legacy matching.';
-  commands.next[2] += ' parts openings source= media feedback try= study= against= fork= back= prefer= because= discover experience-report= improvement-report=';
-  commands.next[3] += ' Request a diagnostic replay with --feedback. List local opening IDs with --openings, reviewed code with --parts, inspect an offered source archive as inert text with --source ID. List the current creation’s offered assets with --media --json for GameHub assets and sources. Play your own inputs with --try JSON (selectors, waits up to 10000 ms each, {"key":"ArrowLeft","hold":450} for sustained steering, key or click/stroke objects, or named arrays). Wrap inputs in {"routes":["#start"],"frames":true,"video":true} for step images and WebM. --try again replays the last inputs. Use --study bridge|glider|garden|starter-id to play a reference in isolation, optionally with --try JSON. Use --try again --against ID to replay a saved session, --fork ID for a separate editable copy, --back ID to recover a played game, or --prefer before|after --because TEXT to remember a comparison locally. Revisit candidates with --discover. Read detached observations with --experience-report <absolute-file> and --improvement-report <file>.';
-  commands.init[1] = 'Create or adopt a local game, a pinned source archive or a template. Existing staged projects retain their recorded decisions.';
   const parsed = readCommand(argv, STUDIO_ROSTER.map(({ id }) => id));
   if (parsed.help) {
     console.log(parsed.help);
@@ -737,6 +718,7 @@ async function main() {
     if (cmd === 'start') {
       if(args.opening && args.discover) throw new UsageError('Choose an opening separately from discovery.');
       newProject(dir, args._.slice(2).join(' '), { engine: 'creation', lang: args.lang, again: args.again === true,
+        recipe:args.recipe && (args.recipe==='none'?'none':JSON.parse(readFileSync(args.recipe,'utf8'))),
         mode: args.mode, model: args.model, polishScope: args['polish-scope'], polishFrom: args['polish-from'] });
     }
     const classroom = args['classroom-export'] !== undefined || args['classroom-link'] !== undefined;
@@ -815,6 +797,8 @@ async function main() {
     } else {
       if (cmd === 'start' && status.mode !== 'polish') console.log(`✓ ${status.lang === 'zh-CN' ? '已创建' : 'started'} ${dir}\n`);
       console.log(formatNext(status, dir, { all: args.all === true }));
+      const kit=status.creationKit;
+      if(kit)console.log([kit.state,kit.tools?.join(', '),kit.directory,kit.entry,kit.action].filter(Boolean).join(' · '));
       const work=status.loop?.workspace;
       if(work?.plays?.length || work?.verification?.length) {
         const zh=status.lang==='zh-CN';
@@ -868,6 +852,9 @@ async function main() {
         const selection = () => root && templateGate(root, { content: args.content !== undefined });
         if (args.content === undefined) selection();
         result = await adoptTarget(dir, args, init, console.log, selection);
+        const {projectKit}=await import('../capabilities/creation.mjs');
+        const kit=projectKit(root,{install:true});
+        if(kit)console.log([kit.state,kit.directory,kit.entry,kit.action].filter(Boolean).join(' · '));
       }
       else result = await init(dir, args);
       if (result?.guide) console.log(`Starter card: ${result.guide.card}\nAdaptation guide: ${result.guide.guide}`);

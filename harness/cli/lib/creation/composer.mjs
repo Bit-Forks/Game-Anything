@@ -1,5 +1,6 @@
 import {mechanicsSource} from './mechanics.mjs';
-import {runtimeSource,spatialScene} from './spatial.mjs';
+import {inspectKit} from '../../../capabilities/creation.mjs';
+import {controlSource,spatialScene} from './spatial.mjs';
 import {mkdirSync,realpathSync,lstatSync,readFileSync,writeFileSync,renameSync,unlinkSync} from 'node:fs';
 import path from 'node:path';
 import {tmpdir} from 'node:os';
@@ -78,7 +79,9 @@ export function wireScene(project,start,prior,spatial=!start) {
   const editable=!!start && !lstatSync(rules,{throwIfNoEntry:false});
   const physics=path.join(root,'game/physics.mjs');
   if(spatial && lstatSync(physics,{throwIfNoEntry:false})) return {status:'preserved'};
-  const html=spatial?spatialScene(zh):scene(start.id,zh,!!prior,editable?'rules.mjs':undefined);
+  const kit=inspectKit(root,flow,{install:true});
+  const tools=kit?.state==='installed'?kit.browser:[];
+  const html=spatial?spatialScene(zh,tools):scene(start.id,zh,!!prior,editable?'rules.mjs':undefined);
   // A short public interface for the designer. The reviewed adapter stays
   // intact, and only a real input can establish that it still contributes.
   const engine=path.join(root,'game/mechanics.mjs');
@@ -107,7 +110,7 @@ export function preview(state,action) {
   const tmp=manifest+'.'+randomUUID();
   writeFileSync(tmp,JSON.stringify(updated,null,2)+'\n',{flag:'wx'});
   try {
-    if(spatial) writeFileSync(physics,runtimeSource,{flag:'wx'});
+    if(spatial) writeFileSync(physics,controlSource(tools),{flag:'wx'});
     if(calculation) writeFileSync(engine,calculation.source,{flag:'wx'});
     if(editable) writeFileSync(rules,wrapper,{flag:'wx'});
     writeFileSync(target,html,{flag:'wx'});

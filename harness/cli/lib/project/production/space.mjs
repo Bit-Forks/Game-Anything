@@ -234,3 +234,19 @@ export function cameraBoom(R,world,{radius=.12,margin=.025,recovery=8,include,ig
     return {position:v(pivot.x+dir.x*distance,pivot.y+dir.y*distance,pivot.z+dir.z*distance),distance,hit};
   }};
 }
+
+// Spherical contacts with restitution and normal impulse (mass zero is fixed).
+export function resolveContact(a,b) {
+  const nx=b.p.x-a.p.x,ny=b.p.y-a.p.y,nz=b.p.z-a.p.z;
+  const d=Math.hypot(nx,ny,nz),depth=a.r+b.r-d,inv=a.inv+b.inv;
+  if(depth<=0||!inv)return;
+  const x=d?nx/d:1,y=d?ny/d:0,z=d?nz/d:0;
+  const speed=(a.v.x-b.v.x)*x+(a.v.y-b.v.y)*y+(a.v.z-b.v.z)*z;
+  const impulse=Math.max(0,speed)*(1+Math.min(a.bounce,b.bounce));
+  for(const body of [a,b]){
+    const w=(body===a?-1:1)*body.inv/inv;
+    body.p.x+=depth*w*x;body.p.y+=depth*w*y;body.p.z+=depth*w*z;
+    body.v.x+=impulse*w*x;body.v.y+=impulse*w*y;body.v.z+=impulse*w*z;
+  }
+  return Math.max(0,speed);
+}

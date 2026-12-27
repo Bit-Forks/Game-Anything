@@ -8,12 +8,27 @@ const [dest,pkg='.',...games]=process.argv.slice(2);
 const root=path.resolve(dest),cli=path.resolve(pkg,'harness/cli');
 fs.mkdirSync(root);
 for(const id of games.length?games:['sky','garden','traffic']){
-  const src=path.join(root,id);
-  fs.cpSync('games/'+id+'/game',src,{recursive:true});
+  const create=process.env.GA_CREATION_TRIALS==='1';
+  const project=path.join(root,'copy-'+id);
+  const src=create?path.join(project,'game'):path.join(root,id);
+  let dist=root;
+  if(create){
+    const brief={sky:'3D flight physics with rendering and weather',garden:'手机触控倒水谜题，角色配色、过场、音效和中英字幕',traffic:'Package the existing traffic game with an asset pipeline'}[id];
+    const ga=(...args)=>execFileSync(process.execPath,[path.join(cli,'ga.mjs'),...args],{encoding:'utf8'});
+    const opening=JSON.parse(ga('start',project,brief,'--again','--mode','native','--offline','--json'));
+    dist=path.join(project,opening.creationKit.directory);
+    const {freezeBrief}=await import(path.join(cli,'lib/creation/composer.mjs'));
+    await freezeBrief(project);
+    ga('init',project,'--adopt','--from','games/'+id,'--id','copy-'+id,'--title','copy-'+id);
+    const next=JSON.parse(ga('next',project,'--offline','--json'));
+    assert.equal(next.creationKit.state,id==='traffic'?'built':'installed');
+    fs.writeFileSync(path.join(root,id+'-creation.json'),JSON.stringify(next.creationKit,null,2));
+  }else fs.cpSync('games/'+id+'/game',src,{recursive:true});
   const edit=(...args)=>patch(src,...args);
   const add=(file,s)=>fs.appendFileSync(path.join(src,file),'\n'+s+'\n');
   const tools=id==='sky'?['dynamics','weather']:id==='garden'?['atelier','director','languages','soundscape','handheld']:['pipeline'];
-  for(const tool of tools){
+  if(create)assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dist,'build.json'))).builds.map(b=>b.tool).sort(),tools.sort());
+  else for(const tool of tools){
     const out=path.join(root,tool),name=tool==='dynamics'?'space':tool;
     const result=JSON.parse(execFileSync(process.execPath,[cli+'/ga.mjs','project','invoke','--tool',tool,
       '--operation',name==='space'?'space':'build','--input',cli+'/lib/project/production/examples/'+name+'.json','--out',out,'--json']));
@@ -36,9 +51,18 @@ for(const id of games.length?games:['sky','garden','traffic']){
     add('main.js',"window.town={city,frame};import('./trial.mjs')");
   }
   fs.copyFileSync(new URL('./'+id+'-trial.mjs',import.meta.url),path.join(src,'trial.mjs'));
+  if(create&&id!=='traffic'){
+    // Redirect the same game hooks to the installed entry, without copying any adapters.
+    for(const file of fs.readdirSync(src).filter(f=>/\.m?js$/.test(f))){
+      const name=path.join(src,file),old=fs.readFileSync(name,'utf8');
+      const changed=old.replace(/import (\{[^}]+\}) from '\.\/(space|reflection|cast3d|shots3d|locale-ui|pointer|mixer)\.mjs'/g,
+        (_,symbols,module)=>"import {"+({space:'dynamics',reflection:'weather',cast3d:'atelier',shots3d:'director','locale-ui':'languages',pointer:'handheld',mixer:'soundscape'})[module]+" as "+module.replace('-','')+"API} from './ga-tools/index.mjs';const "+symbols+"="+module.replace('-','')+"API;");
+      if(old!==changed)fs.writeFileSync(name,changed);
+    }
+  }
   let site=src;
   if(id==='traffic'){
-    const {packageWeb}=await import(path.join(root,'pipeline/web-build.mjs'));
+    const {packageWeb}=await import(path.join(dist,'pipeline/web-build.mjs'));
     const publicFiles=['i18n/en.json','i18n/zh-CN.json'];
     site=path.join(root,'town');
     const base=path.join(root,'base');
@@ -56,7 +80,7 @@ for(const id of games.length?games:['sky','garden','traffic']){
   const {forest,...data}=r;
   if(forest){
     fs.writeFileSync(path.join(root,'forest.json'),JSON.stringify(forest));
-    const grid=execFileSync(process.execPath,[new URL('./aim-grid.mjs',import.meta.url).pathname,path.join(root,'dynamics')]);
+    const grid=execFileSync(process.execPath,[new URL('./aim-grid.mjs',import.meta.url).pathname,path.join(dist,'dynamics')]);
     fs.writeFileSync(path.join(root,'aim-grid.json'),grid);
   }
   if(id==='garden'){

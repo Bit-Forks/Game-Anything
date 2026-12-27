@@ -1,0 +1,112 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {tools} from './registry.mjs';
+import {check,digest,json,writeBundle} from '../cli/lib/project/production/common.mjs';
+
+const sample=name=>JSON.parse(fs.readFileSync(new URL('../cli/lib/project/production/examples/'+name+'.json',import.meta.url),'utf8'));
+const record=x=>x!==null && typeof x==='object' && !Array.isArray(x);
+const fields=(x,names)=>record(x)&&Object.keys(x).every(k=>names.includes(k));
+
+// Match positive clauses independently so exclusions don't switch on a tool.
+export function select(request){
+  check(typeof request==='string','Expected request text');
+  const clauses=request.split(/[,，。；;！!\n]|\bbut\b|但是|但要/i);
+  const positive=clauses.flatMap(s=>s.split(/不要|不需要|不用|无需|禁用|排除|不含|\b(?:without|no|avoid|exclude|not)\b/i).slice(0,1));
+  const text=positive.join(' ');
+  const spatial=/3\s*d|三维|立体|rapier|three\.js/i.test(text);
+  const jobs=[];
+  for(const [tool,row] of Object.entries(tools)){
+    if(!row.match.test(text))continue;
+    const operation=tool==='dynamics'&&spatial?'space':row.operation;
+    const job={tool,operation};
+    if(tool==='handheld'){
+      const fps=Number(text.match(/(\d{2,3})\s*(?:fps|帧)/i)?.[1]);
+      if(fps>=15&&fps<=240)job.input={...sample(tool),fps,eco:Math.min(fps,30)};
+    }
+    if(tool==='weather'&&/暴雨|heavy rain/i.test(text))job.input={...sample(tool),rain:1};
+    jobs.push(job);
+  }
+  return {jobs};
+}
+
+function graph(results){
+  const assets=[];
+  for(const [tool,out] of results){
+    for(const file of out.files){
+      if(!/\.(json|tscn)$/.test(file.name)||file.name==='baseline.json')continue;
+      assets.push({name:tool+'_'+digest(file.name).slice(0,12),path:tool+'/'+file.name,deps:[]});
+    }
+  }
+  for(const asset of assets){
+    const [tool,name]=asset.path.split('/');
+    if(!name.endsWith('.tscn'))continue;
+    const text=results.get(tool).files.find(f=>f.name===name).content;
+    for(const other of assets)if(other!==asset&&other.path.startsWith(tool+'/')&&
+      text.includes('path="'+other.path.slice(tool.length+1)+'"'))asset.deps.push(other.name);
+  }
+  if(!assets.length)assets.push({name:'recipe',path:'recipe.json',deps:[]});
+  return {targets:['godot','web'],assets};
+}
+
+// Only schema-checked, in-process bundle operations may run during creation.
+// Never start an editor, execute the project's code or load a user-supplied module.
+export function prepare(recipe,host){
+  check(fields(recipe,['jobs'])&&Array.isArray(recipe.jobs),'Expected {jobs:[{tool,operation,input}]}');
+  const seen=new Set(),results=new Map(),jobs=[],web=[],defaults=[];
+  for(const job of recipe.jobs){
+    check(fields(job,['tool','operation','input'])&&typeof job.tool==='string'&&Object.hasOwn(tools,job.tool),'Unknown creation tool');
+    check(!seen.has(job.tool),'Duplicate creation tool '+job.tool);
+    seen.add(job.tool);
+  }
+  // Derive the pipeline manifest from the actual sibling bundles.
+  for(const job of [...recipe.jobs].sort((a,b)=>Number(a.tool==='pipeline')-Number(b.tool==='pipeline'))){
+    const {tool}=job,row=tools[tool];
+    const operation=job.operation===undefined?row.operation:job.operation;
+    check(typeof operation==='string'&&Object.hasOwn(row.plugin.operations,operation),'Invalid operation for '+tool);
+    let input=job.input;
+    if(input===undefined){
+      check(operation===row.operation||(tool==='dynamics'&&operation==='space'),'Supply input for '+tool+'.'+operation);
+      input=tool==='pipeline'?graph(results):sample(operation==='space'?'space':tool);
+      if(tool!=='pipeline')defaults.push(tool);
+    }
+    const result=host.invoke(tool,operation,input);
+    check(result.tool===tool&&result.files?.length,'Expected bundle operation for '+tool);
+    jobs.push({tool,operation,input});
+    results.set(tool,result);
+    const module=result.files.find(f=>f.name===row.browser);
+    if(module)web.push({tool,name:module.name,content:module.content});
+  }
+  const config={handheld:'mobile',weather:'light',atelier:'palette'};
+  const bindings=jobs.filter(j=>Object.hasOwn(config,j.tool)).map(({tool,input})=>
+    'export const '+config[tool]+' = '+JSON.stringify(tool==='atelier'?input.palette:input)+';');
+  const source=web.map(({tool,name})=>"export * as "+tool+" from './"+name+"';").concat(bindings).join('\n');
+  if(web.length)web.push({name:'index.mjs',content:source+'\n'});
+  const builds=jobs.map(({tool,operation})=>{
+    const {buildDigest,warnings,files}=results.get(tool);
+    return {tool,operation,skill:tools[tool].skill,buildDigest,warnings,files:files.map(f=>f.name)};
+  });
+  const summary={version:1,digest:digest([jobs,builds]),defaults,builds,
+    browser:web.filter(f=>f.tool).map(f=>f.tool)};
+  return {summary,recipe:{jobs},results,web};
+}
+
+export function writeFresh(dir,build){
+  const parent=path.dirname(dir);
+  check(!fs.lstatSync(dir,{throwIfNoEntry:false}),'Destination exists. Choose a fresh directory',4);
+  const stage=fs.mkdtempSync(path.join(parent,'.ga-compose-'));
+  try{
+    build(stage);
+    check(!fs.lstatSync(dir,{throwIfNoEntry:false}),'Destination exists',4);
+    fs.renameSync(stage,dir);
+  }finally{fs.rmSync(stage,{recursive:true,force:true});}
+}
+export function emit(dir,prepared){
+  const {recipe,summary,web,results}=prepared;
+  writeFresh(dir,stage=>{
+    for(const [name,bundle] of results)writeBundle(path.join(stage,name),bundle);
+    if(web.length)writeBundle(path.join(stage,'web'),{files:web});
+    fs.writeFileSync(path.join(stage,'recipe.json'),json(recipe));
+    fs.writeFileSync(path.join(stage,'build.json'),json(summary));
+  });
+  return summary;
+}

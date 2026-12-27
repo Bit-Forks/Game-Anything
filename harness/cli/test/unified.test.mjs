@@ -1,0 +1,96 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {projectHost} from '../lib/project/index.mjs';
+import {projectKit} from '../../capabilities/creation.mjs';
+import {getCreationContext} from '../lib/flow/index.mjs';
+import {compile} from '../lib/project/production/compile.mjs';
+
+const host=projectHost();
+const cli=fileURLToPath(new URL('../ga.mjs',import.meta.url));
+const run=(...args)=>JSON.parse(execFileSync(process.execPath,[cli,...args,'--json'],{encoding:'utf8',maxBuffer:4e6}));
+const load=file=>JSON.parse(fs.readFileSync(file));
+function tmp(t){
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ga-unified-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  return name=>path.join(dir,name);
+}
+
+test('every registered builder round trips through old imports, host, SDK and composed output',async t=>{
+  const p=tmp(t),inventory=run('project','capabilities','--all');
+  assert.equal(inventory.creation.length,13);
+  assert.ok(inventory.cli.some(x=>x.command==='start'&&x.flags.includes('recipe=')));
+  for(const name of ['online','art studio','component','production profile','project compose'])
+    assert.ok(inventory.cli.some(r=>r.command===name),name);
+  const jobs=inventory.creation.map(({tool})=>({tool}));
+  const result=host.compose({jobs},{out:p('all')});
+  for(const {tool,input,operation} of result.recipe.jobs){
+    const row=inventory.creation.find(r=>r.tool===tool);
+    assert.ok(inventory.skills.some(s=>s.id===row.skill),row.skill);
+    const old=await import('../lib/project/production/'+tool+'.mjs');
+    const plugin=old[tool==='world'?'layout':tool];
+    assert.equal(plugin.manifest.id,tool);
+    const expected=host.invoke(tool,operation,input);
+    execFileSync(process.execPath,[path.join(path.dirname(cli),'lib/project/pack-sdk.mjs'),tool,p(tool)]);
+    const sdk=await import(path.join(p(tool),'index.mjs'));
+    assert.deepEqual(sdk.invoke(operation,input),expected);
+    for(const file of expected.files)assert.equal(fs.readFileSync(p('all/'+tool+'/'+file.name),'utf8'),file.content);
+  }
+  const manifest=load(p('all/pipeline/manifest.json'));
+  compile(manifest,p('all'),p('packed'));
+  const web=await import(p('packed/assets.mjs'));
+  assert.deepEqual(web.default,load(p('packed/assets.json')));
+  assert.throws(()=>host.compose({jobs},{out:p('all')}),/Destination exists/);
+});
+
+test('native and guided auto-select, compose and keep local edits on next',async t=>{
+  const p=tmp(t);
+  for(const mode of ['native','guided']){
+    const root=p(mode);
+    const brief=mode==='native'?'3D racing in heavy rain, mobile touch 90 fps, no audio':'3D 赛车、手机触控 90 帧、暴雨天气，不要音效';
+    const start=run('start',root,brief,'--mode',mode,'--again','--offline');
+    assert.deepEqual(start.creationKit.tools,['dynamics.space','handheld.build','weather.build']);
+    const base=path.join(root,start.creationKit.directory);
+    const recipe=load(path.join(base,'recipe.json'));
+    const copy=run('project','compose','--input',path.join(base,'recipe.json'),'--out',p(mode+'-copy'));
+    assert.equal(copy.digest,load(path.join(base,'build.json')).digest);
+    assert.equal(recipe.jobs[1].input.fps,90);
+    assert.equal(recipe.jobs[2].input.rain,1);
+    assert.ok(!fs.existsSync(path.join(root,'game')));
+    fs.mkdirSync(path.join(root,'game'));
+    const target=path.join(root,'game/ga-tools/index.mjs');
+    await getCreationContext(root,{offline:true});
+    assert.ok(!fs.existsSync(target));
+    const kit=projectKit(root,{install:true});
+    assert.equal(kit.state,'installed');
+    const api=await import(target);
+    assert.equal(api.mobile.fps,90);assert.equal(typeof api.dynamics.crossing,'function');
+    fs.appendFileSync(target,'// custom');
+    assert.equal(run('next',root,'--offline').creationKit.state,'conflict');
+    assert.ok(fs.readFileSync(target,'utf8').endsWith('// custom'));
+    fs.appendFileSync(path.join(base,'weather/weather.gd'),'# edited');
+    assert.equal(projectKit(root).state,'edited');
+  }
+});
+
+test('bad recipes, disabled tools and linked destinations never overwrite files',t=>{
+  const p=tmp(t);
+  const start=run('start',p('bare'),'3D physics','--again','--mode','native','--recipe','none','--offline');
+  assert.ok(!start.creationKit);
+  for(const jobs of [[{tool:'director'},{tool:'director'}],[{tool:'__proto__'}],[{tool:'unity'}],
+    [{tool:'handheld'},{tool:'dynamics',operation:'space',input:{}}]]){
+    assert.throws(()=>host.compose({jobs},{out:p('bad')}));
+    assert.ok(!fs.existsSync(p('bad')));
+  }
+  const recipe={jobs:[{tool:'handheld',input:{fps:72,eco:30,idle:12,battery:18}}]};
+  fs.writeFileSync(p('input.json'),JSON.stringify(recipe));
+  const result=run('start',p('safe'),'a puzzle','--recipe',p('input.json'),'--again','--offline');
+  assert.deepEqual(result.creationKit.tools,['handheld.build']);
+  fs.mkdirSync(p('outside'));fs.symlinkSync(p('outside'),p('safe/game'),'dir');
+  assert.equal(projectKit(p('safe'),{install:true}).state,'unavailable');
+  assert.deepEqual(fs.readdirSync(p('outside')),[]);
+});

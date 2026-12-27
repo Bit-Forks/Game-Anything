@@ -1,0 +1,75 @@
+import {projectHost} from './index.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import {select,prepare,emit,writeFresh} from './compose.mjs';
+import {check} from '../cli/lib/project/production/common.mjs';
+
+const stat=f=>fs.lstatSync(f,{throwIfNoEntry:false});
+const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
+const kit=id=>'production/kit-'+id;
+const idOf=summary=>summary.digest.slice(0,16);
+
+export function buildForRequest(request,recipe){
+  if(recipe==='none')return;
+  const plan=recipe===undefined?select(request):recipe;
+  if(Array.isArray(plan?.jobs)&&!plan.jobs.length&&Object.keys(plan).length===1)return;
+  return prepare(plan,projectHost());
+}
+export function stageKit(root,prepared){
+  if(!prepared)return;
+  const dir=path.join(root,kit(idOf(prepared.summary)));
+  check(stat(path.dirname(dir))?.isDirectory(),'Expected real production directory');
+  if(stat(dir)){
+    check(stat(dir).isDirectory()&&stat(path.join(dir,'build.json'))?.isFile()&&
+      read(path.join(dir,'build.json')).digest===prepared.summary.digest,'Creation kit conflict');
+  }else emit(dir,prepared);
+  return idOf(prepared.summary);
+}
+
+function matches(dir,files){
+  return stat(dir)?.isDirectory()&&files.every(({name,content})=>{
+    const f=path.join(dir,name);
+    return stat(f)?.isFile()&&fs.readFileSync(f,'utf8')===content;
+  });
+}
+
+// Staging does not claim that the game uses the tools. Only install on a
+// normal creation turn after game/ exists. Never replace an author's module.
+export function inspectKit(root,flow,{install=false}={}){
+  const id=flow?.creationKit;
+  if(typeof id!=='string'||!/^[a-f0-9]{16}$/.test(id))return;
+  const base=kit(id),dir=path.join(root,base);
+  try{
+    check(stat(path.join(root,'production'))?.isDirectory()&&stat(dir)?.isDirectory(),'Missing creation kit');
+    for(const name of ['recipe.json','build.json'])check(stat(path.join(dir,name))?.isFile(),'Missing '+name);
+    const generated=prepare(read(path.join(dir,'recipe.json')),projectHost());
+    const {summary,results,web}=generated;
+    const saved=read(path.join(dir,'build.json'));
+    const info={directory:base,tools:summary.builds.map(b=>b.tool+'.'+b.operation),defaults:summary.builds.map(b=>b.tool).filter(name=>saved.defaults?.includes(name)),
+      skills:summary.builds.map(b=>b.skill),browser:summary.browser};
+    if(id!==idOf(summary)||summary.digest!==saved.digest||
+       [...results].some(([name,r])=>!matches(path.join(dir,name),r.files))||
+       (web.length&&!matches(path.join(dir,'web'),web)))
+      return {...info,state:'edited',action:'Review edits and run ga project compose --input '+base+'/recipe.json --out <fresh-dir>'};
+    if(!web.length)return {...info,state:'built'};
+    const game=path.join(root,'game'),target=path.join(game,'ga-tools');
+    if(!stat(game))return {...info,state:'waiting-for-game'};
+    check(stat(game).isDirectory(),'Expected real game directory');
+    if(!stat(target)&&install&&flow.mode!=='polish'){
+      writeFresh(target,stage=>{
+        for(const {name,content} of web)fs.writeFileSync(path.join(stage,name),content,{flag:'wx'});
+      });
+    }
+    if(!stat(target))return {...info,state:'built'};
+    if(!matches(target,web))return {...info,state:'conflict',action:'Keep the existing game/ga-tools. Compare it with '+base+'/web.'};
+    return {...info,state:'installed',entry:'game/ga-tools/index.mjs'};
+  }catch(e){return {directory:base,state:'unavailable',action:e.message};}
+}
+
+export function projectKit(root,options){
+  const production=path.join(root,'production'),file=path.join(production,'flow.json');
+  if(!stat(production)?.isDirectory()||!stat(file)?.isFile())return;
+  let flow;
+  try{flow=read(file);}catch{return;}
+  if(flow.version===9)return inspectKit(root,flow,options);
+}
