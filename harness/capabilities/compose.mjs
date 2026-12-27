@@ -8,11 +8,14 @@ const record=x=>x!==null && typeof x==='object' && !Array.isArray(x);
 const fields=(x,names)=>record(x)&&Object.keys(x).every(k=>names.includes(k));
 
 // Match positive clauses independently so exclusions don't switch on a tool.
-export function select(request){
+export function positiveBrief(request){
   check(typeof request==='string','Expected request text');
   const clauses=request.split(/[,，。；;！!\n]|\bbut\b|但是|但要/i);
-  const positive=clauses.flatMap(s=>s.split(/不要|不需要|不用|无需|禁用|排除|不含|\b(?:without|no|avoid|exclude|not)\b/i).slice(0,1));
-  const text=positive.join(' ');
+  const positive=clauses.map(s=>s.split(/不要|不需要|不用|无需|禁用|排除|不含|没有|不加|\b(?:without|no|avoid|exclude|not)\b/i)[0]);
+  return positive.join(' ');
+}
+export function select(request){
+  const text=positiveBrief(request);
   const spatial=/3\s*d|三维|立体|rapier|three\.js/i.test(text);
   const jobs=[];
   for(const [tool,row] of Object.entries(tools)){

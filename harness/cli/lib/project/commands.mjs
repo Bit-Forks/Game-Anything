@@ -31,7 +31,11 @@ async function execute(args) {
   }
   const { projectHost } = await import('./index.mjs');
   const host = projectHost({ dataDir: process.env.GA_PROJECT_DATA });
-  if (action === 'capabilities') return args.all ? (await import('../../../capabilities/catalog.mjs')).catalog(host) : host.discover();
+  if (action === 'capabilities') {
+    const inventory=args.all ? (await import('../../../capabilities/catalog.mjs')).catalog(host) : host.discover();
+    if(args.brief)inventory.routes=(await import('../../../capabilities/routes.mjs')).routesFor(args.brief);
+    return inventory;
+  }
   if (action === 'compose') {
     requireThat(Boolean(args.input)!==Boolean(args.brief),'Choose --input or --brief');
     return host.compose(args.input?json(args.input):args.brief,{out:args.out});

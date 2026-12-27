@@ -1,0 +1,95 @@
+# Harness production capabilities
+
+Start with the player's brief. Both creation modes and existing projects use
+the same builders. Installing separate SDKs is optional.
+
+~~~sh
+ga project capabilities --all --brief "3D racing in heavy rain, mobile touch at 90 fps" --json
+ga start race "3D racing in heavy rain, mobile touch at 90 fps" --offline --json
+ga next race --offline --json
+~~~
+
+Look at creationKit.directory, tools, defaults, browser and state. This brief
+runs dynamics.space, weather.build and handheld.build. Defaults identify
+editable starter data. Replace starter characters, dialogue, budgets and
+rules with the project's own material. The heavy rain setting and 90 fps cap
+come from the request. The cap is a target, not a measurement.
+
+## Start and revise
+
+* The bilingual matcher uses explicit Chinese and English terms. It can miss
+  paraphrases. Use --recipe none for an empty start or pass --recipe plan.json
+  to set the complete tool list and exact inputs. With no match the ordinary
+  creation flow stays intact. The original request and approval gates remain.
+* A new game starts with a versioned production/kit-* directory. Each tool has
+  its own subdirectory. Keep recipe.json and build.json for review. Do not
+  ship production/ as part of the game. ga start does not choose a template.
+* With --opening spatial the generated Three.js scene uses selected 3D contacts,
+  touch steering, a prop palette, fog and impact sounds. Turn-based openings
+  use selected labels, touch sizing and sound feedback. The opening remains
+  an editable interaction, not a completed game.
+* Template adoption or the next active creation turn can install the selected
+  browser modules in game/ga-tools once game/ exists. An existing game in a
+  polish round only receives staged outputs. For a custom game, import the
+  selected namespaces from ./ga-tools/index.mjs in your entry and wire the
+  callbacks to game state. Installed means files match, not that actions
+  reached them. Check actual input, outcomes and reset before claiming use.
+  Native scripts and build tools remain in the kit. See the
+  [engine and browser bindings](../cli/lib/project/production/STUDIO.md).
+* A conflict or edited state preserves the existing version. Compare with a
+  fresh build, carry over intentional changes, and re-run the original game
+  tests. Use the [artist handoff](../cli/lib/project/production/STUDIO.md#artist-handoff)
+  for generated Godot scenes. Keep engine execution on its reviewed command path.
+
+## Existing project or explicit inputs
+
+Preview without --out. The same preview works through
+projectHost().compose(briefOrRecipe, {out}). For a single operation keep
+using projectHost().invoke or ga project invoke. Only local bundle operations
+can be combined. No project script, provider, editor or deployment is run.
+
+~~~sh
+ga project compose --brief "3D racing with mobile touch and rendering" --out first --json
+ga project compose --input first/recipe.json --out revised --json
+~~~
+
+A minimal plan.json can contain the following. Omitted inputs use the registered
+starter for that operation. Other operations require full input from the
+schema in ga project capabilities. An omitted pipeline input derives the
+asset manifest from sibling outputs. Supply exact dependency paths for external
+assets, and review dynamic dependencies before compilation.
+
+~~~json
+{"jobs":[
+  {"tool":"dynamics","operation":"space"},
+  {"tool":"handheld","input":{"fps":90,"eco":30,"idle":15,"battery":20}},
+  {"tool":"pipeline"}
+]}
+~~~
+
+## Where to extend the harness
+
+| Responsibility | Owner |
+| --- | --- |
+| Builder identity, domain, operation, Skill and browser file | [registry.mjs](registry.mjs) and the implementation in each domain folder |
+| Request matching, validated execution and fresh output | [compose.mjs](compose.mjs) |
+| Creation lifecycle, drift checks and installation | [creation.mjs](creation.mjs) |
+| CLI, skills and reusable component inventories | [catalog.mjs](catalog.mjs) and [routes.mjs](routes.mjs) |
+| Engine adapters, transactions and compatibility imports | [project](../cli/lib/project/README.md) |
+| Trusted QA, profiling and release commands | [production](../cli/lib/production/README.md) |
+| Per-tool SDK resources and legacy runtime templates | [resources.mjs](resources.mjs) and [templates](../cli/lib/project/production/) |
+
+Run node --test harness/cli/test/unified.test.mjs for host and SDK parity.
+From the checkout, set GA_HEADLESS_SHELL to an absolute path to a local Chrome
+Headless Shell. Run these tests in fresh paths. Replace the final dot with an
+installed game-anything directory to test the package.
+
+~~~sh
+node harness/cli/test/studio/field/opening.mjs .ga-open .
+GA_CREATION_TRIALS=1 node harness/cli/test/studio/field/trials.mjs .ga-games .
+node harness/cli/test/studio/field/run.mjs .ga-legacy .
+~~~
+
+The adoption trials retain the original game rules. Test hooks bind actions
+in disposable copies to the installed modules. The legacy runner uses the
+original single-tool CLI and requires the pinned Apple Silicon Godot runner.

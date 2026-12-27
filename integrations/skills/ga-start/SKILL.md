@@ -3,6 +3,13 @@ name: ga-start
 description: Create a new playable game from a brief or reshape a prototype. Choose what to make playable first and what to leave open. Not for packaging or publishing.
 ---
 
+Read `creationKit` from the existing `ga start` or `ga next` result. Use
+`ga project capabilities --all --brief "<request>" --json` for available
+tools and specialist routes. Follow the [integration guide](../../../harness/capabilities/README.md).
+Replace defaults with project content, connect the relevant runtime exports
+and test the player's action. Preserve edited outputs. Do not count staged
+files as gameplay or launch an engine just to discover tools.
+
 Start from [what the player came to do](../ga-game-design/SKILL.md). Which uncertain moment could make the rest of the design unnecessary? Make it possible to try that moment with real input and readable feedback. A small scene can answer whether aiming feels expressive. A menu describing the aiming system cannot.
 
 For a game about conducting, a missed beat might change the next entrance or simply sound wrong. Try a late cue and listen for a reason to adjust. If the pleasure comes from shaping a phrase, scoring every tap might get in the way. Choose what fits this brief.

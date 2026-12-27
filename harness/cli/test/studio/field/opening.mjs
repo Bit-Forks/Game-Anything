@@ -30,3 +30,19 @@ assert.notEqual(report.initial,report.final);
 assert.ok(report.trace.some(s=>s.startsWith('Contact')));
 assert.equal(report.reset,'Ready');
 console.log(report);
+
+const turn=root+'-turn';
+const card=JSON.parse(execFileSync(process.execPath,[path.resolve(pkg,'harness/cli/ga.mjs'),
+  'start',turn,'手机触控调度排队车辆，带音效和中英字幕','--mode','guided','--again','--opening','traffic-queues','--offline','--json']));
+assert.equal(card.creationKit.state,'installed');
+const source=path.join(turn,'game');
+patch(source,'index.html','</html>',`<script type="module">
+document.querySelector('#choice-0').click();
+const move=document.querySelector('span').textContent;
+document.querySelector('#reset').click();
+await window.report({move,ready:document.querySelector('#confirmation').textContent,
+  target:document.querySelector('#choice-0').style.minHeight});
+</script></html>`);
+const played=await runBrowser(source,'index.html',390,844,path.join(turn,'check'));
+assert.deepEqual(played,{move:'第 1 步',ready:'已恢复初始状态',target:'48px'});
+console.log(played);

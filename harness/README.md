@@ -5,6 +5,12 @@ play and agents can train in headlessly. Both share the rules, seeds and rewards
 Deciding rules come from the domain or the project's own specification. The installed package includes the playable
 `room-management` template for a first run.
 
+## Shared game production tools
+
+[Find, compose and test built-in capabilities](capabilities/README.md) with
+`ga project capabilities --all --json`. Native and Guided creation use the same
+builders as existing projects. Use `ga start --help` for recipe controls.
+
 ## Native project tools
 
 For an existing Godot 4 project, start with `ga godot inspect <dir> --json`.

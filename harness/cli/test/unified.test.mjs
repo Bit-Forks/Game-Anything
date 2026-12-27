@@ -94,3 +94,17 @@ test('bad recipes, disabled tools and linked destinations never overwrite files'
   assert.equal(projectKit(p('safe'),{install:true}).state,'unavailable');
   assert.deepEqual(fs.readdirSync(p('outside')),[]);
 });
+
+test('offline discovery and CLI agree about builders and non-executing specialist routes',async()=>{
+  const brief='多人 3D 赛车，Unity，存档，多语言，不需要音效';
+  const {discoverCapabilities}=await import('../lib/discovery/index.mjs');
+  const inventory=run('project','capabilities','--all','--brief',brief);
+  const local=await discoverCapabilities(brief,{offline:true});
+  assert.deepEqual(local.routes,inventory.routes);
+  assert.deepEqual(local.routes.builders.map(r=>r.tool+'.'+r.operation),['dynamics.space','languages.build']);
+  assert.deepEqual(local.routes.workflows.map(r=>r.skill),['ga-online','ga-save-progression','ga-engine-unity']);
+  for(const {command,skill} of local.routes.workflows){
+    assert.ok(inventory.skills.some(s=>s.id===skill));
+    if(command)assert.ok(inventory.cli.some(c=>c.command===command));
+  }
+});

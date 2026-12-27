@@ -10,6 +10,11 @@ Use the installed ga CLI. From source, substitute `node harness/cli/ga.mjs` for 
 Use the engine's inspect command first. Use one route for sequential inputs.
 Separate telemetry from recording runs. Keep QA probes out of public builds.
 
+Use [the shared builders](../../../harness/capabilities/README.md) for multi-tool
+work. Preview `ga project compose --brief "<request>" --json`, edit the returned
+recipe, then pass it with --input and a fresh --out. Compare with local work
+before adopting. Keep the existing engine trust and verification checks.
+
 ## Production
 
 Consult [production requests](../../../harness/cli/lib/production/README.md) for balance, automated

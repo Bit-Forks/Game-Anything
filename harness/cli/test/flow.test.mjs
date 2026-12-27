@@ -1006,7 +1006,9 @@ test('the classroom link trial rejects same-machine URLs before recording a firs
 });
 
 test('a reachable classroom link opens and accepts the first real move before hand-over', async (t) => {
-  const address = Object.values(networkInterfaces()).flat().find((row) => row.family === 'IPv4' && !row.internal)?.address;
+  // A VPN tunnel may sort before the LAN and intercept the fixture's own requests.
+  const interfaces = Object.values(networkInterfaces()).flat().filter((row) => row.family === 'IPv4' && !row.internal);
+  const address = (interfaces.find((row) => /^(?:10|192\.168|172\.(?:1[6-9]|2\d|3[01]))\./.test(row.address)) ?? interfaces[0])?.address;
   if (!address) return t.skip('no non-loopback IPv4 interface for the local classroom link fixture');
   const { root, manifest } = classroomProject(t, 'classroom-link');
   const served = new Map([['/ga.json', 'application/json'], [`/${manifest.entry}`, 'text/html'], ['/game/play.js', 'text/javascript']]);

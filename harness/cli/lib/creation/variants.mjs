@@ -21,7 +21,9 @@ export async function forkPlay(project,id,{cache,env=process.env}={}) {
   const {newProject}=await import('../flow.mjs');
   const stage=mkdtempSync(path.join(path.dirname(root),'ga-variant-'));
   try {
-    newProject(stage,flow.request,{lang:flow.lang,engine:'creation',mode:flow.creationMode,again:true});
+    const recipe=typeof flow.creationKit==='string'&&/^[a-f0-9]{16}$/.test(flow.creationKit)
+      ?read(root,'production/kit-'+flow.creationKit+'/recipe.json'):'none';
+    newProject(stage,flow.request,{recipe,lang:flow.lang,engine:'creation',mode:flow.creationMode,again:true});
     materialize(folder,target,stage,pkg);
     writeFileSync(path.join(stage,'ga.json'),JSON.stringify(target.manifest,null,2)+'\n');
     if(pkg.license?.file==='LICENSE' && existsSync(path.join(root,'LICENSE')))

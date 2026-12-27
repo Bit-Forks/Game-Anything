@@ -127,7 +127,7 @@ export const commands = {
   ...Object.fromEntries(['review', 'art-review', 'blind'].map((kind) => [`session ${kind}`,
     ['[<dir>]', 'Prepare or import an independent review.', review]])),
   'session role': ['<dir>', 'Prepare a studio role session.', roles],
-  'project capabilities': ['', 'List installed plugins and creation tools. Use --all for skills, commands and reuse modules.', 'all json'],
+  'project capabilities': ['', 'List installed plugins and creation tools. Filter routes with --brief. Include skills, commands and reuse modules with --all.', 'all brief= json'],
   'project compose': ['', 'Preview --input recipe.json or --brief text. Use --out for fresh editable bundles.', 'input= brief= out= json'],
   'project invoke': ['', 'Run --tool and --operation from --input. Use --out for a new bundle. Trusted art accepts --derive, --blend, --motion and --target, or --model and --low with --trusted-package.', 'tool= operation= input= out= derive blend= motion= target= model= low= trusted-package json'],
   'project inspect': ['<dir>', 'Read project metadata without running scripts.', 'json'],

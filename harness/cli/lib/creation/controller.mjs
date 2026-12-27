@@ -1,3 +1,4 @@
+import {routesFor} from '../../../capabilities/routes.mjs';
 import {projectKit} from '../../../capabilities/creation.mjs';
 // Both CLI creation and read-only host integrations enter here. The formal
 // gate remains owned by flowStatus. No observed play grants a delivery receipt.
@@ -173,6 +174,11 @@ export async function advanceCreation(status,options={}) {
 }
 
 function attachKit(status,install){
+  const {workflows}=routesFor(status.request??'');
+  if(workflows.length){
+    status.workflows=workflows;
+    if(status.loop)status.loop.workflows=workflows;
+  }
   const kit=projectKit(status.root,{install});
   if(!kit)return;
   status.creationKit=kit;
