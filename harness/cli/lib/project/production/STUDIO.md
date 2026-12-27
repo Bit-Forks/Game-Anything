@@ -270,3 +270,86 @@ before building. Only use a trusted private cache. The compiler streams each ass
 so budget memory for the graph and largest individual asset. It stages on the destination volume
 and needs hard link support. Require report.json before consuming a new directory. Keep the previous
 good pack until the new build passes a load test. Do not update sources during compilation.
+
+## Existing 3D and web games
+
+Keep the original world, renderer, audio context and win rules. Start with a disposable
+copy of a trusted project. The integration drivers in harness/cli/test/studio/field
+show each binding in the repository games and fail on changed source anchors.
+
+### Dynamics in 3D
+
+Use the installed CLI with src as above. Copy space.json to edit the fixed step,
+wheel dimensions, mass, fabric and wave budget, and impact threshold before invoking.
+
+~~~sh
+ga project invoke --tool dynamics --operation space --input "$src/examples/space.json" --out ./physics3d --json
+~~~
+
+The standalone dynamics SDK exposes ./space.json and invoke('space',input).
+The existing build operation remains 2D. Use metres, seconds and Y up.
+For Rapier 3D initialize the host world first. Match world.timestep to config.step.
+Load config from the generated space.json. Pass the same Rapier module as the host.
+
+~~~js
+import {bindSpace} from './physics3d/space.mjs'
+const sim = bindSpace(R, world, config, {
+  advance: () => model.advance(),
+  impact: hit => damageIfAllowed(hit.body, hit.point, hit.speed)
+})
+const van = sim.vehicle({x:10,y:1,z:10})
+const rope = sim.fabric({x:2,y:4,z:1},1,10)
+function frame(seconds, throttle, turn) {
+  sim.tick(seconds, () => { van.throttle = throttle; van.turn = turn })
+}
+~~~
+
+Call frame once per update. advance must step the world exactly once per physics tick.
+Return true from impact for a successful fracture. The host owns scoring and undo.
+Use fire(origin,velocity) for CCD shots, fabric with several columns for cloth,
+and cut(predicate) on a sheet for severing links. Dispose individual assemblies
+on unload. Call sim.dispose() before replacing the world on undo, then rebind.
+Monitor sim.stats.dropped after frame stalls. For buoyancy create pool(config,origin)
+and call step() then float(body,localSamples,depth,lift) in the tick callback.
+This is a height field with sampled lift. It cannot model overturning waves.
+
+For Godot add a Node3D with space.gd and keep space.json alongside it. Set the
+project physics rate to 1/config.step. After ready use vehicle(position), drive(body,
+throttle,steer,brake), fabric, cut and remove_net. Use pool before buoy. Register
+breakable(body,hits) and listen to fractured. See site.gd for collision layers,
+compound shapes and coordinates. The two solvers have different suspension and
+contact responses. Tune each with the host project.
+
+### Browser adapters
+
+Use each tool's build operation and copy the corresponding module into the project.
+Keep the host libraries at the project's versions.
+
+| Tool | Integration and teardown |
+| --- | --- |
+| atelier | Save inspectCast(actor) as approved JSON. Use applyLook(THREE,actor,approved,[{from:'#ff6924',to:'#f59a21'}]) on vertex colors. restore() checks edited geometry before swapping back. Keep the clone for review on conflict. |
+| director | sequence(camera,shots,{lock,caption,pose,cue}) takes duration, from, to, aim, fov, line and pose per shot. lock returns a release function. Call play and advance(seconds), pause(true/false), seek(seconds) for silent scrubbing, stop on skip or unload. |
+| soundscape | Connect sources to mixer(context,master,groups) via input(name) or spatial(name,radius). Move emitters and listen in world coordinates. Release each duck token with 0 dB. Dispose emitters and mixer before closing the context. |
+| handheld | Bind steering(canvas,emit,options) with active and insets callbacks. Set touch-action to none on the play surface. Cancel on pause and dispose on scene exit. |
+| weather | Apply atmosphere to compatible water ShaderMaterial only. Use reflectionBudget(renderer).draw(camera,key,render) around the reflection pass. Include lighting and scene revisions in key. Enable quality(true) for reduced frequency, invalidate on edits and restore the material on exit. |
+| languages | catalog(tables,fallback).line(locale,key,vars) checks named variables. Run audit(elements) on each visible UI state after layout. Inspect missing keys and overflow separately from glyph, voice and cultural review. |
+| pipeline | Run node pipeline/web-build.mjs game index.html dist2 dist1 with a fresh output and optional previous build. Install esbuild locally beside the module or inject it via packageWeb. |
+
+The web packer expects one external module script (type then src) and at most
+one stylesheet (rel then href). Bundle local imports under the game root.
+Handle public assets addressed only by runtime strings separately. web-report.json
+tracks digests and reverse impact. Each web build recompiles fully.
+
+### Repeat the project trials
+
+From a checkout with dependencies, the pinned macOS embedded Godot runner and
+a local Chrome Headless Shell, use a fresh path under the checkout.
+
+~~~sh
+GA_HEADLESS_SHELL=/absolute/path/to/chrome-headless-shell node harness/cli/test/studio/field/run.mjs .ga-field-test ./node_modules/game-anything
+~~~
+
+Omit the last argument for the checkout CLI. Review wreck.log, godot*.log,
+cafe/check and relay/{desktop,phone} reports and frames. Scripted actions run
+against isolated game copies. Software WebGL and a portrait viewport do not
+establish device GPU performance, power use or physical touch reliability.

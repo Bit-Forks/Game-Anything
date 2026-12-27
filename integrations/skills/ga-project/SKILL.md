@@ -371,3 +371,9 @@ Keep source licenses. Use `ga component audit --project <dir>` to check a lock.
 Contribute only explicit selected files via preview and submit to a local
 --library. Never include private project content or infer consent to feedback.
 See gamehub/README.md for mirrors, review and withdrawal.
+
+For existing Rapier or Godot 3D worlds select dynamics space with examples/space.json.
+Keep dynamics build for 2D. For Three.js, Web Audio, pointer, locale and packaging
+bindings see [existing 3D and web games](../../../harness/cli/lib/project/production/STUDIO.md#existing-3d-and-web-games).
+Verify the original win conditions on a project copy. Report scripted browser,
+native engine and device measurements separately.

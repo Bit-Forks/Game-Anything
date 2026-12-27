@@ -23,6 +23,7 @@ run('build',process.execPath,[path.join(cli,'ga.mjs'),'project','invoke','--tool
   '--input',path.join(cli,'lib/project/production/examples/space.json'),'--out',space,'--json']);
 const task=(name,...args)=>run(name,process.execPath,[path.join(here,name+'.mjs'),...args]);
 task('wreck',space);
+task('recovery',path.resolve(pkg));
 task('site',space);
 fs.copyFileSync(path.join(here,'site.gd'),path.join(space,'probe.gd'));
 fs.writeFileSync(path.join(space,'project.godot'),'config_version=5\n[display]\nwindow/size/viewport_width=640\nwindow/size/viewport_height=360\nwindow/vsync/vsync_mode=0\n');

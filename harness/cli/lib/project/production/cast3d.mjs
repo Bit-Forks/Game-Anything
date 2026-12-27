@@ -10,6 +10,25 @@ function fingerprint(attribute){
   return (h>>>0).toString(16);
 }
 
+// Keep an exact snapshot while the preview owns this clone. Small sculpt edits
+// can be below the tolerance of the cross-import identity fingerprint.
+function geometryGuard(g){
+  const attributes=()=>[g.index,...Object.values(g.attributes),...Object.values(g.morphAttributes).flat()];
+  const layout=()=>JSON.stringify([Object.keys(g.attributes),Object.keys(g.morphAttributes),g.groups,g.drawRange,g.userData,g.morphTargetsRelative]);
+  const before=layout(),attrs=attributes();
+  const snapshots=attrs.map(a=>a&&[a.array.slice(),a.itemSize,a.normalized]);
+  return ()=>{
+    const current=attributes();
+    return layout()===before && current.length===attrs.length && attrs.every((a,i)=>{
+      if(a!==current[i])return false;
+      if(!a)return true;
+      const [values,size,normalized]=snapshots[i];
+      return size===a.itemSize && normalized===a.normalized && values.length===a.array.length &&
+        values.every((n,j)=>Object.is(n,a.array[j]));
+    });
+  };
+}
+
 function bindings(root){
   const meshes=new Map();
   function visit(node,key){
@@ -18,7 +37,7 @@ function bindings(root){
       const materials=[].concat(node.material);
       meshes.set(key,{node,record:{name:node.name,vertices:g.attributes.position.count,
         shape:fingerprint(g.attributes.position),indices:fingerprint(g.index),paint:fingerprint(g.attributes.color),
-        materials:materials.map(m=>[m.type,m.color?.getHexString(),m.map?.name??null])}});
+        materials:materials.map(m=>[m.type,m.color?.getHexString()??null,m.map?.name??null])}});
     }
     node.children.forEach((child,i)=>visit(child,key+'/'+i));
   }
@@ -56,12 +75,12 @@ export function applyLook(T,root,approved,rules){
         break;
       }
     }
-    if(edit)swaps.push({key,node,original,edit,signature:fingerprint(edit.attributes.color)});
+    if(edit)swaps.push({key,node,original,edit,unchanged:geometryGuard(edit)});
   }
   if(!vertices)throw Error('No matching vertex paint');
   for(const s of swaps)s.node.geometry=s.edit;
   return {vertices,changed:swaps.map(s=>s.key),restore(){
-    const conflicts=swaps.filter(s=>s.node.geometry!==s.edit || fingerprint(s.edit.attributes.color)!==s.signature);
+    const conflicts=swaps.filter(s=>s.node.geometry!==s.edit || !s.unchanged());
     if(conflicts.length)throw Error('Artist changes: '+conflicts.map(s=>s.key).join(','));
     for(const s of swaps){s.node.geometry=s.original;s.edit.dispose();}
   }};

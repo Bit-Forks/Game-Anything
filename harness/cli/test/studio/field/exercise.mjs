@@ -120,6 +120,12 @@ for(let leg=0;leg<3;leg++){
 }
 draw(state,state.time,false,.016);
 check(JSON.stringify(inspectCast(crew.root))===changed,'actor paint drift');
+const sculpt=look.changed[0].split("/").slice(1).reduce((node,i)=>node.children[i],crew.root).geometry.attributes.position;
+const oldX=sculpt.getX(0);sculpt.setX(0,oldX+.001);
+let protectedSculpt=false;
+try{look.restore();}catch(e){protectedSculpt=/Artist changes/.test(e.message);}
+check(protectedSculpt&&sculpt.getX(0)!==oldX,"manual sculpt lost");
+sculpt.setX(0,oldX);
 look.restore();check(JSON.stringify(inspectCast(crew.root))===JSON.stringify(identity),'look rollback');
 window.mist.restore();
 result.locale=await ui();
