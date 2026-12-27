@@ -14,7 +14,7 @@ const sets = {
 };
 const src = fileURLToPath(new URL('../', import.meta.url));
 const copy = file => fs.cpSync(path.join(src,file), path.join(destination,file), {recursive:true});
-const plugin = ['atelier','dynamics','director','soundscape','handheld','weather','gameplay','world','art','narrative','economy'].includes(name);
+const plugin = ['atelier','dynamics','director','soundscape','handheld','weather','languages','gameplay','world','art','narrative','economy'].includes(name);
 if (!destination || !(plugin || Object.hasOwn(engines,name) || Object.hasOwn(sets,name)))
   throw Error('Specify an engine, production module or content tool and a new directory');
 if (plugin) {

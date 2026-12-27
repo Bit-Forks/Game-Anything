@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const assets = {
+  languages: ['languages.gd'],
   weather: ['weather.gd', 'wet.gdshader', 'storm.gdshader'],
   handheld: ['handheld.gd', 'handheld.h', 'touch.c', 'touch.m'],
   soundscape: ['soundscape.gd'],
