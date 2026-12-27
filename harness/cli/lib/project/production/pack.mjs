@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const assets = {
+  director: ['director.gd'],
   dynamics: ['dynamics.gd'],
   atelier: [],
   gameplay: ['stride_fighter.gd','check_stride.gd','compare_grip.gd','pose_surface.gd','combat_pose.gd','weapon_sweep.gd','moving_contacts.gd','cues.gd','performer.tscn','timeline.gd','compare.gd','combat.gd','fighter.gd','fighter.tscn','practice.gd','practice.tscn'],
