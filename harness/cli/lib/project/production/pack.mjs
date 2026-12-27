@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const assets = {
+  soundscape: ['soundscape.gd'],
   director: ['director.gd'],
   dynamics: ['dynamics.gd'],
   atelier: [],
