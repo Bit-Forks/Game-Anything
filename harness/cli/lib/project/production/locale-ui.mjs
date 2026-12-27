@@ -37,3 +37,20 @@ export function catalog(tables,fallback){
   }
   return {line,audit};
 }
+
+// Validate translation coverage once, before displaying a locale.
+export function counts(tables){
+  const rules=new Map();
+  for(const [locale,forms] of Object.entries(tables)){
+    const rule=new Intl.PluralRules(locale);
+    for(const form of rule.resolvedOptions().pluralCategories){
+      if(typeof forms[form]!=='string'||!forms[form].includes('{count}'))throw Error('Missing count form '+locale+'/'+form);
+    }
+    rules.set(locale,{rule,format:new Intl.NumberFormat(locale),forms:{...forms}});
+  }
+  return (locale,n)=>{
+    if(!rules.has(locale)||!Number.isSafeInteger(n)||n<0)throw Error('Invalid localized count');
+    const {rule,format,forms}=rules.get(locale);
+    return forms[rule.select(n)].replaceAll('{count}',format.format(n));
+  };
+}

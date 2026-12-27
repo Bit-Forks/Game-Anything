@@ -62,3 +62,22 @@ export function mixer(context,destination,groups){
     }
   };
 }
+
+// Own scheduled Web Audio sources by action. Undo must silence delayed starts too.
+export function voicePool(limit=32){
+  if(!Number.isInteger(limit)||limit<1)throw Error('Invalid voice limit');
+  const active=new Map();
+  function stop(source){
+    if(!active.delete(source))return;
+    try{source.stop();}finally{source.disconnect();}
+  }
+  function cancel(key){
+    for(const [source,tag] of active)if(tag===key)stop(source);
+  }
+  return {cancel,get count(){return active.size;},track(source,key){
+    if(active.has(source))throw Error('Duplicate voice');
+    if(active.size>=limit)stop(active.keys().next().value);
+    active.set(source,key);
+    source.addEventListener('ended',()=>{active.delete(source);source.disconnect();},{once:true});
+  },dispose(){for(const source of active.keys())stop(source);}};
+}

@@ -23,6 +23,7 @@ run('build',process.execPath,[path.join(cli,'ga.mjs'),'project','invoke','--tool
   '--input',path.join(cli,'lib/project/production/examples/space.json'),'--out',space,'--json']);
 const task=(name,...args)=>run(name,process.execPath,[path.join(here,name+'.mjs'),...args]);
 task('wreck',space);
+task('boom',space);
 task('recovery',path.resolve(pkg));
 task('site',space);
 fs.copyFileSync(path.join(here,'site.gd'),path.join(space,'probe.gd'));

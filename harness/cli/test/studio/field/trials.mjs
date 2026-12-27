@@ -1,3 +1,4 @@
+import {garden} from './garden-hook.mjs';
 import {patch,runBrowser} from './browser.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,6 +23,7 @@ for(const id of games.length?games:['sky','garden','traffic']){
     edit('core.js','requestAnimationFrame(frame)\n}',"document.body.dataset.sleep='test';window.engine={T,scene,camera,renderer,canvas,advance(dt){time+=dt;game.frame(dt)}}\n}");
     edit('index.html','</body>','<script type="module" src="./trial.mjs"></script></body>');
   }
+  if(id==='garden')garden(edit,add);
   if(id==='sky'){
     add('sky.js','window.route={trips,at,origin}');
     edit('sky.js','function launch()', "import {crossing} from './space.mjs'\nfunction launch()");

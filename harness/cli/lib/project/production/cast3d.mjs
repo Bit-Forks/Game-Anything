@@ -85,3 +85,34 @@ export function applyLook(T,root,approved,rules){
     for(const s of swaps){s.node.geometry=s.original;s.edit.dispose();}
   }};
 }
+
+// Preview a shared paint substitution scoped to a prop set. Texture ownership
+// and all materials on props outside the selection remain with the host.
+export function paintProps(roots,from,to){
+  if(![from,to].every(x=>/^#[0-9a-f]{6}$/i.test(x)))throw Error('Invalid paint');
+  const swaps=new Map(),copies=new Map();
+  for(const root of roots)root.traverse(node=>{
+    if(!node.isMesh||swaps.has(node))return;
+    const original=node.material;
+    const replace=m=>{
+      if(!m.color||m.isShaderMaterial||m.color.getHexString()!==from.slice(1).toLowerCase())return m;
+      if(!copies.has(m)){
+        const edit=m.clone();edit.color.set(to);copies.set(m,edit);
+      }
+      return copies.get(m);
+    };
+    const materials=[].concat(original),next=materials.map(replace);
+    if(next.some((m,i)=>m!==materials[i]))swaps.set(node,{original,edit:Array.isArray(original)?next:next[0]});
+  });
+  if(!swaps.size)throw Error('No matching props');
+  const signature=()=>JSON.stringify([...copies.values()].map(m=>m.toJSON()));
+  const expected=signature();
+  for(const [node,s] of swaps){node.material=s.edit;s.slots=[].concat(s.edit);}
+  return {changed:swaps.size,restore(){
+    if(expected!==signature()||[...swaps].some(([node,s])=>node.material!==s.edit||
+       s.slots.length!==[].concat(node.material).length||s.slots.some((m,i)=>m!==[].concat(node.material)[i])))
+      throw Error('Artist material changes');
+    for(const [node,s] of swaps)node.material=s.original;
+    for(const m of copies.values())m.dispose();
+  }};
+}

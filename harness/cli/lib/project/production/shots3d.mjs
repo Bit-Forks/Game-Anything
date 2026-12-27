@@ -8,6 +8,7 @@ export function sequence(camera,shots,{lock,caption,pose,cue=()=>{}}){
       !Number.isFinite(s.fov)||s.fov<5||s.fov>160)throw Error('Invalid shot');
     const start=duration;duration+=s.duration;return {...s,start};
   });
+  const revision=JSON.stringify(track);
   let saved,release,elapsed=0,paused=false,last=-1;
   function stop(){
     if(!saved)return;
@@ -32,12 +33,16 @@ export function sequence(camera,shots,{lock,caption,pose,cue=()=>{}}){
     return true;
   }
   return {duration,stop,seek,get active(){return !!saved;},get time(){return elapsed;},
-    play(){
+    checkpoint(){return saved?{revision,elapsed,paused}:null;},
+    play(checkpoint=null){
       if(saved)return false;
+      if(checkpoint!==null && (checkpoint?.revision!==revision||typeof checkpoint.paused!=='boolean'||
+        !Number.isFinite(checkpoint.elapsed)||checkpoint.elapsed<0||checkpoint.elapsed>=duration))
+        throw Error('Stale timeline checkpoint');
       release=lock();
       if(typeof release!=='function')throw Error('Control lock must return a release callback');
       saved={position:camera.position.clone(),quaternion:camera.quaternion.clone(),fov:camera.fov};
-      paused=false;last=-1;return seek(0,true);
+      paused=checkpoint?.paused??false;last=-1;return seek(checkpoint?.elapsed??0,checkpoint===null);
     },
     pause(on=true){paused=on;},
     advance(dt){return !paused&&dt>=0&&Number.isFinite(dt)&&seek(Math.min(duration,elapsed+dt),true);}

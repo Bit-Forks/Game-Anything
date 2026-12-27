@@ -214,3 +214,23 @@ export function crossing(path,gate,start,end){
   }
   return null;
 }
+
+// Camera boom in world metres. Contract immediately on obstruction, then
+// exponentially recover distance. Query after advancing the host broad phase.
+export function cameraBoom(R,world,{radius=.12,margin=.025,recovery=8,include,ignore}={}){
+  check([radius,margin,recovery].every(Number.isFinite)&&radius>0&&margin>=0&&recovery>0,'Invalid boom');
+  const ball=new R.Ball(radius),rotation={x:0,y:0,z:0,w:1};
+  let distance;
+  return {reset(){distance=undefined;},resolve(pivot,desired,dt){
+    check(finite(pivot)&&finite(desired)&&Number.isFinite(dt)&&dt>=0,'Invalid camera');
+    const delta=v(desired.x-pivot.x,desired.y-pivot.y,desired.z-pivot.z);
+    const length=Math.hypot(delta.x,delta.y,delta.z);
+    if(length<1e-7){distance=0;return {position:{...pivot},distance,hit:null};}
+    const dir=v(delta.x/length,delta.y/length,delta.z/length);
+    const hit=world.castShape(pivot,rotation,dir,ball,0,length,true,
+      R.QueryFilterFlags.EXCLUDE_SENSORS,undefined,undefined,ignore,include);
+    const limit=hit?Math.max(0,hit.time_of_impact-margin):length;
+    distance=distance===undefined||distance>=limit?limit:limit-(limit-distance)*Math.exp(-dt*recovery);
+    return {position:v(pivot.x+dir.x*distance,pivot.y+dir.y*distance,pivot.z+dir.z*distance),distance,hit};
+  }};
+}

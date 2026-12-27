@@ -30,3 +30,33 @@ export function steering(element,emit,{active=()=>true,dead=4,travel=.1,insets=(
   on(document,'visibilitychange',()=>{if(document.hidden)cancel();});
   return {cancel,get owner(){return owner;},dispose(){cancel();controller.abort();}};
 }
+
+// Commit a pick only when the original contact completes. Use null for misses.
+export function transfer(element,pick,commit,{active=()=>true}={}){
+  const controller=new AbortController();
+  const on=(target,event,fn)=>target.addEventListener(event,fn,{signal:controller.signal});
+  let owner=null,source;
+  function cancel(){
+    const id=owner;owner=null;source=null;
+    if(id!==null&&element.hasPointerCapture(id))element.releasePointerCapture(id);
+  }
+  on(element,'pointerdown',e=>{
+    if(owner!==null||e.button!==0||!active())return;
+    const hit=pick(e);
+    if(hit==null)return;
+    if(e.isTrusted)element.setPointerCapture(e.pointerId);
+    owner=e.pointerId;source=hit;
+  });
+  on(element,'pointerup',e=>{
+    if(e.pointerId!==owner)return;
+    const from=source;
+    cancel();
+    if(!active())return;
+    const to=pick(e);
+    if(to!=null)commit(from,to);
+  });
+  for(const name of ['pointercancel','lostpointercapture'])on(element,name,e=>{if(e.pointerId===owner)cancel();});
+  for(const name of ['blur','resize','pagehide'])on(window,name,cancel);
+  on(document,'visibilitychange',()=>{if(document.hidden)cancel();});
+  return {cancel,dispose(){cancel();controller.abort();}};
+}
