@@ -14,6 +14,8 @@ static inline int gaCap(double idle,int percent,bool charging,bool thermal) {
 }
 #ifdef __ANDROID__
 #include <android/input.h>
+int gaAndroidStatus(void);
+int gaAndroidPointer(const AInputEvent *,size_t);
 GAPoint gaAndroid(const AInputEvent *,size_t,double,double,double,double);
 #endif
 #ifdef __OBJC__
