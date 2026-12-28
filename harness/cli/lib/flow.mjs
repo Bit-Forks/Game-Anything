@@ -1529,7 +1529,7 @@ function startPolish(root, request, lang, polishScope, polishFrom, creation, pre
 export function newProject(dir, request, { lang = /[㐀-鿿]/.test(request) ? 'zh-CN' : 'en', again = false, engine, mode, model, polishScope, polishFrom, recipe } = {}) {
   if (!dir || !text(request)) throw new UsageError('ga start <dir> "<the person\'s request, word for word>"');
   const root = path.resolve(dir);
-  const prepared=buildForRequest(request,recipe,existsSync(path.join(root,'ga.json'))?root:undefined);
+  const prepared=buildForRequest(request,recipe,existsSync(path.join(root,'ga.json'))&&existsSync(path.join(root,'game'))?root:undefined);
   const prior = read(root, FLOW_FILE);
   const creation = creationMode({ mode, model, previous: prior ? prior.creationMode ?? 'guided' : undefined });
   if (existsSync(path.join(root, 'ga.json'))) {

@@ -198,6 +198,10 @@ ga project compose --dir ./my-game --input ./review/recipe.json --out ./rebuild 
 
 With no game yet, edit the generated defaults in recipe.json. Use the same
 project with --dir to rebuild a project recipe. Keep output outside game/.
+Binding or changing game code can change the controller and asset inventory.
+When next reports projectInputsChanged, use its refresh command with a fresh
+directory to review the updated files. The original kit stays available for
+comparison and unbinding. Manual changes to kit outputs still stop binding.
 A successful simulation alone does not show that the player can finish the game.
 
 For reviewed local games, select NPC and run the integrated trial. The other

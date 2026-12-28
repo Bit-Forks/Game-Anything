@@ -51,8 +51,26 @@ export function inspectKit(root,flow,options={}){
     const saved=read(path.join(dir,'build.json'));
     const info={directory:base,tools:summary.builds.map(b=>b.tool+'.'+b.operation),defaults:summary.builds.map(b=>b.tool).filter(name=>saved.defaults?.includes(name)),
       skills:[...new Set(summary.builds.map(b=>b.skill))],browser:summary.browser};
-    if(id!==idOf(summary)||summary.digest!==saved.digest||
-       [...results].some(([name,r])=>!matches(path.join(dir,name),r.files))||
+    // Binding changes game sources. Compare project-derived outputs against
+    // the original verified snapshot, keeping deterministic tools byte-exact.
+    const changed=new Set();
+    if(recipe.project&&saved.digest!==summary.digest&&id===idOf(saved)){
+      const snapshot=summary.builds.map((b,i)=>{
+        const prior=saved.builds[i];
+        if(['knowledge','npc','collab'].includes(b.tool)&&prior?.buildDigest!==b.buildDigest){
+          changed.add(b.tool);
+          return prior;
+        }
+        return b;
+      });
+      if(changed.size&&digest([generated.recipe.jobs,snapshot])===saved.digest&&
+          localKitFiles(root).has(base+'/build.json')){
+        info.projectInputsChanged=[...changed];
+        info.refresh='ga project compose --input '+base+'/recipe.json --dir <project> --out <fresh-dir>';
+      }else changed.clear();
+    }
+    if((!changed.size&&(id!==idOf(summary)||summary.digest!==saved.digest))||
+       [...results].some(([name,r])=>!changed.has(name)&&!matches(path.join(dir,name),r.files))||
        (web.length&&!matches(path.join(dir,'web'),web)))
       return {...info,state:'edited',action:'Review edits and run ga project compose --input '+base+'/recipe.json '+(recipe.project?'--dir <project> ':'')+'--out <fresh-dir>'};
     if(!web.length)return {...info,state:'built'};
@@ -98,7 +116,7 @@ export function localKitFiles(root){
       return fs.readFileSync(file,'utf8');
     }
     try{
-      const {jobs}=JSON.parse(text('recipe.json'));
+      const recipe=JSON.parse(text('recipe.json')),{jobs}=recipe;
       const saved=JSON.parse(text('build.json'));
       if(saved.version!==1||kit(idOf(saved))!==base||!Array.isArray(jobs)||
           jobs.length!==saved.builds.length||digest([jobs,saved.builds])!==saved.digest)continue;
@@ -120,6 +138,22 @@ export function localKitFiles(root){
         for(const file of web)check(text('web/'+file.name)===file.content,'Changed web bundle');
       }
       for(const name of paths)allowed.add(name);
+      if(web.length){
+        const browser=web.filter(f=>f.tool).map(f=>f.tool);
+        for(const name of ['callbacks.json','engine.json']){
+          if(!stat(path.join(folder,name)))continue;
+          const raw=text(name);
+          if(raw!=='{"disabled":true}'){
+            const {entry,id,api,key,count,refs}=JSON.parse(raw);
+            const engine=name==='engine.json';
+            if(raw!==JSON.stringify(engine?{entry,key,count,refs}:{entry,id,api}))continue;
+            const result=callbacks(root,{directory:base,browser,state:'installed'},recipe);
+            if(engine?result.engine?.state!=='linked'||result.engine.key!==key:
+              result.state!=='linked'||!id||result.api!==api)continue;
+          }
+          allowed.add(base+'/'+name);
+        }
+      }
     }catch{ /* Malformed, missing and edited files stay visible to package safety. */ }
   }
   return allowed;

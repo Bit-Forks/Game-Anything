@@ -51,9 +51,11 @@ async function execute(args) {
   if (action === 'compose') {
     requireThat(Boolean(args.input)!==Boolean(args.brief),'Choose --input or --brief');
     const request=args.input?json(args.input):args.brief;
+    requireThat(!args.informed||args['trusted-package'],'--informed requires --trusted-package');
     if(!args['trusted-package'])return host.compose(request,{out:args.out,dir:args.dir});
     requireThat(args.dir&&args.out,'A project trial requires --dir PROJECT and a fresh --out');
-    const {prepare,select,emit}=await import('../../../capabilities/compose.mjs');
+    const {prepare,select,emit,checkDestination}=await import('../../../capabilities/compose.mjs');
+    checkDestination(args.dir,args.out);
     requireThat(!fs.existsSync(args.out),'Destination exists');
     const prepared=prepare(typeof request==='string'?select(request,args.dir):request,host,{dir:args.dir});
     const trial=await host.exerciseWorkshop(args.dir,prepared.summary.builds.map(b=>b.tool),{trusted:true,informed:args.informed===true});

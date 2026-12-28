@@ -64,6 +64,10 @@ test('installed CLI surface, opt-out and explicit trust are independent of recip
 test('existing game controller, asset inventory, trusted play, save, analytics and release replay',t=>{
   const p=workspace(t),project=p('source');
   fs.cpSync(path.join(root,'games/bridge'),project,{recursive:true});
+  assert.throws(()=>projectHost().compose(zh,{dir:project,out:p('source','game','trial')}),/outside game/);
+  fs.symlinkSync(p('source','game'),p('alias'),'dir');
+  assert.throws(()=>run('project','compose','--dir',project,'--brief',zh,'--trusted-package','--out',p('alias','trial')));
+  assert.ok(!fs.existsSync(p('alias','trial')));
   const files=collab('manifest',{},project);
   const original=collab('snapshot',files,project);
   const kit=run('start',project,zh,'--offline').creationKit;
@@ -100,4 +104,27 @@ test('only intact local kit files qualify as flow records and remain excluded fr
   fs.mkdirSync(p('mobile','production','kit-deadbeefdeadbeef'));
   fs.writeFileSync(p('mobile','production','kit-deadbeefdeadbeef','build.json'),'{}');
   assert.equal(localKitFiles(project).size,0);
+});
+
+test('binding a real game changes project inputs without invalidating or silently updating the kit',async t=>{
+  const p=workspace(t),project=p('garden');
+  fs.cpSync(path.join(root,'games/garden'),project,{recursive:true});
+  const {localKitFiles}=await import('../../capabilities/creation.mjs');
+  const original=fs.readFileSync(p('garden','game/index.html'));
+  const kit=run('start',project,zh+'、触控、声音、双语字幕','--offline').creationKit;
+  const receipt=kit.directory+'/callbacks.json';
+  assert.equal(run('project','bind',project).callbacks.state,'linked');
+  const next=run('next',project,'--offline','--trusted-package').creationKit;
+  assert.equal(next.callbacks.state,'linked');
+  assert.ok(next.trial.replay.verified);
+  assert.ok(next.projectInputsChanged.includes('collab'));
+  assert.ok(localKitFiles(project).has(receipt));
+  assert.equal(run('project','bind',project,'--undo').callbacks.state,'disabled');
+  assert.deepEqual(fs.readFileSync(p('garden','game/index.html')),original);
+  assert.ok(localKitFiles(project).has(receipt));
+  const dir=path.join(project,kit.directory);
+  const file=load(path.join(dir,'build.json')).builds.find(b=>b.tool==='collab').files[0];
+  fs.appendFileSync(path.join(dir,'collab',file),' ');
+  assert.equal(run('next',project,'--offline').creationKit.state,'edited');
+  assert.ok(!localKitFiles(project).has(receipt));
 });

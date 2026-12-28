@@ -1,6 +1,6 @@
 import {workshop,workshopBundle} from './workshop.mjs';
 import {nativeBind} from './native.mjs';
-import {select,prepare,emit} from './compose.mjs';
+import {select,prepare,emit,checkDestination} from './compose.mjs';
 import {createHost} from '../cli/lib/project/core/index.mjs';
 import {plugins,workflows,describe} from './registry.mjs';
 export {openGodot} from '../cli/lib/project/native/index.mjs';
@@ -19,6 +19,7 @@ export function projectHost(options = {}) {
   },
   bindNative(root,args={}){return nativeBind(root,{...args,dataDir:options.dataDir})},
   compose(request,{out,dir}={}){
+    checkDestination(dir,out);
     const prepared=prepare(typeof request==='string'?select(request,dir):request,combined,{dir});
     if(out)emit(out,prepared);
     return {...prepared.summary,recipe:prepared.recipe};

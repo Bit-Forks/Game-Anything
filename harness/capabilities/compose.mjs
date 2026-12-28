@@ -94,6 +94,14 @@ export function prepare(recipe,host,{dir,inspect=false}={}){
   return {summary,recipe:{jobs,...(project&&{project:true})},results,web};
 }
 
+export function checkDestination(dir,out){
+  if(!dir||!out)return;
+  const game=path.join(fs.realpathSync(dir),'game');
+  const parent=fs.realpathSync(path.dirname(path.resolve(out)));
+  const target=path.join(parent,path.basename(path.resolve(out)));
+  check(target!==game&&!target.startsWith(game+path.sep),'Keep production output outside game/');
+}
+
 export function writeFresh(dir,build){
   const parent=path.dirname(dir);
   check(!fs.lstatSync(dir,{throwIfNoEntry:false}),'Destination exists. Choose a fresh directory',4);
