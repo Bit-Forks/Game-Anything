@@ -7,6 +7,7 @@ import { createServer } from 'node:http';
 import { networkInterfaces, tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { addresses } from '../lib/author/host.mjs';
 import { playableIdentity } from '../lib/blind.mjs';
 import { serve } from '../../core/runtime.mjs';
 import { basicQualifications, nativePlayer } from '../lib/qualifications.mjs';
@@ -1006,9 +1007,10 @@ test('the classroom link trial rejects same-machine URLs before recording a firs
 });
 
 test('a reachable classroom link opens and accepts the first real move before hand-over', async (t) => {
-  // A VPN tunnel may sort before the LAN and intercept the fixture's own requests.
-  const interfaces = Object.values(networkInterfaces()).flat().filter((row) => row.family === 'IPv4' && !row.internal);
-  const address = (interfaces.find((row) => /^(?:10|192\.168|172\.(?:1[6-9]|2\d|3[01]))\./.test(row.address)) ?? interfaces[0])?.address;
+  // A tunnel can appear before the LAN interface and intercept the fixture's own requests.
+  const interfaces = networkInterfaces();
+  const address = addresses(interfaces)[0]?.ip ??
+    Object.values(interfaces).flat().find((row) => row.family === 'IPv4' && !row.internal)?.address;
   if (!address) return t.skip('no non-loopback IPv4 interface for the local classroom link fixture');
   const { root, manifest } = classroomProject(t, 'classroom-link');
   const served = new Map([['/ga.json', 'application/json'], [`/${manifest.entry}`, 'text/html'], ['/game/play.js', 'text/javascript']]);

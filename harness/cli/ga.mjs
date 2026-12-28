@@ -541,6 +541,9 @@ async function main() {
   }
   const { args } = parsed;
   const [cmd, dir, dir2] = args._;
+  if (Object.hasOwn((await import('./lib/workshop/catalog.mjs')).modules, cmd)) {
+    return (await import('./lib/workshop/cli.mjs')).command(args);
+  }
   const catalogOptions = { offline: args.offline === true, cacheDir: process.env.GA_REUSE_CACHE ??
     path.join((await import('node:os')).homedir(), '.cache/game-anything/reuse') };
   const checkRevision = async catalog => {
