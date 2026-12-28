@@ -1,3 +1,4 @@
+import {workshop,workshopBundle} from './workshop.mjs';
 import {nativeBind} from './native.mjs';
 import {select,prepare,emit} from './compose.mjs';
 import {createHost} from '../cli/lib/project/core/index.mjs';
@@ -9,10 +10,16 @@ export {openUnreal} from '../cli/lib/project/unreal/index.mjs';
 export function projectHost(options = {}) {
   const host = createHost({ plugins, ...options });
   if (options.plugins) return host;
-  return { ...host,
+  const combined={ ...host,
+  invoke(tool,operation,input,context={}){
+    return Object.hasOwn(workshop,tool)?workshopBundle(tool,operation,input,context):host.invoke(tool,operation,input);
+  },
+  async exerciseWorkshop(dir,tools,options){
+    return (await import('./workshop-trial.mjs')).exerciseWorkshop(dir,tools,options);
+  },
   bindNative(root,args={}){return nativeBind(root,{...args,dataDir:options.dataDir})},
-  compose(request,{out}={}){
-    const prepared=prepare(typeof request==='string'?select(request):request,host);
+  compose(request,{out,dir}={}){
+    const prepared=prepare(typeof request==='string'?select(request,dir):request,combined,{dir});
     if(out)emit(out,prepared);
     return {...prepared.summary,recipe:prepared.recipe};
   },
@@ -26,4 +33,5 @@ export function projectHost(options = {}) {
     }
     return result;
   } };
+  return combined;
 }

@@ -22,7 +22,8 @@ function tmp(t){
 
 test('every registered builder round trips through old imports, host, SDK and composed output',async t=>{
   const p=tmp(t),inventory=run('project','capabilities','--all');
-  assert.equal(inventory.creation.length,13);
+  assert.equal(inventory.creation.length,18);
+  assert.equal(inventory.creation.filter(r=>r.domain!=='workshop').length,13);
   assert.ok(inventory.cli.some(x=>x.command==='start'&&x.flags.includes('recipe=')));
   for(const name of ['online','art studio','component','production profile','project compose'])
     assert.ok(inventory.cli.some(r=>r.command===name),name);
@@ -31,6 +32,13 @@ test('every registered builder round trips through old imports, host, SDK and co
   for(const {tool,input,operation} of result.recipe.jobs){
     const row=inventory.creation.find(r=>r.tool===tool);
     assert.ok(inventory.skills.some(s=>s.id===row.skill),row.skill);
+    if(row.domain==='workshop'){
+      assert.ok(inventory.cli.some(c=>c.command===tool));
+      const expected=host.invoke(tool,operation,input);
+      if(!['backend','collab'].includes(tool))for(const file of expected.files)
+        assert.equal(fs.readFileSync(p('all/'+tool+'/'+file.name),'utf8'),file.content);
+      continue;
+    }
     const old=await import('../lib/project/production/'+tool+'.mjs');
     const plugin=old[tool==='world'?'layout':tool];
     assert.equal(plugin.manifest.id,tool);

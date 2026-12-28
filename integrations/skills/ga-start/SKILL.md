@@ -26,7 +26,7 @@ script to connect it. Preserve conflicts. Play the served entry with real
 input, verify the state, visible feedback and reset. Check for double steps.
 Use `ga project bind <dir> --undo` to detach a managed link.
 
-Read `creationKit` from the existing `ga start` or `ga next` result. Use
+Read `creationKit` from the current creation result. Use
 `ga project capabilities --all --brief "<request>" --json` for available
 tools and specialist routes. Follow the [integration guide](../../../harness/capabilities/README.md).
 Replace defaults with project content, connect the relevant runtime exports

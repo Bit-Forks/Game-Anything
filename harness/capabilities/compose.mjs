@@ -1,6 +1,7 @@
+import {workshopDefault,knowledgeFilter} from './workshop.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import {tools} from './registry.mjs';
+import {builders as tools} from './registry.mjs';
 import {check,digest,json,writeBundle} from '../cli/lib/project/production/common.mjs';
 
 const sample=name=>JSON.parse(fs.readFileSync(new URL('../cli/lib/project/production/examples/'+name+'.json',import.meta.url),'utf8'));
@@ -14,7 +15,7 @@ export function positiveBrief(request){
   const positive=clauses.map(s=>s.split(/不要|不需要|不用|无需|禁用|排除|不含|没有|不加|\b(?:without|no|avoid|exclude|not)\b/i)[0]);
   return positive.join(' ');
 }
-export function select(request){
+export function select(request,dir){
   const text=positiveBrief(request);
   const spatial=/3\s*d|三维|立体|rapier|three\.js/i.test(text);
   const jobs=[];
@@ -22,6 +23,7 @@ export function select(request){
     if(!row.match.test(text))continue;
     const operation=tool==='dynamics'&&spatial?'space':row.operation;
     const job={tool,operation};
+    if(tool==='knowledge'&&!dir)job.input=knowledgeFilter(text);
     if(tool==='handheld'){
       const fps=Number(text.match(/(\d{2,3})\s*(?:fps|帧)/i)?.[1]);
       if(fps>=15&&fps<=240)job.input={...sample(tool),fps,eco:Math.min(fps,30)};
@@ -53,8 +55,10 @@ function graph(results){
 
 // Only schema-checked, in-process bundle operations may run during creation.
 // Never start an editor, execute the project's code or load a user-supplied module.
-export function prepare(recipe,host){
-  check(fields(recipe,['jobs'])&&Array.isArray(recipe.jobs),'Expected {jobs:[{tool,operation,input}]}');
+export function prepare(recipe,host,{dir,inspect=false}={}){
+  check(fields(recipe,['jobs','project'])&&(!Object.hasOwn(recipe,'project')||recipe.project===true)&&Array.isArray(recipe.jobs),'Expected {jobs:[{tool,operation,input}]}');
+  const project=recipe.project===true||Boolean(dir&&recipe.jobs.some(job=>['knowledge','npc','collab'].includes(job?.tool)));
+  check(!project||dir,'Supply the existing project with --dir');
   const seen=new Set(),results=new Map(),jobs=[],web=[],defaults=[];
   for(const job of recipe.jobs){
     check(fields(job,['tool','operation','input'])&&typeof job.tool==='string'&&Object.hasOwn(tools,job.tool),'Unknown creation tool');
@@ -62,17 +66,18 @@ export function prepare(recipe,host){
     seen.add(job.tool);
   }
   // Derive the pipeline manifest from the actual sibling bundles.
-  for(const job of [...recipe.jobs].sort((a,b)=>Number(a.tool==='pipeline')-Number(b.tool==='pipeline'))){
+  const rank=tool=>({knowledge:-1,backend:1,collab:2,pipeline:3})[tool]??0;
+  for(const job of [...recipe.jobs].sort((a,b)=>rank(a.tool)-rank(b.tool))){
     const {tool}=job,row=tools[tool];
     const operation=job.operation===undefined?row.operation:job.operation;
-    check(typeof operation==='string'&&Object.hasOwn(row.plugin.operations,operation),'Invalid operation for '+tool);
+    check(typeof operation==='string'&&(row.plugin?Object.hasOwn(row.plugin.operations,operation):operation===row.operation),'Invalid operation for '+tool);
     let input=job.input;
     if(input===undefined){
       check(operation===row.operation||(tool==='dynamics'&&operation==='space'),'Supply input for '+tool+'.'+operation);
-      input=tool==='pipeline'?graph(results):sample(operation==='space'?'space':tool);
+      input=row.domain==='workshop'?workshopDefault(tool,dir,results):tool==='pipeline'?graph(results):sample(operation==='space'?'space':tool);
       if(tool!=='pipeline')defaults.push(tool);
     }
-    const result=host.invoke(tool,operation,input);
+    const result=host.invoke(tool,operation,input,{dir,results,inspect});
     check(result.tool===tool&&result.files?.length,'Expected bundle operation for '+tool);
     jobs.push({tool,operation,input});
     results.set(tool,result);
@@ -90,7 +95,7 @@ export function prepare(recipe,host){
   });
   const summary={version:1,digest:digest([jobs,builds]),defaults,builds,
     browser:web.filter(f=>f.tool).map(f=>f.tool)};
-  return {summary,recipe:{jobs},results,web};
+  return {summary,recipe:{jobs,...(project&&{project:true})},results,web};
 }
 
 export function writeFresh(dir,build){
@@ -103,11 +108,15 @@ export function writeFresh(dir,build){
     fs.renameSync(stage,dir);
   }finally{fs.rmSync(stage,{recursive:true,force:true});}
 }
-export function emit(dir,prepared){
+export function emit(dir,prepared,trial){
   const {recipe,summary,web,results}=prepared;
   writeFresh(dir,stage=>{
     for(const [name,bundle] of results)writeBundle(path.join(stage,name),bundle);
     if(web.length)writeBundle(path.join(stage,'web'),{files:web});
+    if(trial){
+      fs.writeFileSync(path.join(stage,'trial.json'),json(trial.result));
+      fs.writeFileSync(path.join(stage,'session.json'),json(trial.session));
+    }
     fs.writeFileSync(path.join(stage,'recipe.json'),json(recipe));
     fs.writeFileSync(path.join(stage,'build.json'),json(summary));
   });

@@ -50,7 +50,15 @@ async function execute(args) {
   }
   if (action === 'compose') {
     requireThat(Boolean(args.input)!==Boolean(args.brief),'Choose --input or --brief');
-    return host.compose(args.input?json(args.input):args.brief,{out:args.out});
+    const request=args.input?json(args.input):args.brief;
+    if(!args['trusted-package'])return host.compose(request,{out:args.out,dir:args.dir});
+    requireThat(args.dir&&args.out,'A project trial requires --dir PROJECT and a fresh --out');
+    const {prepare,select,emit}=await import('../../../capabilities/compose.mjs');
+    requireThat(!fs.existsSync(args.out),'Destination exists');
+    const prepared=prepare(typeof request==='string'?select(request,args.dir):request,host,{dir:args.dir});
+    const trial=await host.exerciseWorkshop(args.dir,prepared.summary.builds.map(b=>b.tool),{trusted:true,informed:args.informed===true});
+    emit(args.out,prepared,trial);
+    return {...prepared.summary,recipe:prepared.recipe,trial:trial.result};
   }
   if (action === 'invoke') {
     const input = json(args.input);
@@ -76,7 +84,7 @@ async function execute(args) {
       const { deriveAsset } = await import('./production/blender.mjs');
       return deriveAsset(input, args.out, { trusted:args['trusted-package'], source:args.blend });
     }
-    const result = host.invoke(args.tool, args.operation, input);
+    const result = host.invoke(args.tool, args.operation, input, {dir:args.dir});
     if (!args.out) return result;
     const { writeBundle } = await import('./production/common.mjs');
     return writeBundle(args.out, result);

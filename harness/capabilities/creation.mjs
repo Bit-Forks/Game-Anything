@@ -10,11 +10,11 @@ const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
 const kit=id=>'production/kit-'+id;
 const idOf=summary=>summary.digest.slice(0,16);
 
-export function buildForRequest(request,recipe){
+export function buildForRequest(request,recipe,dir){
   if(recipe==='none')return;
-  const plan=recipe===undefined?select(request):recipe;
+  const plan=recipe===undefined?select(request,dir):recipe;
   if(Array.isArray(plan?.jobs)&&!plan.jobs.length&&Object.keys(plan).length===1)return;
-  return prepare(plan,projectHost());
+  return prepare(plan,projectHost(),{dir});
 }
 export function stageKit(root,prepared){
   if(!prepared)return;
@@ -44,15 +44,16 @@ export function inspectKit(root,flow,options={}){
   try{
     check(stat(path.join(root,'production'))?.isDirectory()&&stat(dir)?.isDirectory(),'Missing creation kit');
     for(const name of ['recipe.json','build.json'])check(stat(path.join(dir,name))?.isFile(),'Missing '+name);
-    const generated=prepare(read(path.join(dir,'recipe.json')),projectHost());
+    const recipe=read(path.join(dir,'recipe.json'));
+    const generated=prepare(recipe,projectHost(),{dir:recipe.project?root:undefined,inspect:true});
     const {summary,results,web}=generated;
     const saved=read(path.join(dir,'build.json'));
     const info={directory:base,tools:summary.builds.map(b=>b.tool+'.'+b.operation),defaults:summary.builds.map(b=>b.tool).filter(name=>saved.defaults?.includes(name)),
-      skills:summary.builds.map(b=>b.skill),browser:summary.browser};
+      skills:[...new Set(summary.builds.map(b=>b.skill))],browser:summary.browser};
     if(id!==idOf(summary)||summary.digest!==saved.digest||
        [...results].some(([name,r])=>!matches(path.join(dir,name),r.files))||
        (web.length&&!matches(path.join(dir,'web'),web)))
-      return {...info,state:'edited',action:'Review edits and run ga project compose --input '+base+'/recipe.json --out <fresh-dir>'};
+      return {...info,state:'edited',action:'Review edits and run ga project compose --input '+base+'/recipe.json '+(recipe.project?'--dir <project> ':'')+'--out <fresh-dir>'};
     if(!web.length)return {...info,state:'built'};
     const game=path.join(root,'game'),target=path.join(game,'ga-tools');
     if(!stat(game))return {...info,state:'waiting-for-game'};

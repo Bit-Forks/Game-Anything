@@ -1,5 +1,5 @@
 import {select,positiveBrief} from './compose.mjs';
-import {tools} from './registry.mjs';
+import {builders as tools} from './registry.mjs';
 
 // Side-effecting workflows keep their existing CLI and trust boundary.
 // These are navigation targets, never commands assembled from user text.

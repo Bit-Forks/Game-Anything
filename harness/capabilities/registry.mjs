@@ -1,3 +1,4 @@
+import {workshop,workshopCatalog} from './workshop.mjs';
 // The same plugins serve project.invoke, creation recipes and standalone packs.
 import {gameplay} from './gameplay/gameplay.mjs';
 import {art} from './art/art.mjs';
@@ -41,11 +42,12 @@ export const tools=Object.fromEntries([
   define(pipeline,'pipeline','build','build',/资产依赖|增量编译|打包|构建管线|\b(asset pipeline|incremental build|bundle|packaging)\b/i),
   define(world,'world','layout','level-design',/关卡布局|地形生成|程序化世界|群岛|\b(level layout|terrain|procedural world|archipelago)\b/i)
 ]);
+export const builders={...tools,...workshop};
 export const plugins=[godot,unity,unreal,...Object.values(tools).map(t=>t.plugin)];
 export function describe(){
   return Object.entries(tools).map(([tool,{domain,operation,skill,browser,plugin}])=>({
     tool,domain,operation,skill,operations:Object.keys(plugin.operations),...(browser&&{browser}),
     input:'harness/cli/lib/project/production/examples/'+tool+'.json',
     ...(tool==='dynamics'&&{spaceInput:'harness/cli/lib/project/production/examples/space.json'})
-  }));
+  })).concat(workshopCatalog());
 }

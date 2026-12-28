@@ -759,6 +759,12 @@ async function main() {
         return checkRevision(await loadReuseCatalog(args.catalog,catalogOptions));
       }
     });
+    if(!args.preview&&!classroom&&!status.delivery&&args['trusted-package']&&status.creationKit?.tools?.includes('npc.run')&&
+       ['built','installed'].includes(status.creationKit.state)&&existsSync(path.join(dir,'game'))){
+      const {exerciseWorkshop}=await import('../capabilities/workshop-trial.mjs');
+      const {result}=await exerciseWorkshop(dir,status.creationKit.tools,{trusted:true,informed:args.informed===true});
+      status.creationKit.trial=result;
+    }
     if ((status.creationMode === 'native' || status.stage) && status.flowVersion >= 9 && !status.delivery &&
         (existsSync(path.join(status.root, 'game/reuse/sources.json')) || existsSync(path.join(status.root, 'qa/reuse/observation.json')))) {
       const { reusePlayback } = await import('./lib/reuse-observe.mjs');
@@ -802,6 +808,7 @@ async function main() {
       console.log(formatNext(status, dir, { all: args.all === true }));
       const kit=status.creationKit;
       if(kit)console.log([kit.state,kit.tools?.join(', '),kit.directory,kit.entry,kit.callbacks?.state,kit.callbacks?.action,kit.action].filter(Boolean).join(' · '));
+      if(kit?.trial)console.log(JSON.stringify(kit.trial));
       const work=status.loop?.workspace;
       if(work?.plays?.length || work?.verification?.length) {
         const zh=status.lang==='zh-CN';
