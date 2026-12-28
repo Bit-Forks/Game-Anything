@@ -87,7 +87,7 @@
 
 ## 📰 소식
 
-- **2026-12-29** 🧩 **새 게임과 기존 프로젝트에 같은 [하네스](harness/capabilities/README.md)를 사용합니다.** 이제 에이전트는 [제작 도구 8개](harness/cli/lib/project/production/STUDIO.md)와 [12월 28일에 추가된 5개](harness/capabilities/README.md#workshop-tools-in-a-creation-round)를 포함해 **총 18개 도구** 중 필요한 도구를 조합합니다. “3D racing in heavy rain with touch steering and cloud saves”를 입력하면 `ga start`가 물리, 날씨, 터치 조작, 로컬 저장 백엔드를 선택합니다. 기존 프로젝트에서도 `ga project compose`로 같은 파일을 생성하고 편집할 수 있습니다.
+- **2026-12-29** 🧩 **새 게임과 기존 프로젝트에 같은 [하네스](harness/capabilities/README.md)를 사용합니다.** 이제 에이전트는 [제작 도구 8개](harness/cli/lib/project/production/STUDIO.md)와 [12월 28일에 추가된 5개](harness/capabilities/README.md#workshop-tools-in-a-creation-round)를 포함해 **총 19개 도구** 중 필요한 도구를 조합합니다. “3D racing in heavy rain with touch steering and cloud saves”를 입력하면 `ga start`가 물리, 날씨, 터치 조작, 로컬 저장 백엔드를 선택합니다. 기존 프로젝트에서도 `ga project compose`로 같은 파일을 생성하고 편집할 수 있습니다. 유성우를 요청하면 에이전트가 [WebGL2 효과 30종](harness/capabilities/README.md#webgl2-effects) 중 알맞은 효과를 골라 기존 조작을 유지한 채 적용합니다.
 
   🎮 **기존 게임 로직을 그대로 활용하세요.** 에이전트가 웹 게임 소스를 읽고 터치 버튼을 [기존 동작과 초기화 콜백에 자동으로 연결합니다](harness/capabilities/README.md#automatic-gameplay-callbacks). [Godot, Unity, Unreal 프로젝트](harness/capabilities/README.md#native-game-scripts)에서는 `ga project bind`로 감지한 스크립트와 컴포넌트, 변경 내용을 미리 보고 적용하거나 되돌릴 수 있습니다.
 

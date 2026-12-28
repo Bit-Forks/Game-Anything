@@ -3,6 +3,12 @@ name: ga-start
 description: Create a new playable game from a brief or reshape a prototype. Choose what to make playable first and what to leave open. Not for packaging or publishing.
 ---
 
+For a requested [WebGL2 effect](../../../harness/capabilities/README.md#webgl2-effects),
+use the effects builder. Match the brief to creation.choices under effects
+or pass its exact folio ID. For existing Web games preview and apply the
+managed binding yourself when the entry is safe. Check the actual overlay,
+game input and frame cost. Keep the MIT notice and avoid double mounting.
+
 For recipes, NPCs, backend saves, LiveOps or collaboration, check the
 [shared creation workflow](../../../harness/capabilities/README.md#workshop-tools-in-a-creation-round).
 Use the current creationKit or run `ga project compose --dir PROJECT --brief "<request>" --out FRESH --json`

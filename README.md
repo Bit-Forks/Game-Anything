@@ -87,7 +87,7 @@ In [Twelve Months at the Bank][play-monetary], you set interest rates. What if y
 
 ## 📰 News
 
-- **2026-12-29** 🧩 **One [Harness](harness/capabilities/README.md) for new games and existing projects.** The Agent can now choose from **18 tools**, including [eight production tools](harness/cli/lib/project/production/STUDIO.md) and [all five added on December 28](harness/capabilities/README.md#workshop-tools-in-a-creation-round). Try “3D racing in heavy rain with touch steering and cloud saves”. `ga start` selects physics, weather, touch controls and a local save backend. Use `ga project compose` to generate the same editable files in an existing project.
+- **2026-12-29** 🧩 **One [Harness](harness/capabilities/README.md) for new games and existing projects.** The Agent can now choose from **19 tools**, including [eight production tools](harness/cli/lib/project/production/STUDIO.md) and [all five added on December 28](harness/capabilities/README.md#workshop-tools-in-a-creation-round). Try “3D racing in heavy rain with touch steering and cloud saves”. `ga start` selects physics, weather, touch controls and a local save backend. Use `ga project compose` to generate the same editable files in an existing project. Ask for a meteor shower and the Agent picks one of [30 WebGL2 effects](harness/capabilities/README.md#webgl2-effects) without taking over the game’s controls.
 
   🎮 **Keep your gameplay code.** The Agent reads Web game scripts and [binds supported actions and resets](harness/capabilities/README.md#automatic-gameplay-callbacks) to touch controls. For [Godot, Unity and Unreal](harness/capabilities/README.md#native-game-scripts), preview what `ga project bind` found in your code before applying or undoing an edit.
 

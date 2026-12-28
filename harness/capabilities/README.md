@@ -39,6 +39,37 @@ come from the request. The cap is a target, not a measurement.
   tests. Use the [artist handoff](../cli/lib/project/production/STUDIO.md#artist-handoff)
   for generated Godot scenes. Keep engine execution on its reviewed command path.
 
+## WebGL2 effects
+
+The effects builder selects one of 30 MIT-licensed Folio effects for a Web
+game. Ask for “underwater caustics”, “霓虹隧道特效” or an exact ID such as
+`folio-fireworks`. Review the effect ID in routes.builders and the full
+choices in creation under effects. A generic WebGL2 effect defaults to
+`folio-boreal`. Use one effect per recipe.
+
+~~~sh
+ga project capabilities --all --brief "meteor shower" --json
+ga start orbit "流星雨特效" --again --offline --json
+ga project compose --dir ./my-game --brief "folio-abyssal" --out ./review --json
+~~~
+
+For an existing project, start a polish round with the same brief. Preview
+`ga project bind ./my-game --preview --json`, then use `ga project bind ./my-game`
+to install the managed link. Undo with `ga project bind ./my-game --undo`.
+New rounds link on adoption or the next creation turn with a game entry.
+Composition alone writes a review bundle. Edit the effects job in recipe.json
+and recompose to a fresh directory. Inputs are id, opacity (0–1), fps (1–60)
+and maxEdge (64–2048 pixels). Keep the embedded MIT notice with the module.
+
+The independent canvas overlays the game without intercepting input. Pointer
+motion steers the effect and pointer presses toggle its action. Reduced motion
+holds a still frame. Missing WebGL2 or context loss removes the overlay.
+For a custom scene, import effects from web/index.mjs and call
+`effects.create(canvas)` on a dedicated canvas. Drive walk(u,v), action(),
+draw(seconds) and dispose() from your scene. Alternatively call effects.mount()
+and dispose the returned handle on exit. Check readability and frame cost in
+the actual game. Native engine shader conversion is outside this Web path.
+
 ## Automatic gameplay callbacks
 
 For an existing Web game with a ga.json entry, start a change using the
@@ -178,7 +209,7 @@ undo. The command refuses to overwrite an edited source.
 
 ## Workshop tools in a creation round
 
-The shared registry now has 18 builders. The [five workshop tools](../cli/lib/workshop/README.md)
+The shared registry now has 19 builders. The [five workshop tools](../cli/lib/workshop/README.md)
 also retain their individual commands and offline packages. Use Node 24 or
 a Node release with built-in SQLite for accounts and LiveOps.
 

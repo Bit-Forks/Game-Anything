@@ -3,6 +3,12 @@ name: ga-project
 description: Build character art, interactive physics, cinematics, spatial mixes, mobile controls, shaders, localization and asset packs. Create reusable moves, 3D routes, Blender assets, bilingual quests and resource ledgers. Inspect and edit existing Unreal 5, Unity 6 and Godot 4 projects, query nodes and dependencies, preview scene changes, run native tests, capture frames, export and recover. Not for publishing or executing untrusted projects.
 ---
 
+For a requested [WebGL2 effect](../../../harness/capabilities/README.md#webgl2-effects),
+use the effects builder. Match the brief to creation.choices under effects
+or pass its exact folio ID. For existing Web games preview and apply the
+managed binding yourself when the entry is safe. Check the actual overlay,
+game input and frame cost. Keep the MIT notice and avoid double mounting.
+
 For recipes, NPCs, backend saves, LiveOps or collaboration, check the
 [shared creation workflow](../../../harness/capabilities/README.md#workshop-tools-in-a-creation-round).
 Use the current creationKit or run `ga project compose --dir PROJECT --brief "<request>" --out FRESH --json`
