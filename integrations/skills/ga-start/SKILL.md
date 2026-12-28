@@ -3,6 +3,15 @@ name: ga-start
 description: Create a new playable game from a brief or reshape a prototype. Choose what to make playable first and what to leave open. Not for packaging or publishing.
 ---
 
+For recipes, NPCs, backend saves, LiveOps or collaboration, check the
+[shared creation workflow](../../../harness/capabilities/README.md#workshop-tools-in-a-creation-round).
+Use the current creationKit or run `ga project compose --dir PROJECT --brief "<request>" --out FRESH --json`
+for an existing game. Inspect defaults and replace sample settings. When the
+project is trusted and NPCs are requested, exercise the controller with
+`--trusted-package` on a fresh compose or the next creation turn. Check both
+replay and gameplay outcome. Only use `--informed` for a separately reviewed
+advisor. Keep simulation data separate from live accounts and events.
+
 For new or existing Godot 4, Unity or Unreal projects, once gameplay code
 exists, preview `ga project bind <engine-root> --brief "<requested changes>" --preview --json`.
 Inspect candidates against the active scene and owner, then select --source

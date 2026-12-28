@@ -3,6 +3,15 @@ name: ga-project
 description: Build character art, interactive physics, cinematics, spatial mixes, mobile controls, shaders, localization and asset packs. Create reusable moves, 3D routes, Blender assets, bilingual quests and resource ledgers. Inspect and edit existing Unreal 5, Unity 6 and Godot 4 projects, query nodes and dependencies, preview scene changes, run native tests, capture frames, export and recover. Not for publishing or executing untrusted projects.
 ---
 
+For recipes, NPCs, backend saves, LiveOps or collaboration, check the
+[shared creation workflow](../../../harness/capabilities/README.md#workshop-tools-in-a-creation-round).
+Use the current creationKit or run `ga project compose --dir PROJECT --brief "<request>" --out FRESH --json`
+for an existing game. Inspect defaults and replace sample settings. When the
+project is trusted and NPCs are requested, exercise the controller with
+`--trusted-package` on a fresh compose or the next creation turn. Check both
+replay and gameplay outcome. Only use `--informed` for a separately reviewed
+advisor. Keep simulation data separate from live accounts and events.
+
 For new or existing Godot 4, Unity or Unreal projects, once gameplay code
 exists, preview `ga project bind <engine-root> --brief "<requested changes>" --preview --json`.
 Inspect candidates against the active scene and owner, then select --source

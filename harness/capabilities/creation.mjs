@@ -2,8 +2,9 @@ import {callbacks} from './bindings.mjs';
 import {projectHost} from './index.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import {select,prepare,emit,writeFresh} from './compose.mjs';
-import {check} from '../cli/lib/project/production/common.mjs';
+import {select,prepare,emit,writeFresh,finishWeb} from './compose.mjs';
+import {builders} from './registry.mjs';
+import {check,digest} from '../cli/lib/project/production/common.mjs';
 
 const stat=f=>fs.lstatSync(f,{throwIfNoEntry:false});
 const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
@@ -78,4 +79,48 @@ export function projectKit(root,options){
   let flow;
   try{flow=read(file);}catch{return;}
   if(flow.version===9)return inspectKit(root,flow,options);
+}
+
+// For local verification only. Old rounds can coexist with the active one.
+// Validate the on-disk snapshot without invoking builders or loading game code.
+export function localKitFiles(root){
+  const allowed=new Set();
+  const dir=path.join(root,'production');
+  if(!stat(dir)?.isDirectory())return allowed;
+  for(const item of fs.readdirSync(dir,{withFileTypes:true})){
+    if(!item.isDirectory()||!/^kit-[a-f0-9]{16}$/.test(item.name))continue;
+    const base='production/'+item.name,folder=path.join(root,base);
+    const paths=[];
+    function text(relative){
+      const file=path.join(folder,relative),info=stat(file);
+      check(info?.isFile()&&info.nlink===1,'Expected regular kit file');
+      paths.push(base+'/'+relative);
+      return fs.readFileSync(file,'utf8');
+    }
+    try{
+      const {jobs}=JSON.parse(text('recipe.json'));
+      const saved=JSON.parse(text('build.json'));
+      if(saved.version!==1||kit(idOf(saved))!==base||!Array.isArray(jobs)||
+          jobs.length!==saved.builds.length||digest([jobs,saved.builds])!==saved.digest)continue;
+      const web=[];
+      for(const [i,{tool,operation,files,buildDigest}] of saved.builds.entries()){
+        check(Object.hasOwn(builders,tool)&&tool===jobs[i].tool&&operation===jobs[i].operation&&
+          stat(path.join(folder,tool))?.isDirectory(),'Unknown kit builder');
+        const assets=files.map(name=>{
+          check(typeof name==='string'&&/^[\w-]+\.[a-z0-9]+$/.test(name),'Invalid kit filename');
+          return {name,content:text(tool+'/'+name)};
+        });
+        check(digest(assets)===buildDigest,'Changed kit output');
+        const module=assets.find(f=>f.name===builders[tool].browser);
+        if(module)web.push({tool,...module});
+      }
+      finishWeb(jobs,web);
+      if(web.length){
+        check(stat(path.join(folder,'web'))?.isDirectory(),'Missing web bundle');
+        for(const file of web)check(text('web/'+file.name)===file.content,'Changed web bundle');
+      }
+      for(const name of paths)allowed.add(name);
+    }catch{ /* Malformed, missing and edited files stay visible to package safety. */ }
+  }
+  return allowed;
 }

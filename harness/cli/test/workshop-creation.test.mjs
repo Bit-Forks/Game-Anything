@@ -84,3 +84,20 @@ test('existing game controller, asset inventory, trusted play, save, analytics a
   const copy=run('project','compose','--dir',project,'--input',path.join(dir,'recipe.json'),'--out',p('copy'));
   assert.equal(copy.digest,load(path.join(dir,'build.json')).digest);
 });
+
+test('only intact local kit files qualify as flow records and remain excluded from release',async t=>{
+  const p=workspace(t),project=p('mobile');
+  const {localKitFiles}=await import('../../capabilities/creation.mjs');
+  const {packageLayoutProblems}=await import('../lib/package-layout.mjs');
+  const kit=run('start',project,'mobile touch controls','--offline','--again').creationKit;
+  const name=kit.directory+'/web/index.mjs',extra=kit.directory+'/web/extra.mjs';
+  assert.ok(localKitFiles(project).has(name));
+  assert.ok(packageLayoutProblems(project,load(p('mobile','ga.json'))).includes(name));
+  fs.writeFileSync(path.join(project,extra),'untracked');
+  assert.ok(!localKitFiles(project).has(extra));
+  fs.appendFileSync(path.join(project,name),'// changed');
+  assert.ok(!localKitFiles(project).has(name));
+  fs.mkdirSync(p('mobile','production','kit-deadbeefdeadbeef'));
+  fs.writeFileSync(p('mobile','production','kit-deadbeefdeadbeef','build.json'),'{}');
+  assert.equal(localKitFiles(project).size,0);
+});

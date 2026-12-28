@@ -176,12 +176,56 @@ or ~/.ga/changes) for undo. Detach before changing profiles or scripts. When
 a file has changed, save your work separately and reconcile the diff before
 undo. The command refuses to overwrite an edited source.
 
+## Workshop tools in a creation round
+
+The shared registry now has 18 builders. The [five workshop tools](../cli/lib/workshop/README.md)
+also retain their individual commands and offline packages. Use Node 24 or
+a Node release with built-in SQLite for accounts and LiveOps.
+
+~~~sh
+ga start harbor "Grid tactics, knowledge base, NPC behavior trees, cloud saves, LiveOps and team builds" --offline --json
+ga project compose --dir ./my-game --brief "制作知识库、NPC 行为树、账号后端、运营活动、协作构建" --out ./review --json
+ga project compose --dir ./my-game --input ./review/recipe.json --out ./rebuild --json
+~~~
+
+| Builder | What runs | Editable output |
+| --- | --- | --- |
+| knowledge.find | Match a template or inspect a local gameplay contract | Source cards and a recipe when exactly one matches |
+| npc.run | Simulate and replay a behavior tree. Reuse a compatible grid recipe | Session, replay result and a controller for supported games |
+| backend.checkpoint | Start a temporary loopback service, register a test account, save and restore the NPC state or supplied save, then close and remove the database | Starter inventory and restored checkpoint |
+| liveops.preview | Quote an event basket against an empty simulation calendar | Calendar and before/after prices |
+| collab.manifest | Validate the kit asset graph or inventory an existing ga.json project | Manifest and, for a project, source hashes |
+
+With no game yet, edit the generated defaults in recipe.json. Use the same
+project with --dir to rebuild a project recipe. Keep output outside game/.
+A successful simulation alone does not show that the player can finish the game.
+
+For reviewed local games, select NPC and run the integrated trial. The other
+selected tools participate automatically. Use a fresh output directory.
+
+~~~sh
+ga project compose --dir ./my-game --input ./review/recipe.json --trusted-package --out ./trial --json
+ga npc replay --dir ./my-game --input ./trial/session.json --trusted-package --json
+~~~
+
+The trial plays the matching controller, saves and restores the session when
+backend is selected, verifies replay and reports simulated events when LiveOps
+is selected. With collab it compares a full and incremental build in temporary
+storage and replays across the build boundary. Check trial.json for both
+replay.verified and verdict.success. A reproducible loss still needs tuning.
+Use --informed only after separately reviewing the project's host-side advisor.
+
+The same opt-in is available on start and next when the game exists and
+an NPC kit is ready. Read creationKit.trial. A saved recipe cannot opt into
+running project code. Use the standalone commands for persistent accounts,
+calendar changes, asset exchange and deployment preparation.
+
 ## Existing project or explicit inputs
 
 Preview without --out. The same preview works through
-projectHost().compose(briefOrRecipe, {out}). For a single operation keep
+projectHost().compose(briefOrRecipe, {out, dir}). For a single operation keep
 using projectHost().invoke or ga project invoke. Only local bundle operations
-can be combined. No project script, provider, editor or deployment is run.
+can be combined. By default no project script, provider, editor or deployment runs.
 
 ~~~sh
 ga project compose --brief "3D racing with mobile touch and rendering" --out first --json
@@ -208,13 +252,14 @@ assets, and review dynamic dependencies before compilation.
 | --- | --- |
 | Builder identity, domain, operation, Skill and browser file | [registry.mjs](registry.mjs) and the implementation in each domain folder |
 | Request matching, validated execution and fresh output | [compose.mjs](compose.mjs) |
+| Workshop simulation and trusted trials | [workshop.mjs](workshop.mjs) and [workshop-trial.mjs](workshop-trial.mjs) |
 | Creation lifecycle, drift checks and installation | [creation.mjs](creation.mjs) |
 | CLI, skills and reusable component inventories | [catalog.mjs](catalog.mjs) and [routes.mjs](routes.mjs) |
 | Engine adapters, transactions and compatibility imports | [project](../cli/lib/project/README.md) |
 | Trusted QA, profiling and release commands | [production](../cli/lib/production/README.md) |
 | Per-tool SDK resources and legacy runtime templates | [resources.mjs](resources.mjs) and [templates](../cli/lib/project/production/) |
 
-Run node --test harness/cli/test/unified.test.mjs for host and SDK parity.
+Run `node --test harness/cli/test/{unified,workshop-creation,workshop-install}.test.mjs` for host and SDK parity.
 From the checkout, set GA_HEADLESS_SHELL to an absolute path to a local Chrome
 Headless Shell. Run these tests in fresh paths. Replace the final dot with an
 installed game-anything directory to test the package.

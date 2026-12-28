@@ -84,11 +84,7 @@ export function prepare(recipe,host,{dir,inspect=false}={}){
     const module=result.files.find(f=>f.name===row.browser);
     if(module)web.push({tool,name:module.name,content:module.content});
   }
-  const config={handheld:'mobile',weather:'light',atelier:'palette'};
-  const bindings=jobs.filter(j=>Object.hasOwn(config,j.tool)).map(({tool,input})=>
-    'export const '+config[tool]+' = '+JSON.stringify(tool==='atelier'?input.palette:input)+';');
-  const source=web.map(({tool,name})=>"export * as "+tool+" from './"+name+"';").concat(bindings).join('\n');
-  if(web.length)web.push({name:'index.mjs',content:source+'\n'});
+  finishWeb(jobs,web);
   const builds=jobs.map(({tool,operation})=>{
     const {buildDigest,warnings,files}=results.get(tool);
     return {tool,operation,skill:tools[tool].skill,buildDigest,warnings,files:files.map(f=>f.name)};
@@ -121,4 +117,12 @@ export function emit(dir,prepared,trial){
     fs.writeFileSync(path.join(stage,'build.json'),json(summary));
   });
   return summary;
+}
+
+export function finishWeb(jobs,web){
+  const config={handheld:'mobile',weather:'light',atelier:'palette'};
+  const bindings=jobs.filter(j=>Object.hasOwn(config,j.tool)).map(({tool,input})=>
+    'export const '+config[tool]+' = '+JSON.stringify(tool==='atelier'?input.palette:input)+';');
+  const source=web.map(({tool,name})=>"export * as "+tool+" from './"+name+"';").concat(bindings).join('\n');
+  if(web.length)web.push({name:'index.mjs',content:source+'\n'});
 }

@@ -83,7 +83,8 @@ SUITES.packageSafety = async ({ pkg, portfolio, basicQuality }) => {
     }
     const { FLOW_RECORDS, isFlowProject } = basicQuality ? await import('./lib/flow.mjs') : {};
     const localFlow = basicQuality && pkg.evidenceRoot === pkg.root && isFlowProject(pkg.root);
-    const ownEvidence = (file) => file === 'qa/verification.json' || /^qa\/(?:shots|subsets|video)\//.test(file) || FLOW_RECORDS?.test(file);
+    const kits=localFlow?(await import('../capabilities/creation.mjs')).localKitFiles(pkg.root):new Set();
+    const ownEvidence = (file) => kits.has(file) || file === 'qa/verification.json' || /^qa\/(?:shots|subsets|video)\//.test(file) || FLOW_RECORDS?.test(file);
     problems.push(...packageLayoutProblems(pkg.root, pkg.manifest)
       .filter(file => !(localFlow && ownEvidence(file))).map(file => 'Process path: ' + file));
   }
@@ -2094,7 +2095,9 @@ async function main() {
     if (suites.launch) {
       // Leave out the screenshots and report verify writes itself; `ga publish` still refuses them in a release.
       const flowRecords = await import('./lib/flow.mjs');
-      const ownOutput = (file) => /^qa\/(?:shots|subsets|video)\//.test(file) || file === 'qa/verification.json' ||
+      const local=flowRecords.isFlowProject(pkg.root)&&pkg.evidenceRoot===pkg.root;
+      const kits=local&&(await import('../capabilities/creation.mjs')).localKitFiles(pkg.root);
+      const ownOutput = (file) => (local&&kits.has(file)) || /^qa\/(?:shots|subsets|video)\//.test(file) || file === 'qa/verification.json' ||
         // The making records ga start and ga next keep while the game is being made.
         (flowRecords?.isFlowProject(pkg.root) && flowRecords.FLOW_RECORDS.test(file));
       const processPaths = packageLayoutProblems(pkg.root, pkg.manifest).filter((file) => !ownOutput(file));
