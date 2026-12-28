@@ -9,6 +9,7 @@ import {dynamics} from './physics/dynamics.mjs';
 import {director} from './cinematics/director.mjs';
 import {soundscape} from './audio/soundscape.mjs';
 import {handheld} from './mobile/handheld.mjs';
+import {effects,effectChoices,chooseEffect} from './rendering/effects.mjs';
 import {weather} from './rendering/weather.mjs';
 import {languages} from './localization/languages.mjs';
 import {pipeline} from './pipeline/pipeline.mjs';
@@ -37,6 +38,7 @@ export const tools=Object.fromEntries([
   define(director,'cinematics','build','animation',/过场|分镜|口型|镜头调度|\b(cutscenes?|cinematics?|lip sync|storyboards?)\b/i,'shots3d.mjs'),
   define(soundscape,'audio','build','audio',/音效|声音|混音|音频|环境声|配音|\b(sound|sounds|sfx|audio|ambien(?:t|ce)|voiceover|mixing)\b/i,'mixer.mjs'),
   define(handheld,'mobile','build','input-controls',/手机|触屏|触控|移动端|双指|\b(mobile|touch|touchscreen|android|ios|phone|tablet)\b/i,'pointer.mjs'),
+  define(effects,'rendering','build','threejs',{test:request=>Boolean(chooseEffect(request))},'effect.mjs'),
   define(weather,'rendering','build','threejs',/光照|雨天|下雨|天气|渲染|反射|着色器|\b(shaders?|lighting|weather|rainy?|rain|rendering|reflections?)\b/i,'reflection.mjs'),
   define(languages,'localization','build','localization',/本地化|多语|中英|双语|字幕|翻译|\b(locali[sz]ation|multilingual|bilingual|subtitles?|translations?)\b/i,'locale-ui.mjs'),
   define(pipeline,'pipeline','build','build',/资产依赖|增量编译|打包|构建管线|\b(asset pipeline|incremental build|bundle|packaging)\b/i),
@@ -48,6 +50,7 @@ export function describe(){
   return Object.entries(tools).map(([tool,{domain,operation,skill,browser,plugin}])=>({
     tool,domain,operation,skill,operations:Object.keys(plugin.operations),...(browser&&{browser}),
     input:'harness/cli/lib/project/production/examples/'+tool+'.json',
+    ...(tool==='effects'&&{choices:effectChoices()}),
     ...(tool==='dynamics'&&{spaceInput:'harness/cli/lib/project/production/examples/space.json'})
   })).concat(workshopCatalog());
 }

@@ -1,3 +1,4 @@
+import {chooseEffect} from './rendering/effects.mjs';
 import {workshopDefault,knowledgeFilter} from './workshop.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,6 +24,7 @@ export function select(request,dir){
     if(!row.match.test(text))continue;
     const operation=tool==='dynamics'&&spatial?'space':row.operation;
     const job={tool,operation};
+    if(tool==='effects')job.input=chooseEffect(text);
     if(tool==='knowledge'&&!dir)job.input=knowledgeFilter(text);
     if(tool==='handheld'){
       const fps=Number(text.match(/(\d{2,3})\s*(?:fps|帧)/i)?.[1]);

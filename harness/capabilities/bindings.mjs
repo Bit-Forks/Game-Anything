@@ -8,7 +8,7 @@ import {regularFile,sha256} from '../cli/lib/reuse-files.mjs';
 const stat=file=>fs.lstatSync(file,{throwIfNoEntry:false});
 const read=file=>fs.readFileSync(file,'utf8');
 const runtime=read(new URL('./callbacks.mjs',import.meta.url));
-const supported=['handheld','languages','soundscape'];
+const supported=['effects','handheld','languages','soundscape'];
 
 function discover(root,html,entry){
   const doc=parse(html,{sourceCodeLocationInfo:true});
@@ -80,12 +80,21 @@ function publicCallbacks(root,kit,recipe,{install=false,bind=false,undo=false,ap
   if(prior?.disabled&&!bind)return {state:'disabled'};
   const found=discover(root,html,entry);
   if(found.blocked||found.end===undefined)return {state:'unsupported-entry'};
-  const name=api??prior?.api??found.api??'__GA__';
+  const name=api??prior?.api??found.api??(available.includes('effects')?'$visual':'__GA__');
   if(!/^[a-zA-Z_$][\w$]{0,80}$/.test(name))throw Error('Expected a public game API name');
-  if(!api&&!prior?.api&&!found.api)return {state:found.direct?'direct':'missing-api',pending:kit.browser};
+  const visual=available.includes('effects');
+  const hasApi=name!=='$visual'&&(api||prior?.api||found.api);
+  if(!hasApi&&visual){
+    for(const tool of available.filter(t=>t!=='effects')){
+      available.splice(available.indexOf(tool),1);
+      pending.push(tool);
+    }
+  }
+  if(!hasApi&&!visual)return {state:found.direct?'direct':'missing-api',pending:kit.browser};
   const groups=recipe.jobs.find(j=>j.tool==='soundscape')?.input.groups;
   const config={api:name,keys:found.keys,groups};
-  const code='const config='+JSON.stringify(config)+';\n'+runtime;
+  const code=(available.some(t=>t!=='effects')?'const config='+JSON.stringify(config)+';\n'+runtime:'')+
+    (visual?"\nimport {mount} from './effect.mjs';\nmount(document.body,{onUnavailable:e=>console.warn('Effect skipped:',e.message)});\n":'');
   const id=sha256(code).slice(0,20);
   const info={api:name,keys:found.keys,available,pending,entry};
   const conflict={...info,state:'conflict',action:'Keep local edits. Review the entry and game/ga-tools before rebinding.'};

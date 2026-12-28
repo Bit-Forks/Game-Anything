@@ -1,6 +1,7 @@
 export const assets = {
   pipeline: ['web-build.mjs','compile.mjs'],
   languages: ['locale-ui.mjs','languages.gd','translate.mjs'],
+  effects: [],
   weather: ['cells.gd','reflection.mjs','weather.gd', 'wet.gdshader', 'storm.gdshader'],
   handheld: ['pointer.mjs','handheld.gd', 'handheld.h', 'touch.c', 'touch.m'],
   soundscape: ['mixer.mjs','soundscape.gd'],

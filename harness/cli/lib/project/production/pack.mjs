@@ -42,7 +42,19 @@ if (name === 'world') copy('examples/stacks.json','stacks.json');
 if (name === 'world') copy('examples/stands.json','stands.json');
 for (const filename of ['common.mjs',...assets[name]]) copy(filename,'production/'+filename);
 // Keep the original flat SDK layout while sharing the domain implementation.
-const source = fs.readFileSync(tools[name].source,'utf8');
+let source = fs.readFileSync(tools[name].source,'utf8');
+if(name==='effects'){
+  const root=new URL('../../../../reuse/community/',import.meta.url);
+  const dest=path.join(dir,'community');
+  fs.mkdirSync(dest);
+  const modules=JSON.parse(fs.readFileSync(new URL('index.json',root))).modules
+    .filter(row=>row.kind==='effect'&&/^folio-[a-z0-9-]+$/.test(row.id));
+  fs.writeFileSync(path.join(dest,'index.json'),JSON.stringify({modules}));
+  for(const folder of ['folio-cinema',...modules.map(r=>r.id)])
+    fs.cpSync(new URL(folder,root),path.join(dest,folder),{recursive:true});
+  copy('../../../../capabilities/rendering/effect-runtime.mjs','production/effect-runtime.mjs');
+  source=source.replace('../../reuse/community/','../community/');
+}
 fs.writeFileSync(path.join(dir,'production',name+'.mjs'),
   source.replaceAll("from '../../cli/lib/project/production/","from './"),{flag:'wx'});
 const symbol = name === 'world' ? 'layout' : name;

@@ -18,7 +18,7 @@ const routes=[
   [/回合制|智能体训练|\b(turn-based|agent training)\b/i,'environment','ga-environment']
 ];
 export function routesFor(request){
-  const builders=select(request).jobs.map(({tool,operation})=>({tool,operation,skill:tools[tool].skill}));
+  const builders=select(request).jobs.map(({tool,operation,input})=>({tool,operation,skill:tools[tool].skill,...(tool==='effects'&&{effect:input.id})}));
   const text=positiveBrief(request);
   const workflows=routes.filter(([pattern])=>pattern.test(text)).map(([,command,skill])=>({command,skill}));
   return {builders,workflows};
