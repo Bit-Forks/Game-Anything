@@ -87,7 +87,7 @@ Em [Twelve Months at the Bank][play-monetary], você define os juros. E se compr
 
 ## 📰 Novidades
 
-- **2026-12-29** 🧩 **Um só [Harness](harness/capabilities/README.md) para jogos novos e projetos existentes.** Experimente “3D racing in heavy rain with touch steering”. O `ga start` seleciona física, clima e controles móveis entre as [oito ferramentas de produção](harness/cli/lib/project/production/STUDIO.md) que você também pode usar em jogos existentes.
+- **2026-12-29** 🧩 **Um só [Harness](harness/capabilities/README.md) para jogos novos e projetos existentes.** O agente agora pode combinar **18 ferramentas**, incluindo [oito de produção](harness/cli/lib/project/production/STUDIO.md) e [as cinco adicionadas em 28 de dezembro](harness/capabilities/README.md#workshop-tools-in-a-creation-round). Experimente “3D racing in heavy rain with touch steering and cloud saves”. O `ga start` seleciona física, clima, controles por toque e um backend local para salvar o progresso. Em projetos existentes, use `ga project compose` para gerar os mesmos arquivos editáveis.
 
   🎮 **Aproveite a lógica do seu jogo.** O agente lê o código de jogos Web e [conecta os controles de toque às ações e à reinicialização](harness/capabilities/README.md#automatic-gameplay-callbacks). Em projetos [Godot, Unity e Unreal](harness/capabilities/README.md#native-game-scripts), use `ga project bind` para conferir os scripts e componentes identificados, aplicar as alterações ou desfazê-las.
 

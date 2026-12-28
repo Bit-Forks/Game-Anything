@@ -87,7 +87,7 @@
 
 ## 📰 近况
 
-- **2026-12-29** 🧩 **新建游戏和接手老项目，共用一套 [Harness](harness/capabilities/README.md)。** 输入“做一款 3D 赛车游戏，天气设为暴雨，支持触控转向”，`ga start` 就会从[八项制作工具](harness/cli/lib/project/production/STUDIO.md)里自动选用物理、天气和移动触控。已有项目也能按需调用，产物可以继续编辑。
+- **2026-12-29** 🧩 **新建游戏和接手老项目，共用一套 [Harness](harness/capabilities/README.md)。** Agent 现在能按需调用 **18 项工具**，包括[八项专业制作工具](harness/cli/lib/project/production/STUDIO.md)和[12 月 28 日新增的五项工具](harness/capabilities/README.md#workshop-tools-in-a-creation-round)。输入“做一款 3D 赛车游戏，暴雨天气，触控转向，支持云存档”，`ga start` 会选用物理、天气、触控和本地存档后端。在已有项目中，用 `ga project compose` 也能生成相同的可编辑文件。
 
   🎮 **让 Agent 接上游戏原有的玩法。** Agent 读取 Web 游戏源码，把触控按钮[自动绑定到已有的操作和重置回调](harness/capabilities/README.md#automatic-gameplay-callbacks)。在 [Godot、Unity 和 Unreal 项目](harness/capabilities/README.md#native-game-scripts)里，用 `ga project bind` 可以预览匹配到的脚本、组件和改动，应用后也能撤销。
 
