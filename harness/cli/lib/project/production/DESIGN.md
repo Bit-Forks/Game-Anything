@@ -99,3 +99,21 @@ inspect any .lock/old snapshots before retrying. Keep a separate backup.
 Godot uses read_table(path,revision,sheet). C# uses ConfigReader.Read<Row>
 with public fields matching the requested sheet, a JSON string and revision plus
 sheet name. Web reads JSON tables by name. Use distinct row types per sheet.
+
+## Marketing
+
+Start with the existing runtime recording convention, 000000.png onward.
+Keep the frames outside the game build. Run
+`node production/cut.mjs BUILD FRAMES` from the marketing SDK and put the
+returned object in capture. Compare buildId(BUILD) before and after capture.
+Set fps to the capture rate. Shots are half-open frame intervals. The example
+hashes are placeholders. Supply daily channel rows, origin and source from
+a reviewed export. Keep aggregate data outside public game assets.
+
+Invoke marketing.build to create PLAN. Review store.md, cut.json and wishlist.json.
+To change copy or cuts edit the input and rebuild. Set GA_FFMPEG if necessary.
+Run `node PLAN/cut.mjs BUILD FRAMES NEW` to create a silent H.264 video,
+WebVTT captions, cover, draft and receipt. The renderer verifies the supplied
+build and frame hashes and store draft before encoding. It cannot independently
+attest where third-party captures came from. Wishlist additions per visit are
+descriptive. No platform upload occurs.

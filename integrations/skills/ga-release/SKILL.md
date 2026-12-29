@@ -8,3 +8,7 @@ description: Prepare a local, bilingual store page and showcase kit from real br
 Inspect the playable build at its public entry. Capture a real decision and result for the store page. Confirm the intended audience, rights and release scope. Publishing requires explicit authorization.
 
 [Store and showcase kit](workflow.md)
+
+## marketing production bundle
+
+Use `ga project invoke --tool marketing --operation build --input input.json --out NEW --json`. Match the frame manifest to the reviewed build and check wishlist source and denominator. See `harness/cli/lib/project/production/DESIGN.md` and `examples/marketing.json`.

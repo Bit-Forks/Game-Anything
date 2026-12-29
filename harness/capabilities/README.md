@@ -322,3 +322,12 @@ The comparison checks the puzzle solutions in both orientations, the traffic
 replay and the flight state, geometry, culling counts and hit decisions.
 Each browser trial independently checks rendering error. Timing is excluded
 from equality checks.
+
+## Design and content tools
+
+[Design workflows](../cli/lib/project/production/DESIGN.md) cover preflight,
+graybox, loadout, balance, ugc, league, study, tables, society and marketing.
+Use the same jobs in start, an existing project's polish round, or project compose.
+Each tool is optional. Use from to feed a sibling JSON asset into a job.
+The browser exports are direct APIs for game code. Review and import explicitly.
+Keep private research, moderation and acquisition inputs outside game/.

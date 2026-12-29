@@ -22,8 +22,8 @@ function tmp(t){
 
 test('every registered builder round trips through old imports, host, SDK and composed output',async t=>{
   const p=tmp(t),inventory=run('project','capabilities','--all');
-  assert.equal(inventory.creation.length,28);
-  assert.equal(inventory.creation.filter(r=>r.domain!=='workshop').length,23);
+  assert.equal(inventory.creation.length,29);
+  assert.equal(inventory.creation.filter(r=>r.domain!=='workshop').length,24);
   assert.ok(inventory.cli.some(x=>x.command==='start'&&x.flags.includes('recipe=')));
   for(const name of ['online','art studio','component','production profile','project compose'])
     assert.ok(inventory.cli.some(r=>r.command===name),name);

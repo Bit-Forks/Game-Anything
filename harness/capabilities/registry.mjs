@@ -26,6 +26,7 @@ import {league} from './design/league.mjs';
 import {study} from './design/study.mjs';
 import {society} from './design/society.mjs';
 import {tables} from './design/tables.mjs';
+import {marketing} from './design/marketing.mjs';
 import {assets} from './resources.mjs';
 
 export const engines={godot:'native',unity:'unity',unreal:'unreal'};
@@ -47,6 +48,7 @@ export const tools=Object.fromEntries([
   define(study,'design','build','playtest-research',/行为分群|流失分析|玩家研究|[Aa]\/[Bb]\s*实验|\b(player research|a\/b test(?:ing)?|churn analysis)\b/i),
   define(society,'design','build','npc-behavior',/世界演化|长期记忆|社会关系|动态世界|\b(world evolution|npc memory|social simulation)\b/i,'evolve.mjs'),
   define(tables,'design','build','build',/策划表|配置表|数据管线|跨引擎同步|\b(excel|xlsx|data tables?|content pipeline)\b/i),
+  define(marketing,'design','build','release',/预告片|愿望单|商店页|营销素材|\b(trailer|wishlists?|store page|press kit)\b/i),
   define(gameplay,'gameplay','practice','game-design',/格斗|连招|近战|战斗系统|\b(combos?|fighting|melee|combat)\b/i),
   define(art,'art','prepare','blender',/模型导入|绑定骨骼|\b(blender|rigging|retargeting)\b/i),
   define(narrative,'narrative','quest','narrative',/剧情分支|分支剧情|分支对话|任务线|\b(branching|quests?|storylines?)\b/i),

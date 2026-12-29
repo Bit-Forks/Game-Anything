@@ -160,3 +160,52 @@ test('typed exports, cross-directory update, rollback, and edit conflicts',t=>{
   input.history[0].sheets[1].rows[0][1]='missing';
   assert.throws(()=>build('tables',input),/Gear!R2C2/);
 });
+
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {identify,render} from '../lib/project/production/cut.mjs';
+import {projectKit} from '../../capabilities/creation.mjs';
+
+test('marketing rollup checks window and capture provenance before encoding',t=>{
+  const input=sample('marketing'),result=build('marketing',input);
+  assert.deepEqual(result['wishlist.json'].channels[0],{channel:'direct',visits:400,added:32,removed:3,net:29,addsPerVisit:.08});
+  input.shots[1].end++;
+  assert.throws(()=>build('marketing',input),/outside/);
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'ga-cut-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const dir=path.join(root,'game'),frames=path.join(root,'frames'),out=path.join(root,'out');
+  fs.mkdirSync(dir);fs.mkdirSync(frames);
+  fs.writeFileSync(path.join(dir,'game.js'),'v1');
+  fs.writeFileSync(path.join(frames,'000000.png'),Buffer.from('89504e470d0a1a0a','hex'));
+  input.shots=[{start:0,end:1,caption:'Demo'}];
+  input.capture=identify(dir,frames);
+  host.compose({jobs:[{tool:'marketing',input}]},{out});
+  fs.appendFileSync(path.join(dir,'game.js'),'changed');
+  assert.throws(()=>render(path.join(out,'marketing'),dir,frames,path.join(root,'delivery')),/Mismatch build/);
+});
+
+test('ten-tool creation and takeover retain edits across offline turns',async t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'ga-design-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const brief='GDD、灰盒、捏脸、数值平衡、UGC、排位、玩家研究、Excel、世界演化、预告片';
+  const run=(...args)=>JSON.parse(execFileSync(process.execPath,[fileURLToPath(new URL('../ga.mjs',import.meta.url)),...args,'--offline','--json'],{encoding:'utf8',maxBuffer:5e6}));
+  const fresh=path.join(root,'new');
+  const kit=run('start',fresh,brief,'--again','--mode','guided').creationKit;
+  assert.equal(kit.tools.length,10);
+  assert.equal(kit.state,'waiting-for-game');
+  const game=path.join(root,'bridge');
+  fs.cpSync(new URL('../../../games/bridge/',import.meta.url),game,{recursive:true});
+  const entry=path.join(game,'game/index.html'),before=fs.readFileSync(entry);
+  const takeover=run('start',game,brief,'--mode','native').creationKit;
+  assert.equal(takeover.state,'built');
+  assert.deepEqual(takeover.tools,kit.tools);
+  const folder=path.join(game,takeover.directory);
+  const web=await import(path.join(folder,'web/index.mjs'));
+  assert.equal(web.graybox.navigate(web.graybox.layout).finished,true);
+  const file=path.join(folder,'preflight/GDD.md');
+  fs.appendFileSync(file,'Manual decision');
+  assert.equal(projectKit(game,{install:true}).state,'edited');
+  assert.equal(run('next',game).creationKit.state,'edited');
+  assert.match(fs.readFileSync(file,'utf8'),/Manual decision$/);
+  assert.deepEqual(fs.readFileSync(entry),before);
+});

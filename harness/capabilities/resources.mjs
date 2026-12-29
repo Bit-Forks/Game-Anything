@@ -9,6 +9,7 @@ export const assets = {
   study: [],
   society: ["evolve.mjs"],
   tables: ["workbook.py","sync.mjs","ConfigReader.cs","config_reader.gd"],
+  marketing: ["cut.mjs"],
   languages: ['locale-ui.mjs','languages.gd','translate.mjs'],
   effects: [],
   weather: ['cells.gd','reflection.mjs','weather.gd', 'wet.gdshader', 'storm.gdshader'],
