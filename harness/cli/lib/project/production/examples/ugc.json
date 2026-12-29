@@ -1,0 +1,150 @@
+{
+  "map": "Beacon",
+  "license": "CC-BY-4.0",
+  "owner": "Lee",
+  "editors": [
+    "Sam"
+  ],
+  "reviewers": [
+    "Robin"
+  ],
+  "publisher": "Kai",
+  "layout": {
+    "tiles": [
+      "#############",
+      "#...#.......#",
+      "#...#.#####.#",
+      "#...#...#...#",
+      "#.#######.###",
+      "#.#.....#...#",
+      "#.#.###.###.#",
+      "#...#...#...#",
+      "#####.###.#.#",
+      "#.........#.#",
+      "#############"
+    ],
+    "start": [
+      1,
+      1
+    ],
+    "exit": [
+      11,
+      9
+    ],
+    "objects": [
+      {
+        "id": "Beacon",
+        "kind": "light",
+        "at": [
+          2,
+          2
+        ],
+        "yaw": 45
+      }
+    ]
+  },
+  "events": [
+    {
+      "actor": "Lee",
+      "action": "submit",
+      "version": 1,
+      "note": "Example submit",
+      "changes": []
+    },
+    {
+      "actor": "Robin",
+      "action": "approve",
+      "version": 1,
+      "note": "Checked route, license and credit",
+      "changes": []
+    },
+    {
+      "actor": "Kai",
+      "action": "publish",
+      "version": 1,
+      "note": "Example publish",
+      "changes": []
+    },
+    {
+      "actor": "Sam",
+      "action": "edit",
+      "version": 1,
+      "note": "Example edit",
+      "changes": [
+        {
+          "at": [
+            4,
+            1
+          ],
+          "expected": "#",
+          "value": "."
+        }
+      ]
+    },
+    {
+      "actor": "Sam",
+      "action": "submit",
+      "version": 2,
+      "note": "Example submit",
+      "changes": []
+    },
+    {
+      "actor": "Robin",
+      "action": "approve",
+      "version": 2,
+      "note": "Checked route, license and credit",
+      "changes": []
+    },
+    {
+      "actor": "Kai",
+      "action": "publish",
+      "version": 2,
+      "note": "Example publish",
+      "changes": []
+    },
+    {
+      "actor": "Sam",
+      "action": "edit",
+      "version": 2,
+      "note": "Example edit",
+      "changes": [
+        {
+          "at": [
+            4,
+            3
+          ],
+          "expected": "#",
+          "value": "."
+        }
+      ]
+    },
+    {
+      "actor": "Sam",
+      "action": "submit",
+      "version": 3,
+      "note": "Example submit",
+      "changes": []
+    },
+    {
+      "actor": "Robin",
+      "action": "approve",
+      "version": 3,
+      "note": "Checked route, license and credit",
+      "changes": []
+    },
+    {
+      "actor": "Kai",
+      "action": "publish",
+      "version": 3,
+      "note": "Example publish",
+      "changes": []
+    },
+    {
+      "actor": "Kai",
+      "action": "rollback",
+      "version": 2,
+      "note": "Example rollback",
+      "changes": []
+    }
+  ]
+}

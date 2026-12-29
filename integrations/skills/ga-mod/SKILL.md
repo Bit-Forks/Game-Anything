@@ -8,3 +8,7 @@ description: Build always-on enhancements for a game the player already owns. Us
 Identify the game version, mod loader and supported extension points. Make one reversible change to an ordinary play decision. Test it in an isolated save and check behavior with the mod disabled.
 
 [Enhance a game you already play](workflow.md)
+
+## ugc production bundle
+
+Use `ga project invoke --tool ugc --operation build --input input.json --out NEW --json`. Keep review logs private. Verify credits after rollback. See `harness/cli/lib/project/production/DESIGN.md` and `examples/ugc.json`.

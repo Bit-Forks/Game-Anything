@@ -21,6 +21,11 @@ import {preflight} from './design/preflight.mjs';
 import {graybox} from './design/graybox.mjs';
 import {loadout} from './design/loadout.mjs';
 import {balance} from './design/balance.mjs';
+import {ugc} from './design/ugc.mjs';
+import {league} from './design/league.mjs';
+import {study} from './design/study.mjs';
+import {society} from './design/society.mjs';
+import {tables} from './design/tables.mjs';
 import {assets} from './resources.mjs';
 
 export const engines={godot:'native',unity:'unity',unreal:'unreal'};
@@ -37,6 +42,11 @@ export const tools=Object.fromEntries([
   define(graybox,'design','build','level-design',/灰盒|地牢生成|关卡编辑|玩家路线|\b(graybox|greybox|dungeon generator|level editor)\b/i,'navigate.mjs'),
   define(loadout,'design','build','save-progression',/捏脸|装备词条|角色装备|职业树|技能树|换装|\b(loadouts?|character creator|skill trees?|affixes)\b/i,'wardrobe.mjs'),
   define(balance,'design','build','economy-balance',/数值平衡|平衡实验室|对战模拟|多目标调参|\b(balance lab|combat balance|balance tuning)\b/i,'duel.mjs'),
+  define(ugc,'design','build','mod',/玩家创作|地图审核|地图分发|玩家自制|\b(ugc|user.generated content|map moderation)\b/i),
+  define(league,'design','build','online',/竞技赛事|排位|锦标赛|观战|赛季|\b(matchmaking|ranked ladder|tournaments?|esports)\b/i,'spectate.mjs'),
+  define(study,'design','build','playtest-research',/行为分群|流失分析|玩家研究|[Aa]\/[Bb]\s*实验|\b(player research|a\/b test(?:ing)?|churn analysis)\b/i),
+  define(society,'design','build','npc-behavior',/世界演化|长期记忆|社会关系|动态世界|\b(world evolution|npc memory|social simulation)\b/i,'evolve.mjs'),
+  define(tables,'design','build','build',/策划表|配置表|数据管线|跨引擎同步|\b(excel|xlsx|data tables?|content pipeline)\b/i),
   define(gameplay,'gameplay','practice','game-design',/格斗|连招|近战|战斗系统|\b(combos?|fighting|melee|combat)\b/i),
   define(art,'art','prepare','blender',/模型导入|绑定骨骼|\b(blender|rigging|retargeting)\b/i),
   define(narrative,'narrative','quest','narrative',/剧情分支|分支剧情|分支对话|任务线|\b(branching|quests?|storylines?)\b/i),

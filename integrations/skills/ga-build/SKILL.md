@@ -8,3 +8,7 @@ description: Implement a Game-Anything game as static web files on the template 
 Start with a playable transition in the chosen engine. Route player input and simulation through the same state change. Check reset, the visible result and the requested export before expanding the scene.
 
 [Build](workflow.md)
+
+## tables production bundle
+
+Use `ga project invoke --tool tables --operation build --input input.json --out NEW --json`. Convert typed Excel sheets using workbook.py. Preview sync and test rollback. See `harness/cli/lib/project/production/DESIGN.md` and `examples/tables.json`.

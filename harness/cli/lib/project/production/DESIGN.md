@@ -40,3 +40,62 @@ Only JSON outputs of selected siblings are eligible. Remove the link to freeze a
 
 Replace the example candidates with patches for the supplied fighter IDs.
 The included comparisons, costs, players and matches are illustrative.
+
+## Community and competition
+
+* ugc accepts graybox/layout.json through `"from":{"layout":"graybox/layout.json"}`.
+  Append events to source.json and rebuild privately. The initial owner submits v1.
+  An edit targets the head or live base and creates a draft. Submit, approve or
+  reject, then publish. Rollback selects an earlier published version. Withdraw
+  removes availability of that version. Only distribute release.json with its
+  manifest.json. Pass them to verify(manifest,release) in verify.mjs and keep a
+  trusted manifest copy. History contains private review notes. Identities, rights
+  and decisions must come from your authenticated service. A digest detects drift,
+  it cannot authenticate the sender or recall downloaded copies.
+* league pairs adjacent ratings, updates Elo after ranked matches and seeds
+  high versus low for knockout rounds. Start with games=[] and follow pending,
+  appending point events in tick order until one side reaches goal. Seasons
+  pull ratings halfway to 1500. The same observe(pair,goal).point(event) reducer
+  drives live displays and replay(match). Compare frames with spectators.json.
+
+## Studies and persistent worlds
+
+* study accepts pseudonymous IDs with pre-exposure session and failure counts.
+  In randomized mode freeze a roster and seed with outcomes=[] first. Archive
+  allocation.json, implement exposure in the game and compare design IDs on return.
+  Use one binary retention observation per assigned player at windowDays. A missing
+  participant or immature window disables the overall randomization test.
+  The two-sided tail counts allocations at least as extreme in absolute retention
+  difference under a sharp null. The assignment generator is deterministic for
+  reproducibility. Segment gaps are descriptive, including prior failure and churn.
+  Never infer causation from observational mode or synthetic starter outcomes.
+* society consumes absolute ticks. Save snapshot.json as snapshot and submit only
+  new events. At each tick upkeep precedes inputs and ordered triggers. Capacity
+  evicts the oldest least-important memory. Cooldowns and consumed IDs persist.
+  Use recall(state,actor,target) for dialogue context. Keep the rules digest with
+  the save. This is a deterministic social simulation with explicit trigger rules.
+
+## Excel and configuration
+
+Use Python 3 with openpyxl and reviewed XLSX files. Row one has typed columns.
+Begin each sheet with id:key and use name:text, cost:int, weight:number, active:bool
+or job:ref@Classes. Use plain values, without formulas, dates or empty cells.
+The importer is also shipped in the tables SDK production folder.
+
+```sh
+python3 harness/cli/lib/project/production/workbook.py data.json v1.xlsx v2.xlsx
+ga project invoke --tool tables --operation build --input data.json --out release
+node release/sync.mjs 0 1 path/to/godot path/to/StreamingAssets path/to/web --preview
+node release/sync.mjs 0 1 path/to/godot path/to/StreamingAssets path/to/web
+node release/sync.mjs 1 2 path/to/godot path/to/StreamingAssets path/to/web
+node release/sync.mjs 2 1 path/to/godot path/to/StreamingAssets path/to/web
+```
+
+Use --base release/history.json to append workbooks to a new input. The active
+revision determines config.json and rows-Sheet.json for composition. Sync checks
+the exact previous bytes in every target before replacing ga-config.json. Use 0
+only for a first install. Ordinary failures restore prior files. If interrupted
+inspect any .lock/old snapshots before retrying. Keep a separate backup.
+Godot uses read_table(path,revision,sheet). C# uses ConfigReader.Read<Row>
+with public fields matching the requested sheet, a JSON string and revision plus
+sheet name. Web reads JSON tables by name. Use distinct row types per sheet.
