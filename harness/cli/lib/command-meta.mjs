@@ -102,7 +102,7 @@ export const commands = {
   'assets providers': ['', 'List the generation providers, the media each makes, its key and its parameters.', 'json',
     'Add a provider by putting its file in a GA_PROVIDER_PATH folder.'],
   'art cues': ['<plan>', 'Capture a live cue review or score current visual ballots.', 'ballots= owner='],
-  'art studio': ['', 'List offline assets for data-ga-studio slots, optionally by group.', 'group= json'],
+  'art studio': ['', 'List offline assets or use --group scenes and --scene ID --out NEW to export a scene.', 'group= scene= out= models tracks frames= fps= json'],
   'art recipes': ['', 'List the generated-art recipes (cast, props, backdrop, keyart …).', ''],
   'art bible': ['[<dir>]', 'Write or check the game’s art bible: its own look, specific and not a repeat.', ''],
   'art prompt': ['<dir> <recipe>', 'Build an image-generation prompt from the art bible and a recipe.', 'items= item= scene= zone= cols= rows= name='],
