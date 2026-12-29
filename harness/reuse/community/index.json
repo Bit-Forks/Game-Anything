@@ -4810,6 +4810,890 @@
       "sourcePage": "harness/reuse/community/folio-nighttrain",
       "provenance": "community/folio-nighttrain/provenance.json",
       "demo": "community/folio-nighttrain/demo.html"
+    },
+    {
+      "id": "folio-firebox",
+      "kind": "model",
+      "entry": "community/folio-firebox/index.mjs",
+      "description": "山雀号 · 三维 · 蒸汽机车 连杆 驾驶室 locomotive",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 开动机车 / 刹车",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-firebox",
+      "sourceName": "山雀号",
+      "sourcePage": "harness/reuse/community/folio-firebox",
+      "provenance": "community/folio-firebox/provenance.json",
+      "demo": "community/folio-firebox/demo.html"
+    },
+    {
+      "id": "folio-seedkeeper",
+      "kind": "model",
+      "entry": "community/folio-seedkeeper/index.mjs",
+      "description": "巡园四足机 · 三维 · 机器人 足端逆运动学 温室 mech terrarium",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 启动步态 / 驻足",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-seedkeeper",
+      "sourceName": "巡园四足机",
+      "sourcePage": "harness/reuse/community/folio-seedkeeper",
+      "provenance": "community/folio-seedkeeper/provenance.json",
+      "demo": "community/folio-seedkeeper/demo.html"
+    },
+    {
+      "id": "folio-bathysphere",
+      "kind": "model",
+      "entry": "community/folio-bathysphere/index.mjs",
+      "description": "海沟拾荒者 · 三维 · 深潜器 采样 水下机械臂 submarine",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 展开机械爪 / 回收",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-bathysphere",
+      "sourceName": "海沟拾荒者",
+      "sourcePage": "harness/reuse/community/folio-bathysphere",
+      "provenance": "community/folio-bathysphere/provenance.json",
+      "demo": "community/folio-bathysphere/demo.html"
+    },
+    {
+      "id": "folio-windmill",
+      "kind": "model",
+      "entry": "community/folio-windmill/index.mjs",
+      "description": "麦田面粉坊 · 三维 · 风车 乡村建筑 建模 windmill",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 开闸 / 停磨",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-windmill",
+      "sourceName": "麦田面粉坊",
+      "sourcePage": "harness/reuse/community/folio-windmill",
+      "provenance": "community/folio-windmill/provenance.json",
+      "demo": "community/folio-windmill/demo.html"
+    },
+    {
+      "id": "folio-gramophone",
+      "kind": "model",
+      "entry": "community/folio-gramophone/index.mjs",
+      "description": "胡桃木唱机 · 三维 · 音箱 黑胶 黄铜喇叭 phonograph",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 落针 / 抬针",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs",
+        "Web Audio",
+        "community/folio-workshop/resonance.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-gramophone",
+      "sourceName": "胡桃木唱机",
+      "sourcePage": "harness/reuse/community/folio-gramophone",
+      "provenance": "community/folio-gramophone/provenance.json",
+      "demo": "community/folio-gramophone/demo.html"
+    },
+    {
+      "id": "folio-belltower",
+      "kind": "model",
+      "entry": "community/folio-belltower/index.mjs",
+      "description": "悬寺晚钟 · 三维 · 古寺 钟楼 传统建筑 bronze bell",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 撞钟 / 静候",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs",
+        "Web Audio",
+        "community/folio-workshop/resonance.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-belltower",
+      "sourceName": "悬寺晚钟",
+      "sourcePage": "harness/reuse/community/folio-belltower",
+      "provenance": "community/folio-belltower/provenance.json",
+      "demo": "community/folio-belltower/demo.html"
+    },
+    {
+      "id": "folio-nautilus",
+      "kind": "model",
+      "entry": "community/folio-nautilus/index.mjs",
+      "description": "金箔鹦鹉螺 · 三维 · 贝壳 对数螺旋 生物 游动 nautilus",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 伸展 / 归壳",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-nautilus",
+      "sourceName": "金箔鹦鹉螺",
+      "sourcePage": "harness/reuse/community/folio-nautilus",
+      "provenance": "community/folio-nautilus/provenance.json",
+      "demo": "community/folio-nautilus/demo.html"
+    },
+    {
+      "id": "folio-nightcart",
+      "kind": "model",
+      "entry": "community/folio-nightcart/index.mjs",
+      "description": "栗子车 · 三维 · 街边餐车 烤炉 城市 chestnut food cart",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 撑起雨篷 / 收篷",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-nightcart",
+      "sourceName": "栗子车",
+      "sourcePage": "harness/reuse/community/folio-nightcart",
+      "provenance": "community/folio-nightcart/provenance.json",
+      "demo": "community/folio-nightcart/demo.html"
+    },
+    {
+      "id": "folio-lacquer",
+      "kind": "model",
+      "entry": "community/folio-lacquer/index.mjs",
+      "description": "丹顶鹤舞 · 三维 · 丹顶鹤 盆景 松树 crane pine garden",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 起舞 / 收翅",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-lacquer",
+      "sourceName": "丹顶鹤舞",
+      "sourcePage": "harness/reuse/community/folio-lacquer",
+      "provenance": "community/folio-lacquer/provenance.json",
+      "demo": "community/folio-lacquer/demo.html"
+    },
+    {
+      "id": "folio-typewriter",
+      "kind": "model",
+      "entry": "community/folio-typewriter/index.mjs",
+      "description": "侦探的打字机 · 三维 · 机械 键盘 老式 打字机 typewriter",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 键入证词 / 暂停",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-typewriter",
+      "sourceName": "侦探的打字机",
+      "sourcePage": "harness/reuse/community/folio-typewriter",
+      "provenance": "community/folio-typewriter/provenance.json",
+      "demo": "community/folio-typewriter/demo.html"
+    },
+    {
+      "id": "folio-lander",
+      "kind": "model",
+      "entry": "community/folio-lander/index.mjs",
+      "description": "静海着陆舱 · 三维 · 月球 探测器 金箔 折叠天线 lunar lander",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 点燃反推 / 切断",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-lander",
+      "sourceName": "静海着陆舱",
+      "sourcePage": "harness/reuse/community/folio-lander",
+      "provenance": "community/folio-lander/provenance.json",
+      "demo": "community/folio-lander/demo.html"
+    },
+    {
+      "id": "folio-celadon",
+      "kind": "model",
+      "entry": "community/folio-celadon/index.mjs",
+      "description": "梅青茶席 · 三维 · 茶具 陶瓷 宋式 茶道 teapot tea",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 斟茶 / 搁壶",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-celadon",
+      "sourceName": "梅青茶席",
+      "sourcePage": "harness/reuse/community/folio-celadon",
+      "provenance": "community/folio-celadon/provenance.json",
+      "demo": "community/folio-celadon/demo.html"
+    },
+    {
+      "id": "folio-observatory",
+      "kind": "model",
+      "entry": "community/folio-observatory/index.mjs",
+      "description": "追彗星的人 · 三维 · 赤道仪 望远镜 天文学 黄铜 telescope",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 追踪星轨 / 锁定",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-observatory",
+      "sourceName": "追彗星的人",
+      "sourcePage": "harness/reuse/community/folio-observatory",
+      "provenance": "community/folio-observatory/provenance.json",
+      "demo": "community/folio-observatory/demo.html"
+    },
+    {
+      "id": "folio-jukebox",
+      "kind": "model",
+      "entry": "community/folio-jukebox/index.mjs",
+      "description": "蓝调点唱机 · 三维 · 音乐厅 霓虹 复古 jukebox vinyl",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 播放蓝调 / 归位",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs",
+        "Web Audio",
+        "community/folio-workshop/resonance.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-jukebox",
+      "sourceName": "蓝调点唱机",
+      "sourcePage": "harness/reuse/community/folio-jukebox",
+      "provenance": "community/folio-jukebox/provenance.json",
+      "demo": "community/folio-jukebox/demo.html"
+    },
+    {
+      "id": "folio-windup",
+      "kind": "model",
+      "entry": "community/folio-windup/index.mjs",
+      "description": "锡兵巡游 · 三维 · 发条玩具 军鼓 鼓手 toy soldier drum",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 踏步 / 立正",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs",
+        "Web Audio",
+        "community/folio-workshop/resonance.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-windup",
+      "sourceName": "锡兵巡游",
+      "sourcePage": "harness/reuse/community/folio-windup",
+      "provenance": "community/folio-windup/provenance.json",
+      "demo": "community/folio-windup/demo.html"
+    },
+    {
+      "id": "folio-retrocam",
+      "kind": "model",
+      "entry": "community/folio-retrocam/index.mjs",
+      "description": "银盐瞬间 · 三维 · 即时成像 照相机 拍立得 instant camera",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 弹出照片 / 收起",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-retrocam",
+      "sourceName": "银盐瞬间",
+      "sourcePage": "harness/reuse/community/folio-retrocam",
+      "provenance": "community/folio-retrocam/provenance.json",
+      "demo": "community/folio-retrocam/demo.html"
+    },
+    {
+      "id": "folio-piano-noir",
+      "kind": "model",
+      "entry": "community/folio-piano-noir/index.mjs",
+      "description": "星夜钢琴 · 三维 · 三角钢琴 古典 乐器 grand piano",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 演奏练习曲 / 休止",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs",
+        "Web Audio",
+        "community/folio-workshop/resonance.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-piano-noir",
+      "sourceName": "星夜钢琴",
+      "sourcePage": "harness/reuse/community/folio-piano-noir",
+      "provenance": "community/folio-piano-noir/provenance.json",
+      "demo": "community/folio-piano-noir/demo.html"
+    },
+    {
+      "id": "folio-armillary-fish",
+      "kind": "model",
+      "entry": "community/folio-armillary-fish/index.mjs",
+      "description": "灯笼鱼潜艇 · 三维 · 深海 鱼艇 机械鱼 anglerfish",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 开动尾桨 / 收桨",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-armillary-fish",
+      "sourceName": "灯笼鱼潜艇",
+      "sourcePage": "harness/reuse/community/folio-armillary-fish",
+      "provenance": "community/folio-armillary-fish/provenance.json",
+      "demo": "community/folio-armillary-fish/demo.html"
+    },
+    {
+      "id": "folio-automaton",
+      "kind": "model",
+      "entry": "community/folio-automaton/index.mjs",
+      "description": "金翅蜻蜓 · 三维 · 黄铜 昆虫 珠宝 dragonfly automaton",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 鼓翼 / 静止",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-automaton",
+      "sourceName": "金翅蜻蜓",
+      "sourcePage": "harness/reuse/community/folio-automaton",
+      "provenance": "community/folio-automaton/provenance.json",
+      "demo": "community/folio-automaton/demo.html"
+    },
+    {
+      "id": "folio-lanternboat",
+      "kind": "model",
+      "entry": "community/folio-lanternboat/index.mjs",
+      "description": "荷塘乌篷 · 三维 · 江南 渔船 莲叶 boat lotus",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 开船 / 靠岸",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-lanternboat",
+      "sourceName": "荷塘乌篷",
+      "sourcePage": "harness/reuse/community/folio-lanternboat",
+      "provenance": "community/folio-lanternboat/provenance.json",
+      "demo": "community/folio-lanternboat/demo.html"
+    },
+    {
+      "id": "folio-pressbench",
+      "kind": "model",
+      "entry": "community/folio-pressbench/index.mjs",
+      "description": "活字压印台 · 三维 · 印刷 印刷机 工坊 printing press",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 压印 / 抬起",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-pressbench",
+      "sourceName": "活字压印台",
+      "sourcePage": "harness/reuse/community/folio-pressbench",
+      "provenance": "community/folio-pressbench/provenance.json",
+      "demo": "community/folio-pressbench/demo.html"
+    },
+    {
+      "id": "folio-cablecar",
+      "kind": "model",
+      "entry": "community/folio-cablecar/index.mjs",
+      "description": "松岭缆车 · 三维 · 雪山 缆车 山林 alpine cable car",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 上行 / 下行",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-cablecar",
+      "sourceName": "松岭缆车",
+      "sourcePage": "harness/reuse/community/folio-cablecar",
+      "provenance": "community/folio-cablecar/provenance.json",
+      "demo": "community/folio-cablecar/demo.html"
+    },
+    {
+      "id": "folio-anemone",
+      "kind": "model",
+      "entry": "community/folio-anemone/index.mjs",
+      "description": "珊瑚寄居蟹 · 三维 · 潮池 寄居蟹 海螺 hermit crab",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 探出蟹钳 / 缩回",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-anemone",
+      "sourceName": "珊瑚寄居蟹",
+      "sourcePage": "harness/reuse/community/folio-anemone",
+      "provenance": "community/folio-anemone/provenance.json",
+      "demo": "community/folio-anemone/demo.html"
+    },
+    {
+      "id": "folio-electric",
+      "kind": "model",
+      "entry": "community/folio-electric/index.mjs",
+      "description": "海沫电吉他 · 三维 · 电吉他 琴弦 摇滚 guitar strings",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 扫弦 / 停弦",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs",
+        "Web Audio",
+        "community/folio-workshop/resonance.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-electric",
+      "sourceName": "海沫电吉他",
+      "sourcePage": "harness/reuse/community/folio-electric",
+      "provenance": "community/folio-electric/provenance.json",
+      "demo": "community/folio-electric/demo.html"
+    },
+    {
+      "id": "folio-orrery-clock",
+      "kind": "model",
+      "entry": "community/folio-orrery-clock/index.mjs",
+      "description": "森林布谷钟 · 三维 · 挂钟 木雕 布谷鸟 cuckoo clock",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 整点报时 / 回巢",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs",
+        "Web Audio",
+        "community/folio-workshop/resonance.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-orrery-clock",
+      "sourceName": "森林布谷钟",
+      "sourcePage": "harness/reuse/community/folio-orrery-clock",
+      "provenance": "community/folio-orrery-clock/provenance.json",
+      "demo": "community/folio-orrery-clock/demo.html"
+    },
+    {
+      "id": "folio-harbor-crane",
+      "kind": "model",
+      "entry": "community/folio-harbor-crane/index.mjs",
+      "description": "鹿港龙门吊 · 三维 · 工业 港口 集装箱 起重机 gantry crane",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 起吊 / 落箱",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-harbor-crane",
+      "sourceName": "鹿港龙门吊",
+      "sourcePage": "harness/reuse/community/folio-harbor-crane",
+      "provenance": "community/folio-harbor-crane/provenance.json",
+      "demo": "community/folio-harbor-crane/demo.html"
+    },
+    {
+      "id": "folio-radar",
+      "kind": "model",
+      "entry": "community/folio-radar/index.mjs",
+      "description": "远星接收站 · 三维 · 天线 抛物面 阵列 雷达 radio telescope",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 搜索信号 / 归零",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-radar",
+      "sourceName": "远星接收站",
+      "sourcePage": "harness/reuse/community/folio-radar",
+      "provenance": "community/folio-radar/provenance.json",
+      "demo": "community/folio-radar/demo.html"
+    },
+    {
+      "id": "folio-sewing",
+      "kind": "model",
+      "entry": "community/folio-sewing/index.mjs",
+      "description": "黄铜缝纫机 · 三维 · 手轮 针脚 线轴 sewing machine",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 走针 / 停针",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-sewing",
+      "sourceName": "黄铜缝纫机",
+      "sourcePage": "harness/reuse/community/folio-sewing",
+      "provenance": "community/folio-sewing/provenance.json",
+      "demo": "community/folio-sewing/demo.html"
+    },
+    {
+      "id": "folio-puffer",
+      "kind": "model",
+      "entry": "community/folio-puffer/index.mjs",
+      "description": "河豚气球 · 三维 · 河豚 鱼刺 珊瑚礁 pufferfish",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 鼓气 / 放松",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-puffer",
+      "sourceName": "河豚气球",
+      "sourcePage": "harness/reuse/community/folio-puffer",
+      "provenance": "community/folio-puffer/provenance.json",
+      "demo": "community/folio-puffer/demo.html"
+    },
+    {
+      "id": "folio-espresso",
+      "kind": "model",
+      "entry": "community/folio-espresso/index.mjs",
+      "description": "早班咖啡机 · 三维 · 压力表 手柄 咖啡 espresso machine",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 萃取 / 停止",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-espresso",
+      "sourceName": "早班咖啡机",
+      "sourcePage": "harness/reuse/community/folio-espresso",
+      "provenance": "community/folio-espresso/provenance.json",
+      "demo": "community/folio-espresso/demo.html"
     }
   ]
 }
