@@ -209,3 +209,40 @@ test('ten-tool creation and takeover retain edits across offline turns',async t=
   assert.match(fs.readFileSync(file,'utf8'),/Manual decision$/);
   assert.deepEqual(fs.readFileSync(entry),before);
 });
+
+test('automatic pipeline publishes only live design assets and never falls back to private recipes',()=>{
+  const recipe=sample('design');
+  assert.equal(host.compose(recipe).recipe.jobs.length,10);
+  recipe.jobs.push({tool:'pipeline'});
+  const paths=()=>host.compose(recipe).recipe.jobs.at(-1).input.assets.map(a=>a.path).sort();
+  const publicFiles=['graybox/layout.json','graybox/layout.tscn','tables/config.json'];
+  assert.deepEqual(paths(),[...publicFiles,'ugc/manifest.json','ugc/release.json']);
+  const ugc=sample('ugc');
+  ugc.events.push({action:'withdraw',actor:'Kai',version:2,note:'Author request',changes:[]});
+  recipe.jobs.find(j=>j.tool==='ugc').input=ugc;
+  assert.deepEqual(paths(),publicFiles);
+  assert.throws(()=>host.compose({jobs:[{tool:'study'},{tool:'pipeline'}]}),/No distributable/);
+  assert.doesNotMatch(build('preflight')['loop.mjs'],/budget|comparisons|tasks/);
+});
+
+test('a failed second table installation restores every previous revision',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'ga-interrupted-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const out=path.join(root,'out'),dirs=['first','second'].map(name=>path.join(root,name));
+  for(const dir of dirs)fs.mkdirSync(dir);
+  host.compose({jobs:[{tool:'tables'}]},{out});
+  const bundle=path.join(out,'tables');
+  sync(bundle,0,1,dirs);
+  const link=fs.linkSync;
+  t.mock.method(fs,'linkSync',(source,target)=>{
+    if(path.dirname(target)===fs.realpathSync(dirs[1]))throw Error('Simulated disk failure');
+    return link(source,target);
+  });
+  assert.throws(()=>sync(bundle,1,2,dirs),/disk failure/);
+  t.mock.restoreAll();
+  for(const dir of dirs){
+    assert.deepEqual(fs.readdirSync(dir),['ga-config.json']);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'ga-config.json'))).revision,1);
+  }
+  assert.equal(sync(bundle,1,2,dirs).revision,2);
+});

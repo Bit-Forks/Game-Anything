@@ -8,6 +8,16 @@ import `invoke` and `writeBundle` from index.mjs and call
 Always keep original inputs. Review changes in a fresh directory. Revert by selecting
 the previous bundle. Composition and creation never execute an emitted script.
 
+To try all ten, run
+`ga project compose --input harness/cli/lib/project/production/examples/design.json --out trial`.
+The example links graybox to UGC and equipment to balance. Add a job with tool
+`pipeline` to prepare a runtime manifest. For design tools its automatic selection
+is limited to graybox geometry, live UGC with its manifest and active table config.
+With only private outputs it requires an explicit, reviewed asset list.
+Keep the working directory private, including recipe.json and revision histories.
+Review the active table values, map objects, author credits and browser modules
+before distribution.
+
 ## Preproduction and tuning
 
 * preflight runs an integer-resource loop with named actions. The first origin opens

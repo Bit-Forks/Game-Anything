@@ -11,6 +11,7 @@ export const preflight=studio('preflight','game','build',{
   design,tests:list(obj({id,revision:int(1),source:{...str,pattern:'^(script|playtest)$'},actions:list(id,1,500),expected:{...str,pattern:'^(win|stall)$'}}),1,500)
 },({design:d,tests})=>{
   const version=digest(d);
+  const {initial,goal,turns,loop}=d;
   const actions=d.loop.map(r=>r.id);
   unique(actions,'action');
   unique(tests.map(t=>t.id),'trial');
@@ -51,5 +52,5 @@ export const preflight=studio('preflight','game','build',{
   const warnings=trials.filter(t=>!t.met).map(t=>'Unexpected outcome '+t.id);
   if(cost.remaining<0)warnings.push('Over budget');
   return {warnings,assets:{'GDD.md':lines.join('\n\n')+'\n','design.json':json(d),'cost.json':json(cost),
-    'trials.json':json({version,trials}),'loop.mjs':template('loop.mjs')+'\nexport const design='+JSON.stringify(d)+';\n'}};
+    'trials.json':json({version,trials}),'loop.mjs':template('loop.mjs')+'\nexport const design='+JSON.stringify({initial,goal,turns,loop})+';\n'}};
 });

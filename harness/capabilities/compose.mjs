@@ -36,10 +36,17 @@ export function select(request,dir){
   return {jobs};
 }
 
+// A production bundle contains private working files. Only runtime assets ship by default.
+const distributable={
+  graybox:['layout.json','layout.tscn'],
+  ugc:['manifest.json','release.json'],
+  tables:['config.json']
+};
 function graph(results){
   const assets=[];
   for(const [tool,out] of results){
     for(const file of out.files){
+      if(tools[tool].domain==='design'&&!distributable[tool]?.includes(file.name))continue;
       if(!/\.(json|tscn)$/.test(file.name)||file.name==='baseline.json')continue;
       assets.push({name:tool+'_'+digest(file.name).slice(0,12),path:tool+'/'+file.name,deps:[]});
     }
@@ -51,6 +58,8 @@ function graph(results){
     for(const other of assets)if(other!==asset&&other.path.startsWith(tool+'/')&&
       text.includes('path="'+other.path.slice(tool.length+1)+'"'))asset.deps.push(other.name);
   }
+  check(assets.length||![...results.keys()].some(t=>tools[t].domain==='design'),
+    'No distributable assets. Supply a reviewed pipeline manifest or omit pipeline');
   if(!assets.length)assets.push({name:'recipe',path:'recipe.json',deps:[]});
   return {targets:['godot','web'],assets};
 }

@@ -26,6 +26,7 @@ export function sync(bundle,expected,revision,targets,preview=false){
     fail('Conflict at '+file);
   }
   const changes=[],locks=[];
+  let committed=false;
   const report={expected,revision,files,sha256:sha(after),preview};
   for(const file of files)verify(file,before);
   if(preview)return report;
@@ -49,24 +50,38 @@ export function sync(bundle,expected,revision,targets,preview=false){
       fs.unlinkSync(path.join(lock,'next'));
     }
     for(const file of files)verify(file,after);
-    for(const {lock} of changes)if(before)fs.unlinkSync(path.join(lock,'old'));
+    committed=true;
     return report;
   }catch(error){
+    const failures=[];
     for(const {file,lock,installed} of changes.reverse()){
-      if(before&&!stat(path.join(lock,'old')))continue;
-      if(installed){verify(file,after);fs.unlinkSync(file);}
-      if(before){
-        if(stat(file))fail('Concurrent edit. Recover from '+lock);
-        fs.renameSync(path.join(lock,'old'),file);
-      }
+      try{
+        if(installed){
+          const next=path.join(lock,'next');
+          if(stat(next))fs.unlinkSync(next);
+          verify(file,after);
+          fs.unlinkSync(file);
+        }
+        if(before){
+          if(stat(file))fail('Concurrent edit. Recover from '+lock);
+          fs.renameSync(path.join(lock,'old'),file);
+        }
+      }catch(problem){failures.push(problem.message);}
     }
+    if(failures.length)throw Error(error.message+'. Check retained locks: '+failures.join(', '),{cause:error});
     throw error;
   }finally{
+    // After all destinations verify, a cleanup failure cannot trigger a partial rollback.
+    const retained=[];
     for(const lock of locks){
-      const temp=path.join(lock,'next');
-      if(stat(temp))fs.unlinkSync(temp);
-      if(!fs.readdirSync(lock).length)fs.rmdirSync(lock);
+      try{
+        const temp=path.join(lock,'next');
+        if(stat(temp))fs.unlinkSync(temp);
+        if(committed&&before)fs.unlinkSync(path.join(lock,'old'));
+        if(!fs.readdirSync(lock).length)fs.rmdirSync(lock);
+      }catch{retained.push(lock);}
     }
+    if(retained.length&&committed)report.retainedLocks=retained;
   }
 }
 

@@ -10,12 +10,12 @@ fs.mkdirSync(dir);
 fs.mkdirSync(path.join(dir,'core'));
 fs.mkdirSync(path.join(dir,'production'));
 const copy = (src,dst) => fs.copyFileSync(new URL(src,import.meta.url),path.join(dir,dst),fs.constants.COPYFILE_EXCL);
-if (tools[name].operation==='build')
+if (tools[name].domain==='design') copy('DESIGN.md','README.md');
+else if (tools[name].operation==='build')
   copy('STUDIO.md','README.md');
 copy('../core/contracts.mjs','core/contracts.mjs');
 if (name === 'world') copy('../core/files.mjs','core/files.mjs');
 copy('examples/'+name+'.json','example.json');
-if (tools[name].domain==='design') copy('DESIGN.md','DESIGN.md');
 if(name==='dynamics') copy('examples/space.json','space.json');
 if (name === 'gameplay') copy('examples/moveset.json','moveset.json');
 if (name === 'gameplay') copy('examples/combat-pose.json','combat-pose.json');
