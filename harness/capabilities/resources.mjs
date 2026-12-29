@@ -1,5 +1,9 @@
 export const assets = {
   pipeline: ['web-build.mjs','compile.mjs'],
+  preflight: ["loop.mjs"],
+  graybox: ["navigate.mjs"],
+  loadout: ["wardrobe.mjs"],
+  balance: ["duel.mjs"],
   languages: ['locale-ui.mjs','languages.gd','translate.mjs'],
   effects: [],
   weather: ['cells.gd','reflection.mjs','weather.gd', 'wet.gdshader', 'storm.gdshader'],

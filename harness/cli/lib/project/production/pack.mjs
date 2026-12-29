@@ -15,6 +15,7 @@ if (tools[name].operation==='build')
 copy('../core/contracts.mjs','core/contracts.mjs');
 if (name === 'world') copy('../core/files.mjs','core/files.mjs');
 copy('examples/'+name+'.json','example.json');
+if (tools[name].domain==='design') copy('DESIGN.md','DESIGN.md');
 if(name==='dynamics') copy('examples/space.json','space.json');
 if (name === 'gameplay') copy('examples/moveset.json','moveset.json');
 if (name === 'gameplay') copy('examples/combat-pose.json','combat-pose.json');

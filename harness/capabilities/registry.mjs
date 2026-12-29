@@ -17,6 +17,10 @@ import {world} from '../cli/lib/project/world.mjs';
 import {godot} from '../cli/lib/project/godot.mjs';
 import {unity} from '../cli/lib/project/unity/request.mjs';
 import {unreal} from '../cli/lib/project/unreal/request.mjs';
+import {preflight} from './design/preflight.mjs';
+import {graybox} from './design/graybox.mjs';
+import {loadout} from './design/loadout.mjs';
+import {balance} from './design/balance.mjs';
 import {assets} from './resources.mjs';
 
 export const engines={godot:'native',unity:'unity',unreal:'unreal'};
@@ -29,6 +33,10 @@ function define(plugin,domain,operation,skill,match,browser){
     source:new URL('./'+domain+'/'+name+'.mjs',import.meta.url)}];
 }
 export const tools=Object.fromEntries([
+  define(preflight,'design','build','game-design',/策划案|核心循环|竞品分析|预制作|\b(gdd|preproduction|core loop|competitive analysis)\b/i,'loop.mjs'),
+  define(graybox,'design','build','level-design',/灰盒|地牢生成|关卡编辑|玩家路线|\b(graybox|greybox|dungeon generator|level editor)\b/i,'navigate.mjs'),
+  define(loadout,'design','build','save-progression',/捏脸|装备词条|角色装备|职业树|技能树|换装|\b(loadouts?|character creator|skill trees?|affixes)\b/i,'wardrobe.mjs'),
+  define(balance,'design','build','economy-balance',/数值平衡|平衡实验室|对战模拟|多目标调参|\b(balance lab|combat balance|balance tuning)\b/i,'duel.mjs'),
   define(gameplay,'gameplay','practice','game-design',/格斗|连招|近战|战斗系统|\b(combos?|fighting|melee|combat)\b/i),
   define(art,'art','prepare','blender',/模型导入|绑定骨骼|\b(blender|rigging|retargeting)\b/i),
   define(narrative,'narrative','quest','narrative',/剧情分支|分支剧情|分支对话|任务线|\b(branching|quests?|storylines?)\b/i),

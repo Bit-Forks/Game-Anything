@@ -63,13 +63,35 @@ export function prepare(recipe,host,{dir,inspect=false}={}){
   check(!project||dir,'Supply the existing project with --dir');
   const seen=new Set(),results=new Map(),jobs=[],web=[],defaults=[];
   for(const job of recipe.jobs){
-    check(fields(job,['tool','operation','input'])&&typeof job.tool==='string'&&Object.hasOwn(tools,job.tool),'Unknown creation tool');
+    check(fields(job,['tool','operation','input','from'])&&typeof job.tool==='string'&&Object.hasOwn(tools,job.tool),'Unknown creation tool');
     check(!seen.has(job.tool),'Duplicate creation tool '+job.tool);
     seen.add(job.tool);
   }
+  // Resolve explicit in-memory JSON links only. Never treat a link as a disk path.
+  const ordered=[],pending=new Map(recipe.jobs.map(j=>[j.tool,j]));
+  function visit(job){
+    if(!pending.has(job.tool))return;
+    check(pending.get(job.tool),'Cycle at '+job.tool);
+    pending.set(job.tool,null);
+    if(job.from!==undefined){
+      check(record(job.from)&&Object.keys(job.from).length,'Expected field links');
+      for(const [key,ref] of Object.entries(job.from)){
+        check(/^[a-zA-Z][a-zA-Z0-9_]*$/.test(key)&&typeof ref==='string'&&/^[a-z]+\/[\w-]+\.json$/.test(ref),'Invalid bundle link');
+        const source=ref.split('/')[0];
+        check(seen.has(source)&&source!=='pipeline','Unknown upstream tool '+source);
+        if(pending.has(source)){
+          check(pending.get(source),'Cycle at '+source);
+          visit(pending.get(source));
+        }
+      }
+    }
+    ordered.push(job);
+    pending.delete(job.tool);
+  }
   // Derive the pipeline manifest from the actual sibling bundles.
   const rank=tool=>({knowledge:-1,backend:1,collab:2,pipeline:3})[tool]??0;
-  for(const job of [...recipe.jobs].sort((a,b)=>rank(a.tool)-rank(b.tool))){
+  for(const job of [...recipe.jobs].sort((a,b)=>rank(a.tool)-rank(b.tool)))visit(job);
+  for(const job of ordered){
     const {tool}=job,row=tools[tool];
     const operation=job.operation===undefined?row.operation:job.operation;
     check(typeof operation==='string'&&(row.plugin?Object.hasOwn(row.plugin.operations,operation):operation===row.operation),'Invalid operation for '+tool);
@@ -79,9 +101,19 @@ export function prepare(recipe,host,{dir,inspect=false}={}){
       input=row.domain==='workshop'?workshopDefault(tool,dir,results):tool==='pipeline'?graph(results):sample(operation==='space'?'space':tool);
       if(tool!=='pipeline')defaults.push(tool);
     }
+    if(job.from){
+      check(record(input),'Expected link destination object');
+      input={...input};
+      for(const [key,ref] of Object.entries(job.from)){
+        const [source,name]=ref.split('/');
+        const file=results.get(source).files.find(f=>f.name===name);
+        check(file,'Missing bundle asset '+ref);
+        input[key]=JSON.parse(file.content);
+      }
+    }
     const result=host.invoke(tool,operation,input,{dir,results,inspect});
     check(result.tool===tool&&result.files?.length,'Expected bundle operation for '+tool);
-    jobs.push({tool,operation,input});
+    jobs.push({tool,operation,input,...(job.from&&{from:job.from})});
     results.set(tool,result);
     const module=result.files.find(f=>f.name===row.browser);
     if(module)web.push({tool,name:module.name,content:module.content});

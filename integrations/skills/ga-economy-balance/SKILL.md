@@ -20,3 +20,7 @@ If the rich always snowball, compare a recurring expense with diminishing margin
 [balance and economy](references/balance-and-economy.md)
 
 [Economy and balance](workflow.md)
+
+## balance production bundle
+
+Use `ga project invoke --tool balance --operation build --input input.json --out NEW --json`. Use matched seeds and review draw rate, duration and change cost alongside fairness. See `harness/cli/lib/project/production/DESIGN.md` and `examples/balance.json`.
