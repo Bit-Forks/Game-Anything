@@ -87,6 +87,20 @@ Bu konuları [22 tarayıcı oyununda][gamehub] keşfedin.
 
 ## 📰 Haberler
 
+- **2026-12-30** 🚀 **Tek kişilik maceralardan çevrimiçi çok oyunculu oyunlara, RPG’lerden sanal gerçekliğe.** [10 yeni oyun geliştirme aracıyla](harness/cli/lib/project/production/SERVICES.md) birlikte [Harness](harness/capabilities/README.md) artık **bir arada kullanabileceğiniz 29 araç** sunuyor. Yapmak istediğiniz oyunu anlatın, ajan gereken araçları seçsin. Dilerseniz bu araçlardan herhangi birini mevcut projenize ekleyin.
+
+  ⚔️ **Kapsamlı bir karakter gelişim sistemine sahip bir RPG yapın.** Canavarları yenip ekipman toplayın, envanterinizdeki eşyaları kullanın ve yetenek ağacında yeni dövüş tekniklerinin kilidini açın. Oyun içi mağaza, abonelik ödülleri ve başarımlar ekleyin. Oyuncular menülerde fare, klavye veya oyun kumandasıyla gezinebilsin ve kayıtlı oyunlarını açıp maceraya kaldıkları yerden devam edebilsin.
+
+  🎧 **Arkadaşlarınızla ekip kurup bir zindana baskın düzenleyin.** Arkadaş ekleyin, ekip arkadaşlarınızı davet edin ve sesli grup sohbetinde taktik belirleyin. Özel sunucularla çatışmaları ve oyuncuların durumunu eşitleyin, bağlantısı kopan oyuncuların oyuna dönmesini sağlayın, oyuncuları odalara atayın ve sunucu sayısını talebe göre ayarlayın. Bu araçları birleştirerek iş birliğine dayalı bir hayatta kalma oyunu, rekabetçi bir arena veya sıra tabanlı bir strateji oyunu yapabilirsiniz.
+
+  🌍 **Oyunculara her gün keşfedecek yeni bir şey sunun.** Hafta sonları iki kat deneyim puanı verin, süreli görevler ve mevsimlik etkinlikler tasarlayın. Düşmanların zorluk seviyesini ve düşürdükleri eşyaları ayarlayın. Yeni kuralları herkese açmadan önce küçük bir oyuncu grubunun denemesine izin verin. Sunucu tarafında doğrulama, şüpheli takasların izlenmesi ve değişikliklerin otomatik olarak geri alınması oyunun adil kalmasına yardımcı olur.
+
+  🎬 **Bir performansı karakter animasyonuna dönüştürün.** Videodan çıkardığınız vücut hareketlerini parmak hareketleri, yüz ifadeleri ve kök hareketiyle birleştirerek Godot’ta düzenlenebilir animasyonlar oluşturun. Aynı performansı farklı iskeletlere sahip karakterlere uyarlayarak diyaloglarda, dövüş sahnelerinde ve ara sahnelerde kullanın.
+
+  🥽 **Oyuncuların bulmacaları elleriyle çözdüğü bir VR oyunu yapın.** Uzanıp bir anahtarı alın, gizli bir ipucu bulmak için bir nesneyi çevirin ve odanın diğer ucuna ışınlanın. AR oyunlarında sanal nesneleri gerçek mekânlara yerleştirin. VR gözlüğünü takmadan önce iki elle etkileşimi masaüstünde deneyin.
+
+  🎮 **Aynı oyunu oynamanın daha fazla yolunu sunun.** Steam başarımlarını ve bulut kayıtlarını oyununuza ekleyin. Steam Atölyesi ile oyuncuların kendi içeriklerini paylaşmasını sağlayın. PlayStation, Xbox ve Nintendo Switch için kumanda tuşlarını eşleştirin, kullanıcıya özel kayıtları ve oyunu askıya alıp sürdürme işlevlerini hazırlayın.
+
 - **2026-12-29** 🧩 **Yeni oyunlar ve mevcut projeler için tek bir [Harness](harness/capabilities/README.md).** Ajan artık [sekiz üretim aracı](harness/cli/lib/project/production/STUDIO.md) ve [28 Aralık’ta eklenen beş araç](harness/capabilities/README.md#workshop-tools-in-a-creation-round) dahil **19 araç** arasından ihtiyacınıza uygun olanları seçebiliyor. “3D racing in heavy rain with touch steering and cloud saves” yazın. `ga start` fizik, hava durumu, dokunmatik kontroller ve oyun kayıtları için yerel bir sunucu seçer. Mevcut projelerde aynı düzenlenebilir dosyaları `ga project compose` ile oluşturabilirsiniz. Bir meteor yağmuru istediğinizde ajan [30 WebGL2 efektinden](harness/capabilities/README.md#webgl2-effects) uygun olanı seçer ve oyunun kontrollerini korur.
 
   🎮 **Oyununuzun mevcut mantığını kullanın.** Ajan, Web oyununun kaynak kodunu okuyup [dokunmatik düğmeleri mevcut eylemlere ve sıfırlama işlevine otomatik olarak bağlar](harness/capabilities/README.md#automatic-gameplay-callbacks). [Godot, Unity ve Unreal projelerinde](harness/capabilities/README.md#native-game-scripts) `ga project bind` ile bulunan betikleri, bileşenleri ve değişiklikleri inceleyebilir, uygulayabilir veya geri alabilirsiniz.
@@ -105,6 +119,9 @@ Bu konuları [22 tarayıcı oyununda][gamehub] keşfedin.
   - Oyun türüne göre tasarım önerileri bulun, oyuncuların ne sıklıkla geri döndüğünü ölçün ve etkinlikleri planlayın. Yerel bir sunucuyla buluta kaydetme ve lonca özellikleri ekleyin, NPC davranış ağaçları oluşturun ve artımlı derlemeden önce oyun varlıklarındaki çakışmaları tespit edin.
   - Araçları 24 oyunda test ettik. Bunların 13’ünde [her strateji için aynı başlangıç değerleriyle 416 tur simüle ettik](harness/cli/lib/workshop/README.md#compare-game-strategies). Oyuna özel yapay zekâ stratejileri 392 tur, oyunların mevcut stratejileri 376 tur, genel strateji ise 30 tur kazandı.
 
+<details>
+<summary>Önceki güncellemeleri görüntüle</summary>
+
 - **2026-12-27** 🧩 **Godot 4, Unity 6 ve Unreal Engine 5 projelerini [aynı `ga` komutlarıyla](integrations/skills/ga-project/SKILL.md) geliştirin ve test edin.** Değişiklikleri önizleyin veya geri alın, [girdileri yeniden oynatarak hataları tekrarlayın ve takılmaların yerini bulun](harness/cli/lib/production/README.md). Godot’ta 32 bölgeyle yapılan deneyde yüksek yük altında kare işleme ve bölge yükleme süreleri hâlâ hedefleri aşıyor.
 
   📦 [Beş SDK](harness/cli/lib/project/production/README.md#single-package-and-tests) arasından yalnızca ihtiyacınız olanları kurun. Gameplay ile komboları ayarlayın, World ile takımadalar oluşturun ve Art ile Blender’da animasyonları karakterler arasında aktarın. Narrative hikâyedeki çıkmazları bulur. Economy oyuncunun ilk kez hangi alışverişte ne kadar parasının eksik kaldığını gösterir. Aynı çalışma ortamını kullanan ekipler [CLI’yi çevrimdışı kullanım için paketleyebilir](harness/cli/lib/project/production/README.md#offline-cli-for-a-team). SDK dosyaları yazmadan önce içeriklerini ve özet değerlerini doğrular.
@@ -118,9 +135,6 @@ Bu konuları [22 tarayıcı oyununda][gamehub] keşfedin.
   🛠️ **Ajan API’sinde iki düzeltme.** Python’da `VecEnv.step_selected()` çağrısı döndükten sonra eylem nesnesini yeniden kullansanız bile kuyruktaki eylem değişmez ([#107](https://github.com/HKUDS/Game-Anything/pull/107)). JavaScript istemcisi, stdio veya HTTP üzerinden gönderilen bir istek 4 MiB sınırını aştığında bu sınırı bildirir ve sıradaki isteği işler ([#108](https://github.com/HKUDS/Game-Anything/pull/108)). Her iki düzeltme için [@asahikiko](https://github.com/asahikiko) kullanıcısına teşekkürler.
 
   🔒 Artık [güvenlik açıklarını GitHub üzerinden gizli olarak bildirebilirsiniz](https://github.com/HKUDS/Game-Anything/security/advisories/new).
-
-<details>
-<summary>Önceki güncellemeleri görüntüle</summary>
 
 - **2026-12-26** 🕹️ **Farklı ağlardaki arkadaşlarınızla oynayın.** `ga online init` ile gerçek zamanlı bir iş birliği oyunu veya sıra tabanlı bir karşılaşma oluşturup [Cloudflare ya da Pinggy](#başka-bir-bilgisayardaki-arkadaşınızla-oynayın) üzerinden geçici davet bağlantısını paylaşın. Arkadaşlarınız tarayıcıdan katılıp bağlantı koparsa 30 saniye içinde geri dönebilir. [`ga online add`](integrations/skills/ga-online/SKILL.md) ile mevcut kuralları ve tek oyunculu modu koruyarak çok oyunculu mod değişikliklerini önizleyin. [`ga environment`](integrations/skills/ga-environment/SKILL.md) ile grafik arayüzü olmadan çalışan bir Godot sahnesini veya oyun kurallarını sürümlü bir görev olarak paketleyin. Başarı, başarısızlık ve adım sınırına ulaşma sonuçlarını doğrulamak için aynı girdileri JavaScript ve Python’da yeniden oynatın. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
 

@@ -24,6 +24,7 @@ export function select(request,dir){
     if(!row.match.test(text))continue;
     const operation=tool==='dynamics'&&spatial?'space':row.operation;
     const job={tool,operation};
+    if(tool==='spatial'&&/增强现实|\bar\b/i.test(text))job.input={...sample(tool),mode:'ar'};
     if(tool==='effects')job.input=chooseEffect(text);
     if(tool==='knowledge'&&!dir)job.input=knowledgeFilter(text);
     if(tool==='handheld'){

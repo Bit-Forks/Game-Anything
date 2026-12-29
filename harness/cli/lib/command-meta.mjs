@@ -130,7 +130,8 @@ export const commands = {
     ['[<dir>]', 'Prepare or import an independent review.', review]])),
   'session role': ['<dir>', 'Prepare a studio role session.', roles],
   'project capabilities': ['', 'List installed plugins and creation tools. Filter routes with --brief. Include skills, commands and reuse modules with --all.', 'all brief= json'],
-  'project bind': ['<dir>', 'Bind Web callbacks or native gameplay scripts (--brief, --source). Use --preview, --api <global> or --undo.', 'preview api= brief= source= input= expect= undo json'],
+  'project bind': ['<dir>', 'Bind Web callbacks or native gameplay scripts (--brief, --source). Use --preview, --api <global>, --undo or --upgrade for a verified Web upgrade.', 'preview api= brief= source= input= expect= undo upgrade json'],
+  'project serve': ['', 'Start selected local test services from --input recipe.json with --dir PRIVATE. Simulated payments only. With fleet, --play opens shared local test seats.', 'input= dir= port= supervisors= trade-limit= play play-port= json'],
   'project compose': ['', 'Preview --input recipe.json or --brief text. Inspect an existing game with --dir. Use --out for fresh editable bundles.', 'input= brief= dir= out= trusted-package informed json'],
   'project invoke': ['', 'Run --tool and --operation from --input. Use --out for a new bundle. Trusted art accepts --derive, --blend, --motion and --target, or --model and --low with --trusted-package.', 'tool= operation= input= dir= out= derive blend= motion= target= model= low= trusted-package json'],
   'project inspect': ['<dir>', 'Read project metadata without running scripts.', 'json'],
@@ -192,7 +193,7 @@ const HELP_GROUPS = [
   ['Unreal Engine', Object.keys(unrealCommands)],
   ['Unity editor and runtime', Object.keys(unityCommands)],
   ['Godot editor and runtime', Object.keys(godotCommands)],
-  ['Native projects', ['project capabilities', 'project compose', 'project bind', 'project invoke', 'project inspect', 'project plan', 'world plan', 'world benchmark', 'project apply', 'project verify', 'project revert', 'project run']],
+  ['Native projects', ['project capabilities', 'project compose', 'project serve', 'project bind', 'project invoke', 'project inspect', 'project plan', 'world plan', 'world benchmark', 'project apply', 'project verify', 'project revert', 'project run']],
   ['Mods for games you own', ['mod match', 'mod init', 'mod remix', 'mod plan', 'mod build', 'mod verify', 'mod release']],
 ];
 

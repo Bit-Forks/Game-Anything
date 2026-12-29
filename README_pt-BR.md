@@ -87,6 +87,20 @@ Em [Twelve Months at the Bank][play-monetary], você define os juros. E se compr
 
 ## 📰 Novidades
 
+- **2026-12-30** 🚀 **Das aventuras solo ao multijogador online, dos RPGs à realidade virtual.** Com [10 novas ferramentas de criação de jogos](harness/cli/lib/project/production/SERVICES.md), o [Harness](harness/capabilities/README.md) agora oferece **29 ferramentas que você pode combinar**. Descreva o jogo que quer fazer e deixe o agente escolher as ferramentas necessárias ou integre qualquer uma delas a um projeto existente.
+
+  ⚔️ **Crie um RPG com um sistema completo de progressão.** Derrote monstros, colete equipamentos, use itens do inventário e desbloqueie novas formas de lutar na árvore de habilidades. Adicione uma loja no jogo, recompensas de assinatura e conquistas. Deixe os jogadores navegar pelos menus com mouse, teclado ou controle e retomar a aventura de onde salvaram.
+
+  🎧 **Reúna os amigos para explorar uma masmorra.** Adicione amigos, convide colegas para o grupo e combine estratégias pelo chat de voz. Use servidores dedicados para sincronizar o combate e o estado dos jogadores, restabelecer conexões e distribuir as partidas entre salas. Ajuste o número de servidores conforme a demanda. Combine essas ferramentas para criar um jogo de sobrevivência cooperativo, uma arena competitiva ou um jogo de estratégia em turnos.
+
+  🌍 **Dê aos jogadores algo novo para descobrir todos os dias.** Crie fins de semana com XP em dobro, desafios por tempo limitado e eventos sazonais. Ajuste a dificuldade dos inimigos e os itens que eles deixam ao serem derrotados. Deixe um grupo pequeno testar novas regras antes de estendê-las a todos. A validação no servidor, o monitoramento de trocas suspeitas e a reversão automática de mudanças ajudam a manter o jogo justo.
+
+  🎬 **Transforme uma atuação em animação de personagem.** Extraia os movimentos do corpo de um vídeo e combine-os com movimentos dos dedos, expressões faciais e movimento da raiz para gerar animações editáveis no Godot. Adapte a mesma atuação a personagens com esqueletos diferentes em diálogos, sequências de combate e cenas cinematográficas.
+
+  🥽 **Crie um jogo de quebra-cabeças em VR que os jogadores resolvem com as próprias mãos.** Pegue uma chave, gire um objeto para encontrar uma pista escondida e se teletransporte para o outro lado da sala. Em jogos de AR, posicione objetos virtuais em espaços reais. Teste as interações com as duas mãos no computador antes de colocar os óculos de realidade virtual.
+
+  🎮 **Ofereça mais maneiras de jogar.** Integre as conquistas e os salvamentos na nuvem do Steam e permita que os jogadores compartilhem suas criações na Oficina Steam. Prepare o mapeamento de botões do controle, os salvamentos por usuário e a lógica de suspensão e retomada para PlayStation, Xbox e Nintendo Switch.
+
 - **2026-12-29** 🧩 **Um só [Harness](harness/capabilities/README.md) para jogos novos e projetos existentes.** O agente agora pode combinar **19 ferramentas**, incluindo [oito de produção](harness/cli/lib/project/production/STUDIO.md) e [as cinco adicionadas em 28 de dezembro](harness/capabilities/README.md#workshop-tools-in-a-creation-round). Experimente “3D racing in heavy rain with touch steering and cloud saves”. O `ga start` seleciona física, clima, controles por toque e um backend local para salvar o progresso. Em projetos existentes, use `ga project compose` para gerar os mesmos arquivos editáveis. Peça uma chuva de meteoros e o agente escolhe um dos [30 efeitos WebGL2](harness/capabilities/README.md#webgl2-effects) sem interferir nos controles do jogo.
 
   🎮 **Aproveite a lógica do seu jogo.** O agente lê o código de jogos Web e [conecta os controles de toque às ações e à reinicialização](harness/capabilities/README.md#automatic-gameplay-callbacks). Em projetos [Godot, Unity e Unreal](harness/capabilities/README.md#native-game-scripts), use `ga project bind` para conferir os scripts e componentes identificados, aplicar as alterações ou desfazê-las.
@@ -105,6 +119,9 @@ Em [Twelve Months at the Bank][play-monetary], você define os juros. E se compr
   - Busque soluções de design por gênero, analise a retenção de jogadores e agende eventos. Use um backend local para oferecer salvamento na nuvem e guildas, crie árvores de comportamento para NPCs e detecte conflitos entre assets antes de uma build incremental.
   - Testamos as ferramentas em 24 jogos. Em 13 deles, [simulamos 416 partidas por estratégia com as mesmas sementes](harness/cli/lib/workshop/README.md#compare-game-strategies). As estratégias de IA adaptadas a cada jogo venceram 392 partidas, as originais venceram 376 e a estratégia genérica venceu 30.
 
+<details>
+<summary>Ver atualizações anteriores</summary>
+
 - **2026-12-27** 🧩 **Desenvolva e teste projetos do Godot 4, Unity 6 e Unreal Engine 5 com [uma única CLI, `ga`](integrations/skills/ga-project/SKILL.md).** Visualize ou desfaça alterações e [repita comandos para reproduzir falhas e localizar travamentos](harness/cli/lib/production/README.md). Sob carga alta, o teste experimental com 32 distritos no Godot ainda excede os limites de tempo por quadro e de carregamento das regiões.
 
   📦 Escolha quais dos [cinco SDKs](harness/cli/lib/project/production/README.md#single-package-and-tests) instalar. Ajuste combos com Gameplay, gere arquipélagos com World e transfira animações entre personagens no Blender com Art. Narrative identifica caminhos sem saída na história e Economy mostra quando o saldo do jogador fica insuficiente pela primeira vez e quanto falta. Equipes com ambientes idênticos podem [preparar a CLI para uso offline](harness/cli/lib/project/production/README.md#offline-cli-for-a-team). O SDK verifica o conteúdo e os hashes antes de gravar os arquivos.
@@ -118,9 +135,6 @@ Em [Twelve Months at the Bank][play-monetary], você define os juros. E se compr
   🛠️ **Correções na API de agentes.** Em Python, após o retorno de `VecEnv.step_selected()`, você pode reutilizar o objeto sem alterar a ação que já está na fila ([#107](https://github.com/HKUDS/Game-Anything/pull/107)). Quando uma requisição via stdio ou HTTP ultrapassa 4 MiB, o cliente JavaScript informa o limite e processa a próxima requisição ([#108](https://github.com/HKUDS/Game-Anything/pull/108)). Agradecemos a [@asahikiko](https://github.com/asahikiko) pelas duas correções.
 
   🔒 Agora você pode [relatar uma vulnerabilidade em particular](https://github.com/HKUDS/Game-Anything/security/advisories/new) pelo GitHub.
-
-<details>
-<summary>Ver atualizações anteriores</summary>
 
 - **2026-12-26** 🕹️ **Jogue com amigos em redes diferentes.** Crie um jogo cooperativo em tempo real ou por turnos com `ga online init` e compartilhe um link temporário via [Cloudflare ou Pinggy](#jogue-com-alguém-em-outro-computador). Seus amigos entram pelo navegador e têm 30 segundos para se reconectar. Com [`ga online add`](integrations/skills/ga-online/SKILL.md), confira as mudanças antes de adicionar o modo multijogador e mantenha as regras e o modo solo. Use [`ga environment`](integrations/skills/ga-environment/SKILL.md) para empacotar uma cena do Godot sem interface gráfica ou só as regras como tarefa com controle de versão. Repita as ações em JavaScript e Python para verificar sucesso, falha e interrupção pelo limite de passos. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
 

@@ -87,6 +87,20 @@ In [Twelve Months at the Bank][play-monetary], you set interest rates. What if y
 
 ## 📰 News
 
+- **2026-12-30** 🚀 **From single-player adventures to online multiplayer, from RPGs to virtual reality.** [10 new game development tools](harness/cli/lib/project/production/SERVICES.md) bring the [Harness](harness/capabilities/README.md) to **29 composable tools**. Describe the game you want to make and let the Agent pick the tools it needs, or bring any of them into an existing project.
+
+  ⚔️ **Build an RPG with a full progression system.** Defeat monsters, collect equipment, use items from your inventory and unlock new ways to fight through a skill tree. Add an in-game shop, subscription rewards and achievements. Let players navigate menus with a mouse, keyboard or gamepad and pick up their adventure from a saved game.
+
+  🎧 **Team up with friends and raid a dungeon together.** Add friends, invite teammates and coordinate over party voice chat. Use dedicated servers to synchronize combat and player state, reconnect players, allocate rooms and scale with demand. Combine these tools to build a co-op survival game, a competitive arena or a turn-based strategy game.
+
+  🌍 **Give players something new to discover every day.** Create double-XP weekends, limited-time challenges and seasonal events. Tune enemy difficulty and item drops. Let a small group of players try new rules before introducing them to everyone. Server-side validation, suspicious trade monitoring and automatic rollback help keep the game fair.
+
+  🎬 **Turn a performance into character animation.** Extract body motion from video, combine it with finger movements, facial expressions and root motion, and generate editable Godot animations. Retarget the same performance to different character skeletons for dialogue, combat sequences and cutscenes.
+
+  🥽 **Build a VR puzzle game that players solve with their hands.** Reach for a key, turn an object to find a hidden clue and teleport across the room. Create AR experiences that place virtual objects in real spaces. Test two-handed interactions on your desktop before putting on a headset.
+
+  🎮 **Bring your game to more ways of playing.** Connect Steam achievements, cloud saves and Workshop integrations for player-created content. Prepare controller mappings, user-specific saves and suspend-and-resume behavior for PlayStation, Xbox and Nintendo Switch.
+
 - **2026-12-29** 🧩 **One [Harness](harness/capabilities/README.md) for new games and existing projects.** The Agent can now choose from **19 tools**, including [eight production tools](harness/cli/lib/project/production/STUDIO.md) and [all five added on December 28](harness/capabilities/README.md#workshop-tools-in-a-creation-round). Try “3D racing in heavy rain with touch steering and cloud saves”. `ga start` selects physics, weather, touch controls and a local save backend. Use `ga project compose` to generate the same editable files in an existing project. Ask for a meteor shower and the Agent picks one of [30 WebGL2 effects](harness/capabilities/README.md#webgl2-effects) without taking over the game’s controls.
 
   🎮 **Keep your gameplay code.** The Agent reads Web game scripts and [binds supported actions and resets](harness/capabilities/README.md#automatic-gameplay-callbacks) to touch controls. For [Godot, Unity and Unreal](harness/capabilities/README.md#native-game-scripts), preview what `ga project bind` found in your code before applying or undoing an edit.
@@ -105,6 +119,9 @@ In [Twelve Months at the Bank][play-monetary], you set interest rates. What if y
   - Find design recipes for your genre, measure player retention and schedule events. Run a local backend for cloud saves and guilds, build NPC behavior trees, and catch asset conflicts before an incremental build.
   - We tested the tools across 24 games. In 13 of them, we [ran each strategy through the same 416 simulated games](harness/cli/lib/workshop/README.md#compare-game-strategies). Game-specific AI strategies won 392 times, the games’ existing strategies won 376 times, and the generic baseline won 30 times.
 
+<details>
+<summary>View earlier updates</summary>
+
 - **2026-12-27** 🧩 **Use [one `ga` CLI](integrations/skills/ga-project/SKILL.md) to develop and test Godot 4, Unity 6 and Unreal Engine 5 projects.** Preview or undo edits and [replay inputs to reproduce bugs and pinpoint stalls](harness/cli/lib/production/README.md). The experimental 32-district Godot benchmark still exceeds its frame and streaming budgets under load.
 
   📦 Choose from [five standalone SDKs](harness/cli/lib/project/production/README.md#single-package-and-tests). Tune combos with Gameplay, generate islands with World and retarget animations in Blender with Art. Narrative finds dead ends in branching stories. Economy shows when players first run short of funds and how much they need. Teams can [pack the CLI for offline use](harness/cli/lib/project/production/README.md#offline-cli-for-a-team) on matching systems. The SDK checks files and digests before writing a bundle.
@@ -118,9 +135,6 @@ In [Twelve Months at the Bank][play-monetary], you set interest rates. What if y
   🛠️ **Agent API fixes.** In Python, you can reuse an action object after `VecEnv.step_selected()` returns without changing the queued action ([#107](https://github.com/HKUDS/Game-Anything/pull/107)). The JavaScript client now reports the 4 MiB request limit over both stdio and HTTP and continues with the next request ([#108](https://github.com/HKUDS/Game-Anything/pull/108)). Thanks to [@asahikiko](https://github.com/asahikiko) for both fixes.
 
   🔒 [Report a vulnerability privately](https://github.com/HKUDS/Game-Anything/security/advisories/new) on GitHub.
-
-<details>
-<summary>View earlier updates</summary>
 
 - **2026-12-26** 🕹️ **Play with friends on different networks.** Start a real-time co-op or turn-based game with `ga online init` and share a temporary invitation link via [Cloudflare or Pinggy](#play-with-a-friend-on-another-computer). Friends join in a browser and have 30 seconds to reconnect. Use [`ga online add`](integrations/skills/ga-online/SKILL.md) to preview multiplayer changes while keeping the original rules and single-player mode. With [`ga environment`](integrations/skills/ga-environment/SKILL.md), package a headless Godot scene or standalone rules as a versioned task and replay the same inputs in JavaScript and Python to check success, failure and the step limit. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
 
