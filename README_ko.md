@@ -28,7 +28,7 @@
 
 [![X에서 팔로우 – 최신 소식 확인](https://img.shields.io/badge/Follow%20on%20X-Track%20the%20latest%20progress-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/Warren_Wu1)
 
-[놀면서 배우기](#놀면서-배우기) · [나만의 게임 만들기](#나만의-게임-만들기) · [GameHub 둘러보기](#gamehub-게임을-만들고-pr을-보내고-모두와-나누세요) · [빠른 시작](#빠른-시작) · [AI 연습](#ai-연습)
+[놀면서 배우기](#놀면서-배우기) · [나만의 게임 만들기](#나만의-게임-만들기) · [GameHub 둘러보기](#gamehub-게임을-만들고-pr을-보내고-모두와-나누세요) · [빠른 시작](#빠른-시작) · [AI 연습](#ai-연습) · [파트너](#-생태계-파트너)
 
 </div>
 
@@ -84,6 +84,25 @@
 </table>
 
 [Twelve Months at the Bank][play-monetary]에서는 금리를 정합니다. 금리를 내릴 때마다 주식을 샀다면 어땠을까요? 개인 트레이딩 에이전트 **[Vibe-Trading](https://github.com/HKUDS/Vibe-Trading)**과 함께 진입·청산 규칙을 정하고, 전략을 백테스트하고, 모의 투자 계좌에서 추적해 보세요.
+
+## 🤝 생태계 파트너
+
+<p align="center">
+  <img src="assets/readme/zhihu-ai-works-card.svg" width="960" alt="Zhihu AI Works × HKUDS — Knowledge Works">
+</p>
+
+**Zhihu AI Works**와 함께 전문가의 지식을 직접 플레이할 수 있는 게임으로 만듭니다.
+
+<details>
+<summary>공동 제작 포스터 전체 보기</summary>
+
+<p align="center">
+  <a href="assets/readme/zhihu-ai-works-game-anything.png"><img src="assets/readme/zhihu-ai-works-game-anything.png" width="480" alt="Zhihu AI Works × HKUDS — Knowledge Works"></a>
+</p>
+
+</details>
+
+지식 공유, 교육 또는 게임 제작 분야에서 협업하고 싶으신가요? [X에서 연락해 주세요](https://x.com/Warren_Wu1).
 
 ## 📰 소식
 

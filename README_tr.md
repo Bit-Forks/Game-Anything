@@ -28,7 +28,7 @@
 
 [![X'te takip et – En son gelişmeleri izle](https://img.shields.io/badge/X%27TE%20TAK%C4%B0P%20ET-EN%20SON%20GEL%C4%B0%C5%9EMELER%C4%B0%20%C4%B0ZLE-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/Warren_Wu1)
 
-[Oynayarak Öğrenme](#oynayarak-öğrenme) · [Kendi Oyununuzu Yapın](#kendi-oyununuzu-yapın) · [GameHub'ı Keşfedin](#gamehub-bir-oyun-yapın-pr-gönderin-herkesle-paylaşın) · [Hızlı Başlangıç](#hızlı-başlangıç) · [Yapay Zeka Pratiği](#yapay-zeka-pratiği)
+[Oynayarak Öğrenme](#oynayarak-öğrenme) · [Kendi Oyununuzu Yapın](#kendi-oyununuzu-yapın) · [GameHub'ı Keşfedin](#gamehub-bir-oyun-yapın-pr-gönderin-herkesle-paylaşın) · [Hızlı Başlangıç](#hızlı-başlangıç) · [Yapay Zeka Pratiği](#yapay-zeka-pratiği) · [İş ortakları](#-ekosistem-ortakları)
 
 </div>
 
@@ -84,6 +84,25 @@ Bu konuları [22 tarayıcı oyununda][gamehub] keşfedin.
 </table>
 
 [Twelve Months at the Bank][play-monetary] oyununda faiz oranlarını siz belirlersiniz. Her faiz indiriminden sonra hisse alsaydınız ne olurdu? [Vibe-Trading](https://github.com/HKUDS/Vibe-Trading) ile alım satım kurallarınızı belirleyin, geçmiş verilerle sınayın ve sanal bir hesapta izleyin.
+
+## 🤝 Ekosistem ortakları
+
+<p align="center">
+  <img src="assets/readme/zhihu-ai-works-card.svg" width="960" alt="Zhihu AI Works × HKUDS — Knowledge Works">
+</p>
+
+**Zhihu AI Works** ile birlikte uzmanların bilgisini etkileşimli oyunlara dönüştürüyoruz.
+
+<details>
+<summary>İş birliği afişinin tamamını görüntüleyin</summary>
+
+<p align="center">
+  <a href="assets/readme/zhihu-ai-works-game-anything.png"><img src="assets/readme/zhihu-ai-works-game-anything.png" width="480" alt="Zhihu AI Works × HKUDS — Knowledge Works"></a>
+</p>
+
+</details>
+
+Bilgi paylaşımı, eğitim veya oyun geliştirme alanında iş birliği yapmak ister misiniz? [X üzerinden bize ulaşın](https://x.com/Warren_Wu1).
 
 ## 📰 Haberler
 

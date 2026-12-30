@@ -28,7 +28,7 @@
 
 [![Siga no X – Acompanhe as novidades](https://img.shields.io/badge/Siga%20no%20X-Acompanhe%20as%20novidades-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/Warren_Wu1)
 
-[Aprender jogando](#aprender-jogando) · [Crie o seu jogo](#crie-o-seu-próprio-jogo) · [Conheça o GameHub](#gamehub-crie-um-jogo-envie-um-pr-compartilhe-com-todos) · [Início rápido](#início-rápido) · [Prática de IA](#prática-de-ia)
+[Aprender jogando](#aprender-jogando) · [Crie o seu jogo](#crie-o-seu-próprio-jogo) · [Conheça o GameHub](#gamehub-crie-um-jogo-envie-um-pr-compartilhe-com-todos) · [Início rápido](#início-rápido) · [Prática de IA](#prática-de-ia) · [Parceiros](#-parceiros-do-ecossistema)
 
 </div>
 
@@ -84,6 +84,25 @@ Explore estes temas em [22 jogos de navegador][gamehub].
 </table>
 
 Em [Twelve Months at the Bank][play-monetary], você define os juros. E se comprasse ações após cada corte? Use o [Vibe-Trading](https://github.com/HKUDS/Vibe-Trading) para definir regras de entrada e saída, testar a estratégia com dados históricos e acompanhar uma carteira simulada.
+
+## 🤝 Parceiros do ecossistema
+
+<p align="center">
+  <img src="assets/readme/zhihu-ai-works-card.svg" width="960" alt="Zhihu AI Works × HKUDS — Knowledge Works">
+</p>
+
+Em parceria com o **Zhihu AI Works**, transformamos o conhecimento de especialistas em jogos interativos.
+
+<details>
+<summary>Ver o pôster completo da parceria</summary>
+
+<p align="center">
+  <a href="assets/readme/zhihu-ai-works-game-anything.png"><img src="assets/readme/zhihu-ai-works-game-anything.png" width="480" alt="Zhihu AI Works × HKUDS — Knowledge Works"></a>
+</p>
+
+</details>
+
+Quer colaborar em projetos de conhecimento, educação ou criação de jogos? [Fale conosco pelo X](https://x.com/Warren_Wu1).
 
 ## 📰 Novidades
 
