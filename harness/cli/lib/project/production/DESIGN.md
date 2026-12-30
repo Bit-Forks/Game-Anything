@@ -81,6 +81,34 @@ The included comparisons, costs, players and matches are illustrative.
   pull ratings halfway to 1500. The same observe(pair,goal).point(event) reducer
   drives live displays and replay(match). Compare frames with spectators.json.
 
+### Rehearse moderation with separate local accounts
+
+Run `ga project compose --brief "graybox, UGC" --out maps` then
+`ga project serve --input maps/recipe.json --dir ./private --json`.
+Use the loopback client in SERVICES.md and register a separate session for
+each role (Lee, Sam, Robin and Kai in the sample) plus a viewer. Use only
+isolated test accounts. Local self-registration does not verify real identities.
+The sample starts after rollback. Set the UGC input's events to an empty
+array in a private recipe before first launch to rehearse from scratch.
+
+~~~js
+const maps = session => body => session.call('extension', {tool:'ugc', body})
+const {revision, source} = await maps(lee)({op:'source'})
+await maps(lee)({op:'append', revision, event:{
+  action:'submit', version:1, note:'Ready', changes:[]
+}})
+const {manifest, release} = await maps(viewer)({op:'release'})
+~~~
+
+Only team accounts can read source and append events. Omit actor, which is
+bound to the session. Submit as the author, approve as the reviewer and publish
+as the publisher. Read the current revision before each append. On a conflict
+read the latest source and review intervening events before attempting a new
+edit. After a lost response check history first. Export source for offline builds.
+A viewer gets only the live pair or two nulls after withdrawal. Restart with
+the same recipe and directory, then log in. Changed seed data requires a new
+private directory. This service does not upload or publicly serve maps.
+
 ## Studies and persistent worlds
 
 * study accepts pseudonymous IDs with pre-exposure session and failure counts.

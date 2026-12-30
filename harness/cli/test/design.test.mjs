@@ -295,6 +295,11 @@ test('twenty-tool bilingual kit binds a live skill menu to a migrated profile',a
   const kit=host.compose(zh,{out});
   assert.equal(kit.builds.length,20);
   assert.equal(host.compose(en).digest,kit.digest);
+  const local=await host.serveLocal(kit.recipe,{dir:path.join(root,'private'),play:true});
+  try{
+    assert.ok(['ugc','hud','fleet','social','commerce','fairplay'].every(tool=>local.tools.includes(tool)));
+    assert.equal((await fetch(local.playUrl)).status,200);
+  }finally{await local.close();}
   const context=await (await getBrowser()).newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block'});
   t.after(()=>context.close());
   const page=await context.newPage(),errors=[];
@@ -333,4 +338,59 @@ test('twenty-tool bilingual kit binds a live skill menu to a migrated profile',a
   assert.equal(points,0);
   assert.equal(stats.attack,kit.recipe.jobs.find(j=>j.tool==='balance').input.fighters[0].attack);
   assert.deepEqual(errors,[]);
+});
+
+import {randomUUID} from 'node:crypto';
+import {client} from '../lib/workshop/client.mjs';
+
+test('UGC binds authors to separate local sessions and preserves reviewed distribution across restart',async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ga-moderation-'));
+  const input=sample('ugc'),events=input.events.splice(0);
+  const recipe={jobs:[{tool:'ugc',input,from:{layout:'graybox/layout.json'}},{tool:'graybox'}]};
+  const passwords=new Map(['Lee','Sam','Robin','Kai','Viewer'].map(user=>[user,randomUUID()]));
+  let server;
+  t.after(async()=>{await server?.close();fs.rmSync(dir,{recursive:true,force:true});});
+  const connect=async(user,op='register')=>{
+    const session=client(server.url);
+    await session.call(op,{user,password:passwords.get(user)});
+    return body=>session.call('extension',{tool:'ugc',body});
+  };
+  server=await host.serveLocal(recipe,{dir});
+  assert.deepEqual(server.tools,['ugc']);
+  const callers={};
+  for(const user of passwords.keys())callers[user]=await connect(user);
+  const release={op:'release'},source={op:'source'};
+  assert.deepEqual(await callers.Viewer(release),{manifest:null,release:null});
+  await assert.rejects(()=>callers.Viewer(source),{status:403});
+  const append=(user,revision,event)=>callers[user]({op:'append',revision,event});
+  await assert.rejects(()=>append('Sam',0,events[0]),/without actor/);
+  const [{actor,...submit}]=events;
+  await assert.rejects(()=>append('Sam',0,submit),/draft author/);
+  const race=await Promise.allSettled([append(actor,0,submit),append(actor,0,submit)]);
+  assert.equal(race.filter(r=>r.status==='fulfilled').length,1);
+  assert.equal(race.find(r=>r.status==='rejected').reason.status,409);
+  await assert.rejects(()=>append(actor,1,{action:'approve',version:1,note:'Self',changes:[]}),/Independent/);
+  for(const [i,{actor,...event}] of events.entries()){
+    if(i===0)continue;
+    assert.deepEqual(await append(actor,i,event),{revision:i+1});
+    if(event.action==='publish')assert.equal((await callers.Viewer(release)).release.version,event.version);
+  }
+  const published=await callers.Viewer(release);
+  assert.deepEqual(Object.keys(published),['manifest','release']);
+  assert.deepEqual(published.release.credits,['Lee','Sam']);
+  assert.equal(published.release.version,2);
+  assert.ok(verify(published.manifest,published.release));
+  await server.close();server=null;
+  const edited=structuredClone(recipe);
+  edited.jobs[0].input.publisher='Sam2';
+  await assert.rejects(()=>host.serveLocal(edited,{dir}),/Different UGC seed/);
+  server=await host.serveLocal(recipe,{dir});
+  callers.Kai=await connect('Kai','login');
+  callers.Viewer=await connect('Viewer','login');
+  assert.deepEqual(await callers.Viewer(release),published);
+  const saved=await callers.Kai(source);
+  assert.deepEqual(saved.source.events,events);
+  assert.deepEqual(build('ugc',saved.source)['release.json'],published.release);
+  await append('Kai',saved.revision,{action:'withdraw',version:2,note:'Removed',changes:[]});
+  assert.deepEqual(await callers.Viewer(release),{manifest:null,release:null});
 });

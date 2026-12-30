@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {randomUUID} from 'node:crypto';
+import {moderation} from './design/moderation.mjs';
 import {serve} from '../cli/lib/workshop/backend.mjs';
 import {open,requireValue as check} from '../cli/lib/workshop/store.mjs';
 
@@ -10,9 +11,9 @@ import {open,requireValue as check} from '../cli/lib/workshop/store.mjs';
 // modules or accept executable paths from a recipe. No access to live accounts.
 export async function localServices(host,recipe,{dir,port=0,supervisors=1,tradePerWindow,play=false,playPort=0}={}){
   check(dir&&Array.isArray(recipe?.jobs),'Supply a recipe and private data directory');
-  const supported=['commerce','social','fleet','fairplay','rollout'];
+  const supported=['commerce','social','fleet','fairplay','rollout','ugc'];
   const jobs=recipe.jobs.filter(j=>supported.includes(j?.tool));
-  check(jobs.length,'Select commerce, social, fleet, fairplay or rollout');
+  check(jobs.length,'Select commerce, social, fleet, fairplay, rollout or ugc');
   check(Number.isInteger(supervisors)&&supervisors>=1&&supervisors<=8&&
     (supervisors===1||jobs.some(j=>j.tool==='fleet')),'Choose 1–8 supervisors for fleet');
   check(tradePerWindow===undefined||jobs.some(j=>j.tool==='fairplay'),'Trade limits require fairplay');
@@ -36,14 +37,23 @@ export async function localServices(host,recipe,{dir,port=0,supervisors=1,tradeP
   }
   try{
     const hud=play&&recipe.jobs.find(j=>j.tool==='hud');
-    const kit=host.compose({jobs:hud?[...jobs,hud]:jobs},{out:root});
-    const tools=kit.builds.map(b=>b.tool);
+    if(hud)jobs.push(hud);
+    // Rebuild linked graybox and loadout data instead of trusting saved snapshots.
+    const upstream=new Set(jobs.flatMap(job=>Object.values(job.from??{})
+      .filter(ref=>typeof ref==='string').map(ref=>ref.split('/')[0])));
+    const linked=recipe.jobs.filter(j=>['graybox','loadout'].includes(j?.tool)&&upstream.has(j.tool));
+    const kit=host.compose({jobs:[...jobs,...linked]},{out:root});
+    const tools=kit.builds.map(b=>b.tool).filter(tool=>supported.includes(tool)||tool==='hud');
     const load=file=>import(pathToFileURL(path.join(root,file)));
     fs.mkdirSync(dir,{recursive:true,mode:0o700});
     check(fs.lstatSync(dir).isDirectory(),'Choose a real directory');
     function database(name){
       open(data,name).close();
       return path.join(data,name);
+    }
+    if(tools.includes('ugc')){
+      const {input}=kit.recipe.jobs.find(job=>job.tool==='ugc');
+      extensions.ugc=retain('ugc',moderation(host,data,input)).request;
     }
     if(tools.includes('fairplay')){
       const {guard}=await load('fairplay/guard.mjs');

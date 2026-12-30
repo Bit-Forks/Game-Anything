@@ -30,7 +30,7 @@ Without --play there is no browser listener or guest provisioning.
 ## Start a local test server
 
 Use Node 22.13+ with SQLite. In an npm project with game-anything installed,
-select any subset of the five server features in your recipe.
+select any subset of commerce, social, fleet, fairplay, rollout and ugc in your recipe.
 
 ~~~sh
 ga project compose --brief "IAP, chat, dedicated server, fair play, hot updates" --out review
