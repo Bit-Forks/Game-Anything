@@ -370,6 +370,13 @@ test('UGC binds authors to separate local sessions and preserves reviewed distri
   assert.equal(race.filter(r=>r.status==='fulfilled').length,1);
   assert.equal(race.find(r=>r.status==='rejected').reason.status,409);
   const pending=await callers.Robin(source);
+  await assert.rejects(()=>callers.Viewer({op:'review',version:1}),{status:403});
+  await assert.rejects(()=>callers.Robin({op:'review',version:99}),{status:400});
+  const preview=await callers.Robin({op:'review',version:1});
+  assert.equal(preview.state,'pending');
+  assert.equal(preview.subject,pending.versions[0].digest);
+  assert.deepEqual(preview.payload.layout,pending.source.layout);
+  assert.deepEqual(await callers.Viewer(release),{manifest:null,release:null});
   assert.equal(pending.versions[0].digest,events[1].subject);
   const approve={action:'approve',version:1,note:'Check',changes:[]};
   await assert.rejects(()=>append('Robin',1,approve),/digest/);
@@ -379,6 +386,14 @@ test('UGC binds authors to separate local sessions and preserves reviewed distri
   for(const [i,{actor,...event}] of events.entries()){
     if(i===0)continue;
     assert.deepEqual(await append(actor,i,event),{revision:i+1});
+    if(event.action==='submit'&&event.version===2){
+      const remix=await callers.Robin({op:'review',version:2});
+      assert.equal(remix.subject,events[i+1].subject);
+      assert.equal(remix.payload.layout.tiles[1][4],'.');
+      assert.deepEqual(remix.payload.credits,['Lee','Sam']);
+      assert.equal(remix.payload.parent,preview.subject);
+      assert.equal((await callers.Viewer(release)).release.version,1);
+    }
     if(event.action==='publish')assert.equal((await callers.Viewer(release)).release.version,event.version);
   }
   const published=await callers.Viewer(release);
@@ -390,11 +405,13 @@ test('UGC binds authors to separate local sessions and preserves reviewed distri
   const edited=structuredClone(recipe);
   edited.jobs[0].input.publisher='Sam2';
   await assert.rejects(()=>host.serveLocal(edited,{dir}),/Different UGC seed/);
+  recipe.jobs[0].input.reviewVersion=1;
   server=await host.serveLocal(recipe,{dir});
   callers.Kai=await connect('Kai','login');
   callers.Viewer=await connect('Viewer','login');
   assert.deepEqual(await callers.Viewer(release),published);
   const saved=await callers.Kai(source);
+  assert.equal(Object.hasOwn(saved.source,'reviewVersion'),false);
   assert.deepEqual(saved.source.events,events);
   assert.deepEqual(build('ugc',saved.source)['release.json'],published.release);
   await append('Kai',saved.revision,{action:'withdraw',version:2,note:'Removed',changes:[]});
@@ -567,4 +584,19 @@ test('typed worksheets distinguish Unity Int32 from portable long values',()=>{
   assert.equal(build('tables',input)['config-1.json'].tables[1].data[0].attack,-2147483649);
   sheet.rows[0][2]='9007199254740992';
   assert.throws(()=>build('tables',input),/Gear!R2C3/);
+});
+
+test('a private version preview reproduces the reviewed map without publishing a pending edit',()=>{
+  const input=sample('ugc');
+  input.events.length=9;
+  const out=build('ugc',{...input,reviewVersion:2});
+  const {review}=out['history.json'];
+  assert.deepEqual(review.payload,out['release.json']);
+  assert.equal(review.subject,out['manifest.json'].digest);
+  assert.deepEqual(out['source.json'],input);
+  const pending=build('ugc',{...input,reviewVersion:3})['history.json'].review;
+  assert.equal(pending.state,'pending');
+  assert.notEqual(pending.subject,review.subject);
+  assert.equal(pending.subject,createHash('sha256').update(JSON.stringify(pending.payload)).digest('hex'));
+  assert.throws(()=>build('ugc',{...input,reviewVersion:4}),/Unknown review/);
 });

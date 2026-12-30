@@ -18,7 +18,7 @@ function validate(layout){
   for(const {at:[x,y]} of objects)check(tiles[y]?.[x]==='.','Placement blocked');
   navigate(layout);
 }
-export const ugc=studio('ugc','hub','build',fields,input=>{
+export const ugc=studio('ugc','hub','build',fields,({reviewVersion,...input})=>{
   const {map,license,owner,editors,reviewers,publisher,layout,events}=input;
   unique([owner,...editors,...reviewers,publisher],'role');
   validate(layout);
@@ -73,7 +73,14 @@ export const ugc=studio('ugc','hub','build',fields,input=>{
     }
     audit.push({sequence:i+1,action,actor,version,note,subject:v.digest,head,live});
   }
-  const assets={'history.json':json({head,live,audit,versions:versions.map(({layout,...r})=>r)}),
+  const history={head,live,audit,versions:versions.map(({layout,...r})=>r)};
+  if(reviewVersion!==undefined){
+    const selected=versions[reviewVersion-1];
+    check(selected,'Unknown review version');
+    const {digest:subject,state,released,...payload}=selected;
+    history.review={subject,state,released,payload};
+  }
+  const assets={'history.json':json(history),
     'source.json':json(input),'verify.mjs':template('ugc-check.mjs')};
   if(live){
     const {state,released,digest:hash,...release}=versions[live-1];
@@ -82,3 +89,5 @@ export const ugc=studio('ugc','hub','build',fields,input=>{
   }
   return {assets,warnings:live?[]:['Nothing available for distribution']};
 });
+// A read selection must not become an edit or be persisted as part of source.json.
+ugc.operations.build.input.properties.reviewVersion=int(1,1001);

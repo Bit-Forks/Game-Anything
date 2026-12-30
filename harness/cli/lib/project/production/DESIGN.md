@@ -87,7 +87,10 @@ The included comparisons, costs, players and matches are illustrative.
 
 ### Review exact content
 
-Build a private draft with events ending in submit. Inspect the actual layout,
+Build a private draft with events ending in submit. To inspect a specific
+version set reviewVersion to its number in the build input. The private
+history.json then includes review.payload and review.subject. The selection
+does not change source.json or release state. Inspect the actual layout,
 license, parent and credits for that version and retain history.json privately.
 For approve, publish and rollback set the event's subject to the reviewed
 64-character digest from that version in history.json. Other events may also
@@ -124,9 +127,11 @@ await maps(lee)({op:'append', revision, event:{
 const {manifest, release} = await maps(viewer)({op:'release'})
 ~~~
 
-Only team accounts can read source and append events. Read
-`(await maps(robin)({op:'source'})).versions` as the reviewer to obtain
-version digests. Inspect source and replay it with the SDK before approval. Omit actor, which is
+Only team accounts can read source, review and append events. For example,
+use `const draft = await maps(robin)({op:'review', version:1})` to inspect
+draft.payload as the reviewer. Compare the layout and credits with the
+intended edit. If approved, use draft.revision for append and draft.subject
+for the decision. Read again on conflict. Visitors can only request release. Omit actor, which is
 bound to the session. Submit as the author, approve as the reviewer and publish
 as the publisher. Read the current revision before each append. On a conflict
 read the latest source and review intervening events before attempting a new

@@ -2,7 +2,7 @@ import {hash,open,transaction,requireValue as check} from '../../cli/lib/worksho
 
 // The reviewed recipe is a fixed seed. Only append operations from local sessions
 // can change this copy. Each write replays the same rules as the offline SDK.
-export function moderation(host,dir,input){
+export function moderation(host,dir,{reviewVersion,...input}){
   const base=hash(JSON.stringify(input));
   const {map,owner,publisher,editors,reviewers}=input;
   const team=new Set([owner,publisher,...editors,...reviewers]);
@@ -17,7 +17,8 @@ export function moderation(host,dir,input){
   function render(source){
     const {files}=host.invoke('ugc','build',source);
     const data=name=>JSON.parse(files.find(f=>f.name===name)?.content??'null');
-    return {manifest:data('manifest.json'),release:data('release.json'),versions:data('history.json').versions};
+    const {versions,review}=data('history.json');
+    return {manifest:data('manifest.json'),release:data('release.json'),versions,review};
   }
   function request(user,body){
     if(body.op==='release'){
@@ -25,6 +26,13 @@ export function moderation(host,dir,input){
       return {manifest,release};
     }
     check(team.has(user),'Map team required',403);
+    if(body.op==='review'){
+      const source=JSON.parse(read().source);
+      check(Number.isSafeInteger(body.version)&&body.version>=1&&body.version<=1+
+        source.events.filter(e=>e.action==='edit').length,'Unknown review version');
+      const {review}=render({...source,reviewVersion:body.version});
+      return {revision:source.events.length,...review};
+    }
     if(body.op==='source'){
       const source=JSON.parse(read().source);
       return {revision:source.events.length,source,versions:render(source).versions};
