@@ -106,6 +106,14 @@
 
 ## 📰 近况
 
+- **2026-12-31** ⚔️ **给一把剑加 1 点攻击力，哪些对局会翻盘？** [新增 10 项游戏设计与内容创作工具](harness/cli/lib/project/production/DESIGN.md)，[Harness](harness/capabilities/README.md) 现在有 **39 项可组合工具**。让 Agent 读取角色和装备属性，用相同的随机种子重跑对战，比较胜率，再回看改动前后的每一回合。
+
+  🗺️ **从一页策划案到玩家自制关卡。** 先模拟核心玩法，估算工期和成本。生成地下城后，手动挪动宝箱、修改通道，再检查从入口到出口的路线。玩家提交改版后，审核人能看到待发布的完整地图、署名和许可。
+
+  📊 **在 Excel 里调数值，在游戏里验证。** 我们把攻击力从 6 调到 7，再回退到 6。Unity、Godot 和 Node.js 三端每次读到的数值都一致。
+
+  🎬 **记录一个赛季的故事。** 安排排位赛和淘汰赛，回放关键得分。让 NPC 记住之前的相遇，用 A/B 实验比较玩家留存，再用实机录屏剪出带字幕的预告片，起草商店介绍。[查看十项工具的组合示例](harness/cli/lib/project/production/examples/design.json)
+
 - **2026-12-30** 🚀 **从单人冒险到多人联机，从角色扮演到虚拟现实。** [新增 10 项游戏制作工具](harness/cli/lib/project/production/SERVICES.md)，[Harness](harness/capabilities/README.md) 现在拥有 **29 项可组合工具**。告诉 Agent 你想做什么游戏，让它按需选择工具，也可以把其中任何一项接入已有项目。
 
   ⚔️ **做一款有完整成长系统的 RPG。** 击败怪物获得装备，打开背包使用道具，在技能树中解锁新的战斗方式。加入游戏内商店、订阅奖励和成就系统，让玩家的冒险进度随存档一起保留。鼠标、键盘和手柄都能操作游戏菜单。
@@ -134,12 +142,12 @@
 
   🌲 **把性能优化放回游戏里验证。** [五款已有游戏的自动化实测](harness/cli/lib/project/production/STUDIO.md#repeat-the-project-trials)覆盖了双指抢控、触控取消和存档重放。《山谷邮差》末关同一镜位，分区剔除让提交渲染的三角形减少了 38%。在另一组 [10,000 项资产的构建测试](harness/cli/lib/project/production/STUDIO.md#asset-change-review)中，只重编了 4 项，Web 和 Godot 产物均与全量构建一致。
 
+<details>
+<summary>查看往期更新</summary>
+
 - **2026-12-28** 🚀 **一个人做游戏，也能用上专业团队的研发工具。** 个人开发者可以组合使用[五项工具](harness/cli/lib/workshop/README.md)，团队也能按需挑选一项，接入已有项目。
   - 按玩法查找设计方案，分析玩家留存、安排限时活动，用本地后端接入云存档和公会，编写 NPC 行为树，在增量构建前发现资产冲突。
   - 我们在 24 款游戏中实测了这些工具。其中 13 款游戏进行了[同种子模拟对照](harness/cli/lib/workshop/README.md#compare-game-strategies)。每种策略各跑 416 局，针对玩法优化的 AI 策略赢了 392 局，游戏原有策略赢了 376 局，通用策略赢了 30 局。
-
-<details>
-<summary>查看往期更新</summary>
 
 - **2026-12-27** 🧩 **用[同一套 `ga` 命令](integrations/skills/ga-project/SKILL.md)开发和测试 Godot 4、Unity 6 和 Unreal Engine 5 项目。** 预览或撤销改动，[回放操作、复现故障、定位卡顿](harness/cli/lib/production/README.md)。Godot 的 32 区域压力测试尚未达标，帧耗时和分区加载耗时仍超出预算。
 

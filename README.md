@@ -106,6 +106,14 @@ Interested in collaborating on knowledge, learning or game creation? [Get in tou
 
 ## 📰 News
 
+- **2026-12-31** ⚔️ **Could one extra point of attack on your sword turn a loss into a win?** With [10 new tools for game design and content creation](harness/cli/lib/project/production/DESIGN.md), the [Harness](harness/capabilities/README.md) now has **39 tools you can combine**. Ask the Agent to run matchups with your characters and gear, repeat them with the same random seeds after the change, then compare win rates and replay both fights turn by turn.
+
+  🗺️ **Take a dungeon from a design sketch to a player-made remix.** Simulate the core loop and estimate time and cost. Generate a dungeon, move a chest, edit a passage and check the route from entrance to exit. When a player submits a remix, reviewers can inspect the exact map, credits and license before publication.
+
+  📊 **Tune stats in Excel and check them in game.** We raised attack from 6 to 7 and rolled it back to 6. Unity, Godot and Node.js read the same value at every step.
+
+  🎬 **Tell the story of a season.** Run ranked matches and knockout rounds, then replay the winning point. Give NPCs memories of earlier encounters, compare retention in an A/B test and turn gameplay footage into a captioned trailer and a draft store description. [See how the ten tools fit together](harness/cli/lib/project/production/examples/design.json).
+
 - **2026-12-30** 🚀 **From single-player adventures to online multiplayer, from RPGs to virtual reality.** [10 new game development tools](harness/cli/lib/project/production/SERVICES.md) bring the [Harness](harness/capabilities/README.md) to **29 composable tools**. Describe the game you want to make and let the Agent pick the tools it needs, or bring any of them into an existing project.
 
   ⚔️ **Build an RPG with a full progression system.** Defeat monsters, collect equipment, use items from your inventory and unlock new ways to fight through a skill tree. Add an in-game shop, subscription rewards and achievements. Let players navigate menus with a mouse, keyboard or gamepad and pick up their adventure from a saved game.
@@ -134,12 +142,12 @@ Interested in collaborating on knowledge, learning or game creation? [Get in tou
 
   🌲 **Measure what changes in a real game.** [Automated runs across five existing games](harness/cli/lib/project/production/STUDIO.md#repeat-the-project-trials) covered competing touches, canceled gestures and save replays. In the same view of Air Mail’s final level, spatial culling cut submitted triangles by 38%. In a separate [10,000-asset build test](harness/cli/lib/project/production/STUDIO.md#asset-change-review), only four assets needed rebuilding. Both Web and Godot outputs matched clean builds.
 
+<details>
+<summary>View earlier updates</summary>
+
 - **2026-12-28** 🚀 **Professional game development tools for solo developers.** Use [five tools](harness/cli/lib/workshop/README.md) together or add just the one your team needs to an existing project.
   - Find design recipes for your genre, measure player retention and schedule events. Run a local backend for cloud saves and guilds, build NPC behavior trees, and catch asset conflicts before an incremental build.
   - We tested the tools across 24 games. In 13 of them, we [ran each strategy through the same 416 simulated games](harness/cli/lib/workshop/README.md#compare-game-strategies). Game-specific AI strategies won 392 times, the games’ existing strategies won 376 times, and the generic baseline won 30 times.
-
-<details>
-<summary>View earlier updates</summary>
 
 - **2026-12-27** 🧩 **Use [one `ga` CLI](integrations/skills/ga-project/SKILL.md) to develop and test Godot 4, Unity 6 and Unreal Engine 5 projects.** Preview or undo edits and [replay inputs to reproduce bugs and pinpoint stalls](harness/cli/lib/production/README.md). The experimental 32-district Godot benchmark still exceeds its frame and streaming budgets under load.
 

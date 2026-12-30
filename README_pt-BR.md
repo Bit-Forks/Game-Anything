@@ -106,6 +106,14 @@ Quer colaborar em projetos de conhecimento, educação ou criação de jogos? [F
 
 ## 📰 Novidades
 
+- **2026-12-31** ⚔️ **Em quais duelos um ponto a mais de ataque na espada mudaria o resultado?** Com [10 novas ferramentas de design de jogos e criação de conteúdo](harness/cli/lib/project/production/DESIGN.md), o [Harness](harness/capabilities/README.md) agora oferece **39 ferramentas que você pode combinar**. Peça ao agente que simule os duelos com seus personagens e equipamentos antes e depois do ajuste, usando as mesmas sementes aleatórias. Compare as taxas de vitória e reveja cada luta turno a turno.
+
+  🗺️ **Do primeiro esboço à masmorra modificada pelos jogadores.** Simule o ciclo principal do jogo e estime o prazo e o custo de produção. Gere uma masmorra, mova um baú, altere uma passagem e confira o caminho da entrada até a saída. Quando um jogador enviar uma nova versão, a equipe de revisão poderá conferir o mapa completo, os créditos e a licença antes da publicação.
+
+  📊 **Ajuste os atributos no Excel e confira os valores no jogo.** Aumentamos o ataque de 6 para 7 e depois voltamos para 6. Unity, Godot e Node.js leram o mesmo valor em cada etapa.
+
+  🎬 **Conte a história de uma temporada.** Organize partidas ranqueadas e eliminatórias e reveja o ponto decisivo. Faça os NPCs se lembrarem de encontros anteriores, compare a retenção de jogadores em um teste A/B e use gravações do jogo para montar um trailer com legendas e preparar uma descrição para a loja. [Veja como combinar as dez ferramentas](harness/cli/lib/project/production/examples/design.json).
+
 - **2026-12-30** 🚀 **Das aventuras solo ao multijogador online, dos RPGs à realidade virtual.** Com [10 novas ferramentas de criação de jogos](harness/cli/lib/project/production/SERVICES.md), o [Harness](harness/capabilities/README.md) agora oferece **29 ferramentas que você pode combinar**. Descreva o jogo que quer fazer e deixe o agente escolher as ferramentas necessárias ou integre qualquer uma delas a um projeto existente.
 
   ⚔️ **Crie um RPG com um sistema completo de progressão.** Derrote monstros, colete equipamentos, use itens do inventário e desbloqueie novas formas de lutar na árvore de habilidades. Adicione uma loja no jogo, recompensas de assinatura e conquistas. Deixe os jogadores navegar pelos menus com mouse, teclado ou controle e retomar a aventura de onde salvaram.
@@ -134,12 +142,12 @@ Quer colaborar em projetos de conhecimento, educação ou criação de jogos? [F
 
   🌲 **Meça o efeito das otimizações no jogo.** [Testes automatizados em cinco jogos existentes](harness/cli/lib/project/production/STUDIO.md#repeat-the-project-trials) cobriram toques simultâneos, cancelamento de gestos e reprodução de partidas salvas. Com a mesma câmera na última fase de Air Mail, o descarte por região reduziu em 38% os triângulos enviados para renderização. Em outro [teste com 10.000 recursos](harness/cli/lib/project/production/STUDIO.md#asset-change-review), só quatro precisaram ser recompilados. Os resultados para Web e Godot foram idênticos aos das compilações completas.
 
+<details>
+<summary>Ver atualizações anteriores</summary>
+
 - **2026-12-28** 🚀 **Ferramentas de estúdio para quem desenvolve jogos por conta própria.** Combine as [cinco ferramentas](harness/cli/lib/workshop/README.md) ou integre ao projeto atual só a ferramenta de que sua equipe precisa.
   - Busque soluções de design por gênero, analise a retenção de jogadores e agende eventos. Use um backend local para oferecer salvamento na nuvem e guildas, crie árvores de comportamento para NPCs e detecte conflitos entre assets antes de uma build incremental.
   - Testamos as ferramentas em 24 jogos. Em 13 deles, [simulamos 416 partidas por estratégia com as mesmas sementes](harness/cli/lib/workshop/README.md#compare-game-strategies). As estratégias de IA adaptadas a cada jogo venceram 392 partidas, as originais venceram 376 e a estratégia genérica venceu 30.
-
-<details>
-<summary>Ver atualizações anteriores</summary>
 
 - **2026-12-27** 🧩 **Desenvolva e teste projetos do Godot 4, Unity 6 e Unreal Engine 5 com [uma única CLI, `ga`](integrations/skills/ga-project/SKILL.md).** Visualize ou desfaça alterações e [repita comandos para reproduzir falhas e localizar travamentos](harness/cli/lib/production/README.md). Sob carga alta, o teste experimental com 32 distritos no Godot ainda excede os limites de tempo por quadro e de carregamento das regiões.
 

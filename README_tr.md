@@ -106,6 +106,14 @@ Bilgi paylaşımı, eğitim veya oyun geliştirme alanında iş birliği yapmak 
 
 ## 📰 Haberler
 
+- **2026-12-31** ⚔️ **Bir kılıcın saldırı gücünü 1 puan artırmak hangi düelloların sonucunu değiştirir?** [Oyun tasarımı ve içerik üretimi için 10 yeni araçla](harness/cli/lib/project/production/DESIGN.md) birlikte [Harness](harness/capabilities/README.md) artık **birlikte kullanabileceğiniz 39 araç** sunuyor. Ajan, karakterleriniz ve ekipmanlarınızla aynı rastgelelik tohumlarını kullanarak değişiklikten önceki ve sonraki düelloları simüle edebilir. Kazanma oranlarını karşılaştırın ve iki dövüşü de tur tur izleyin.
+
+  🗺️ **İlk taslaktan oyuncuların düzenlediği zindanlara.** Temel oyun döngüsünü simüle edip geliştirme süresini ve maliyeti tahmin edin. Bir zindan oluşturun, sandığın yerini değiştirin, bir geçidi düzenleyin ve girişten çıkışa giden yolu kontrol edin. Oyuncu yeni bir sürüm gönderdiğinde inceleme ekibi yayımlamadan önce o sürümün tüm haritasını, katkıda bulunanları ve lisansını görebilir.
+
+  📊 **Değerleri Excel’de ayarlayın, oyunda doğrulayın.** Saldırı gücünü 6’dan 7’ye yükselttik, ardından tekrar 6’ya düşürdük. Unity, Godot ve Node.js her adımda aynı değeri okudu.
+
+  🎬 **Bir sezonun hikâyesini anlatın.** Dereceli maçlar ve eleme turları düzenleyin, sonucu belirleyen sayıyı yeniden izleyin. NPC’lerin önceki karşılaşmaları hatırlamasını sağlayın, A/B testiyle oyuncuların geri dönüş oranlarını karşılaştırın ve oyun kayıtlarından altyazılı bir fragman hazırlayıp mağaza açıklamasının taslağını yazın. [On aracı birlikte kullanma örneğine göz atın](harness/cli/lib/project/production/examples/design.json).
+
 - **2026-12-30** 🚀 **Tek kişilik maceralardan çevrimiçi çok oyunculu oyunlara, RPG’lerden sanal gerçekliğe.** [10 yeni oyun geliştirme aracıyla](harness/cli/lib/project/production/SERVICES.md) birlikte [Harness](harness/capabilities/README.md) artık **bir arada kullanabileceğiniz 29 araç** sunuyor. Yapmak istediğiniz oyunu anlatın, ajan gereken araçları seçsin. Dilerseniz bu araçlardan herhangi birini mevcut projenize ekleyin.
 
   ⚔️ **Kapsamlı bir karakter gelişim sistemine sahip bir RPG yapın.** Canavarları yenip ekipman toplayın, envanterinizdeki eşyaları kullanın ve yetenek ağacında yeni dövüş tekniklerinin kilidini açın. Oyun içi mağaza, abonelik ödülleri ve başarımlar ekleyin. Oyuncular menülerde fare, klavye veya oyun kumandasıyla gezinebilsin ve kayıtlı oyunlarını açıp maceraya kaldıkları yerden devam edebilsin.
@@ -134,12 +142,12 @@ Bilgi paylaşımı, eğitim veya oyun geliştirme alanında iş birliği yapmak 
 
   🌲 **Optimizasyonun etkisini oyunda ölçün.** [Mevcut beş oyundaki otomatik testlerde](harness/cli/lib/project/production/STUDIO.md#repeat-the-project-trials) eş zamanlı dokunuşları, iptal edilen hareketleri ve kayıtlı oyunların tekrarını sınadık. Air Mail’in son bölümünde aynı kamera açısından, görünmeyen bölgeleri eleyerek çizime gönderilen üçgen sayısını %38 azalttık. Ayrı bir [10.000 varlıklı derleme testinde](harness/cli/lib/project/production/STUDIO.md#asset-change-review) yalnızca dört varlık yeniden derlendi. Web ve Godot çıktıları tam derlemelerle aynıydı.
 
+<details>
+<summary>Önceki güncellemeleri görüntüle</summary>
+
 - **2026-12-28** 🚀 **Tek başınıza oyun geliştirirken de profesyonel bir ekibin araçlarını kullanabilirsiniz.** [Beş aracı](harness/cli/lib/workshop/README.md) birlikte kullanabilir veya mevcut projenize yalnızca ekibinizin ihtiyaç duyduğu aracı ekleyebilirsiniz.
   - Oyun türüne göre tasarım önerileri bulun, oyuncuların ne sıklıkla geri döndüğünü ölçün ve etkinlikleri planlayın. Yerel bir sunucuyla buluta kaydetme ve lonca özellikleri ekleyin, NPC davranış ağaçları oluşturun ve artımlı derlemeden önce oyun varlıklarındaki çakışmaları tespit edin.
   - Araçları 24 oyunda test ettik. Bunların 13’ünde [her strateji için aynı başlangıç değerleriyle 416 tur simüle ettik](harness/cli/lib/workshop/README.md#compare-game-strategies). Oyuna özel yapay zekâ stratejileri 392 tur, oyunların mevcut stratejileri 376 tur, genel strateji ise 30 tur kazandı.
-
-<details>
-<summary>Önceki güncellemeleri görüntüle</summary>
 
 - **2026-12-27** 🧩 **Godot 4, Unity 6 ve Unreal Engine 5 projelerini [aynı `ga` komutlarıyla](integrations/skills/ga-project/SKILL.md) geliştirin ve test edin.** Değişiklikleri önizleyin veya geri alın, [girdileri yeniden oynatarak hataları tekrarlayın ve takılmaların yerini bulun](harness/cli/lib/production/README.md). Godot’ta 32 bölgeyle yapılan deneyde yüksek yük altında kare işleme ve bölge yükleme süreleri hâlâ hedefleri aşıyor.
 
