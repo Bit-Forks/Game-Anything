@@ -282,11 +282,13 @@ export async function serve(dir, { port = 0, game, catalog, extensions = {}, gua
       // Retire the loopback socket after each response. Never replay a POST behind the caller's back.
       res.setHeader('Connection', 'close');
       try {
+        const address = server.address();
+        check(address, 'Local service shutting down', 503);
         check(
           req.method === 'POST' &&
             req.url === '/v1' &&
             !req.headers.origin &&
-            req.headers.host === '127.0.0.1:' + server.address().port &&
+            req.headers.host === '127.0.0.1:' + address.port &&
             req.headers['content-type'] === 'application/json',
           'Local JSON clients only',
           403,

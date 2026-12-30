@@ -636,15 +636,26 @@ test('expired invites, removed contacts, voice flooding and mute transitions pre
   assert.deepEqual(call('a','state').friends,[]);
 });
 
+// Stop browser polling before closing the services and removing their databases.
+async function closeSession(dir,...resources){
+  const failures=[];
+  for(const resource of resources){
+    try{await resource?.close();}
+    catch(error){failures.push(error);}
+  }
+  fs.rmSync(dir,{recursive:true,force:true});
+  if(failures.length)throw new AggregateError(failures,'Browser session cleanup failed');
+}
+
 test('browser controls, authenticated storefront and worklet speech transport on a local backend',{
   skip:!process.env.GA_TEST_BROWSER,timeout:90000
 },async t=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ga-game-audio-'));
-  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  let browser,web,local;
+  t.after(()=>closeSession(dir,browser,web,local));
   const out=path.join(dir,'bundle'),game=path.join(dir,'game');
   const {recipe}=host.compose('HUD, IAP, party chat',{out});
-  const local=await host.serveLocal(recipe,{dir});
-  t.after(()=>local.close());
+  local=await host.serveLocal(recipe,{dir});
   const players=[];
   for(const user of ['alice','bob']){
     const c=client(local.url);
@@ -660,10 +671,8 @@ test('browser controls, authenticated storefront and worklet speech transport on
   for(const f of ['voice.mjs','voice-worklet.mjs'])fs.copyFileSync(path.join(out,'social',f),path.join(game,f));
   fs.writeFileSync(path.join(game,'index.html'),'<html lang="zh"><body><main></main><input></body></html>');
   const {openBrowser,serve:preview}=await import('../../core/runtime.mjs');
-  const web=await preview(dir,{scope:'game'});
-  t.after(()=>web.close());
-  const browser=await openBrowser('chromium');
-  t.after(()=>browser.close());
+  web=await preview(dir,{scope:'game'});
+  browser=await openBrowser('chromium');
   const page=await browser.newPage({viewport:{width:320,height:568},serviceWorkers:'block'});
   await page.route('**/*',r=>r.request().url().startsWith(web.base+'/')?r.continue():r.abort());
   const errors=[];
@@ -741,20 +750,47 @@ test('browser controls, authenticated storefront and worklet speech transport on
   assert.deepEqual(errors,[]);
 });
 
+import {channel} from 'node:diagnostics_channel';
+
+for(const play of [false,true])test('draining local '+(play?'table':'backend')+' rejects a newly parsed request',async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ga-drain-'));
+  const requests=channel('http.server.request.start');
+  let local,stopping;
+  // Close after the socket was accepted but before the application handles
+  // the request. This is also possible with the last poll of a browser tab.
+  function stop({request}){
+    if(request.headers.host===target.host)stopping=local.close();
+  }
+  t.after(async()=>{
+    requests.unsubscribe(stop);
+    try{await (stopping??local?.close());}
+    finally{fs.rmSync(dir,{recursive:true,force:true});}
+  });
+  local=play?await host.serveLocal(host.compose('dedicated server').recipe,{dir,play}):await serve(dir);
+  const target=new URL(play?local.playUrl:local.url+'/v1');
+  assert.equal((await fetch(target)).status,play?200:403);
+  requests.subscribe(stop);
+  const response=await fetch(target,{method:play?'GET':'POST',headers:{'content-type':'application/json'},
+    body:play?undefined:'{}',signal:AbortSignal.timeout(5000)});
+  assert.ok(stopping);
+  assert.equal(response.status,503);
+  assert.equal(response.headers.get('connection'),'close');
+  await response.text();
+});
+
 test('two local browser seats play a complete round and isolate simulated purchases',{
   skip:!process.env.GA_TEST_BROWSER,timeout:90000
 },async t=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ga-river-'));
-  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  let browser,local;
+  t.after(()=>closeSession(dir,browser,local));
   const {recipe}=host.compose('HUD, IAP, dedicated server, party chat, fair play, hot updates');
-  const local=await host.serveLocal(recipe,{dir,supervisors:2,play:true});
-  t.after(()=>local.close());
+  local=await host.serveLocal(recipe,{dir,supervisors:2,play:true});
   const url=local.playUrl;
   assert.equal((await fetch(url+'store.mjs')).status,409);
   assert.equal((await fetch(url+'move',{method:'POST',headers:{'content-type':'application/json'},body:'{}'})).status,409);
   const {openBrowser}=await import('../../core/runtime.mjs');
-  const browser=await openBrowser('chromium');
-  t.after(()=>browser.close());
+  browser=await openBrowser('chromium');
   const a=await browser.newPage({viewport:{width:360,height:740}});
   const b=await browser.newPage({viewport:{width:1080,height:800}});
   for(const page of [a,b]){

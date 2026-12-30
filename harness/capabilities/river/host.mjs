@@ -64,7 +64,13 @@ export async function table(url,root,tools,port=0){
   for(const [tool,name] of [['commerce','shop.mjs'],['hud','interface.mjs']])
     if(tools.includes(tool))files.set('/'+name,fs.readFileSync(path.join(root,tool,name)));
   const host=createServer({requestTimeout:5000},async(req,res)=>{
-    const expected='127.0.0.1:'+host.address().port;
+    // A final browser poll can reach an accepted socket after close() unbinds the port.
+    const address=host.address();
+    if(!address){
+      res.writeHead(503,{'Connection':'close','Cache-Control':'no-store'});
+      return res.end();
+    }
+    const expected='127.0.0.1:'+address.port;
     res.setHeader('Cache-Control','no-store');
     res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'");
     res.setHeader('Cross-Origin-Resource-Policy','same-origin');
