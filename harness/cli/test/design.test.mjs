@@ -217,10 +217,17 @@ test('automatic pipeline publishes only live design assets and never falls back 
   const paths=()=>host.compose(recipe).recipe.jobs.at(-1).input.assets.map(a=>a.path).sort();
   const publicFiles=['graybox/layout.json','graybox/layout.tscn','tables/config.json'];
   assert.deepEqual(paths(),[...publicFiles,'ugc/manifest.json','ugc/release.json']);
+  const saved=host.compose(recipe).recipe;
   const ugc=sample('ugc');
   ugc.events.push({action:'withdraw',actor:'Kai',version:2,note:'Author request',changes:[]});
   recipe.jobs.find(j=>j.tool==='ugc').input=ugc;
   assert.deepEqual(paths(),publicFiles);
+  saved.jobs.find(j=>j.tool==='ugc').input=ugc;
+  const revised=host.compose(saved).recipe;
+  assert.deepEqual(revised.jobs.at(-1).input.assets.map(a=>a.path).sort(),publicFiles);
+  assert.deepEqual(host.compose(revised).recipe,revised);
+  saved.jobs.at(-1).input.assets.pop();
+  assert.throws(()=>host.compose(saved),/Edited asset list/);
   assert.throws(()=>host.compose({jobs:[{tool:'study'},{tool:'pipeline'}]}),/No distributable/);
   assert.doesNotMatch(build('preflight')['loop.mjs'],/budget|comparisons|tasks/);
 });

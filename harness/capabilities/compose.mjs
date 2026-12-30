@@ -80,7 +80,7 @@ export function prepare(recipe,host,{dir,inspect=false}={}){
   check(!project||dir,'Supply the existing project with --dir');
   const seen=new Set(),results=new Map(),jobs=[],web=[],defaults=[];
   for(const job of recipe.jobs){
-    check(fields(job,['tool','operation','input','from'])&&typeof job.tool==='string'&&Object.hasOwn(tools,job.tool),'Unknown creation tool');
+    check(fields(job,['tool','operation','input','from','derivedAssets'])&&typeof job.tool==='string'&&Object.hasOwn(tools,job.tool),'Unknown creation tool');
     check(!seen.has(job.tool),'Duplicate creation tool '+job.tool);
     seen.add(job.tool);
   }
@@ -113,6 +113,14 @@ export function prepare(recipe,host,{dir,inspect=false}={}){
     const operation=job.operation===undefined?row.operation:job.operation;
     check(typeof operation==='string'&&(row.plugin?Object.hasOwn(row.plugin.operations,operation):operation===row.operation),'Invalid operation for '+tool);
     let input=job.input;
+    // A withdrawn UGC release must also disappear from a reloaded automatic manifest.
+    const automatic=tool==='pipeline'&&seen.has('ugc')&&(input===undefined||job.derivedAssets!==undefined);
+    if(job.derivedAssets!==undefined){
+      check(automatic&&Array.isArray(input?.assets)&&!job.from,'Invalid derived asset list');
+      check(job.derivedAssets===digest(input.assets),
+        'Edited asset list. Remove derivedAssets to maintain a manual manifest');
+      input={...input,assets:graph(results).assets};
+    }
     if(input===undefined){
       check(operation===row.operation||(tool==='dynamics'&&operation==='space'),'Supply input for '+tool+'.'+operation);
       input=row.domain==='workshop'?workshopDefault(tool,dir,results):tool==='pipeline'?graph(results):sample(operation==='space'?'space':tool);
@@ -130,7 +138,8 @@ export function prepare(recipe,host,{dir,inspect=false}={}){
     }
     const result=host.invoke(tool,operation,input,{dir,results,inspect});
     check(result.tool===tool&&result.files?.length,'Expected bundle operation for '+tool);
-    jobs.push({tool,operation,input,...(job.from&&{from:job.from})});
+    jobs.push({tool,operation,input,...(job.from&&{from:job.from}),
+      ...(automatic&&{derivedAssets:digest(input.assets)})});
     results.set(tool,result);
     const module=result.files.find(f=>f.name===row.browser);
     if(module)web.push({tool,name:module.name,content:module.content});

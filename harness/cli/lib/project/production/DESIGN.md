@@ -14,6 +14,9 @@ The example links graybox to UGC and equipment to balance. Add a job with tool
 `pipeline` to prepare a runtime manifest. For design tools its automatic selection
 is limited to graybox geometry, live UGC with its manifest and active table config.
 With only private outputs it requires an explicit, reviewed asset list.
+Recipes with automatically selected UGC assets carry a derivedAssets digest.
+On rebuild the list follows publication and withdrawal. To manage the list by
+hand remove derivedAssets and review every referenced file before release.
 Keep the working directory private, including recipe.json and revision histories.
 Review the active table values, map objects, author credits and browser modules
 before distribution.
@@ -118,7 +121,15 @@ only for a first install. Ordinary failures restore prior files. If interrupted
 inspect any .lock/old snapshots before retrying. Keep a separate backup.
 Godot uses read_table(path,revision,sheet). C# uses ConfigReader.Read<Row>
 with public fields matching the requested sheet, a JSON string and revision plus
-sheet name. Web reads JSON tables by name. Use distinct row types per sheet.
+sheet name. Web reads JSON tables by name. Use distinct public row types per sheet. The C# reader checks the index before
+deserializing the requested sheet, so other sheets can reuse column names with
+different types. For a Play Mode check from a source checkout, set
+`GA_UNITY_EDITOR` to a licensed Unity 6 executable. Run
+`node harness/cli/test/design/verify-tables.mjs NEW` in the repository root.
+The command uses a fresh, isolated batch project to verify a mixed-type fixture,
+two config versions, stale-reader rejection and rollback during one Play session.
+An optional second argument accepts a workbook conversion of the fixture with
+a Classes.attack text field set to melee in both revisions.
 
 ## Marketing
 
