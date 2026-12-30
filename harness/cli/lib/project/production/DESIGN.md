@@ -48,6 +48,16 @@ Only JSON outputs of selected siblings are eligible. Remove the link to freeze a
 {"jobs":[{"tool":"loadout"},{"tool":"balance","from":{"fighters":"loadout/fighters.json"}}]}
 ```
 
+When a brief selects both loadout and HUD, the menu takes public definitions
+from loadout/hud-items.json and loadout/hud-skills.json. Prerequisites come first.
+Use the item and skill IDs as action IDs. Supply inventory counts and learned
+skill IDs through the HUD state. The game decides legal actions, class access
+and point costs. Review labels and map IDs to your game before distribution.
+For larger catalogs, select up to 64 entries per list with distinct menu IDs
+and at most 16 prerequisites per skill. Use an explicit HUD input to override.
+Briefs also link loadout to balance and graybox to UGC when both are selected.
+Explicit recipes use only the links you supply.
+
 Replace the example candidates with patches for the supplied fighter IDs.
 The included comparisons, costs, players and matches are illustrative.
 

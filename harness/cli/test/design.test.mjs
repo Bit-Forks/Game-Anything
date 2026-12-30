@@ -246,3 +246,32 @@ test('a failed second table installation restores every previous revision',t=>{
   }
   assert.equal(sync(bundle,1,2,dirs).revision,2);
 });
+
+import {select} from '../../capabilities/compose.mjs';
+
+test('skill menu, tuning and moderated layouts follow a joint brief across edits',async t=>{
+  const plan=select('技能树、数值平衡、灰盒、UGC、增强现实，不要内购');
+  const selected=Object.fromEntries(plan.jobs.map(j=>[j.tool,j]));
+  assert.deepEqual(Object.keys(selected).sort(),['balance','graybox','hud','loadout','spatial','ugc']);
+  assert.equal(selected.spatial.input.mode,'ar');
+  const first=host.compose(plan).recipe;
+  const input=first.jobs.find(j=>j.tool==='loadout').input;
+  input.catalog.skills.reverse();
+  input.catalog.items[0].attack++;
+  input.catalog.skills.find(s=>s.id==='rush').id='sprint';
+  input.saves[0].learned[1]='sprint';
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'ga-menu-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const out=path.join(root,'result');
+  const second=host.compose(first,{out});
+  const web=await import(path.join(out,'web/index.mjs'));
+  assert.deepEqual(web.hud.design.skills.map(s=>s.id),['lunge','sprint']);
+  assert.deepEqual(web.hud.design.skills[1].requires,['lunge']);
+  assert.equal(web.hud.design.items[0].action,'foil');
+  assert.doesNotMatch(JSON.stringify(web.hud.design),/Piper|Eddy/);
+  assert.equal(second.recipe.jobs.find(j=>j.tool==='balance').input.fighters[0].attack,25);
+  assert.deepEqual(second.recipe.jobs.find(j=>j.tool==='ugc').input.layout,web.graybox.layout);
+  assert.equal(host.compose(second.recipe).digest,second.digest);
+  const independent=host.compose({jobs:[{tool:'loadout'},{tool:'hud'}]});
+  assert.deepEqual(independent.recipe.jobs[1].input,sample('hud'));
+});

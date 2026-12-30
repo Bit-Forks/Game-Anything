@@ -17,7 +17,7 @@ export const loadout=studio('loadout','gameplay','build',{catalog,saves:list(sav
   for(const group of ['classes','items','skills','affixes'])unique(c[group].map(r=>r.id),group);
   unique(saves.map(s=>s.id.toLowerCase()),'player');
   unique(c.renames.map(r=>[r.version,r.kind,r.old].join('/')),'rename');
-  const jobs=new Set(c.classes.map(r=>r.id)),done=new Set();
+  const jobs=new Set(c.classes.map(r=>r.id)),done=new Set(),menu=[];
   for(const item of c.items)check(item.jobs.every(k=>jobs.has(k)),'Unknown class');
   function visit(skill,stack){
     check(skill&&jobs.has(skill.job)&&!stack.has(skill.id),'Invalid skill graph');
@@ -26,10 +26,13 @@ export const loadout=studio('loadout','gameplay','build',{catalog,saves:list(sav
     for(const id of skill.requires)visit(c.skills.find(s=>s.job===skill.job&&s.id===id),stack);
     stack.delete(skill.id);
     done.add(skill.id);
+    menu.push({id:skill.id,label:skill.id,action:skill.id,requires:skill.requires});
   }
   for(const skill of c.skills)visit(skill,new Set());
   const roster=saves.map(save=>equip(c,save));
   return {assets:{'roster.json':json(roster),'saves.json':json(roster.map(r=>r.profile)),
+    'hud-skills.json':json(menu),
+    'hud-items.json':json(c.items.map(({id})=>({id,label:id,action:id}))),
     'fighters.json':json(roster.map(({profile,stats})=>({id:profile.id,...stats}))),
     ...Object.fromEntries(roster.map(r=>[r.profile.id+'.svg',portrait(r)])),
     'wardrobe.mjs':template('wardrobe.mjs')+'\nexport const catalog='+JSON.stringify(c)+';\n'}};

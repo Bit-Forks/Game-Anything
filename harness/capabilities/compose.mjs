@@ -34,6 +34,13 @@ export function select(request,dir){
     if(tool==='weather'&&/暴雨|heavy rain/i.test(text))job.input={...sample(tool),rain:1};
     jobs.push(job);
   }
+  // Join matching defaults only. Explicit recipes keep their own data and links.
+  const selected=new Map(jobs.map(job=>[job.tool,job]));
+  if(selected.has('loadout')){
+    if(selected.has('hud'))selected.get('hud').from={skills:'loadout/hud-skills.json',items:'loadout/hud-items.json'};
+    if(selected.has('balance'))selected.get('balance').from={fighters:'loadout/fighters.json'};
+  }
+  if(selected.has('graybox')&&selected.has('ugc'))selected.get('ugc').from={layout:'graybox/layout.json'};
   return {jobs};
 }
 
