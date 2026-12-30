@@ -282,3 +282,55 @@ test('skill menu, tuning and moderated layouts follow a joint brief across edits
   const independent=host.compose({jobs:[{tool:'loadout'},{tool:'hud'}]});
   assert.deepEqual(independent.recipe.jobs[1].input,sample('hud'));
 });
+
+import {workerBrowser} from './worker-browser.mjs';
+const getBrowser=workerBrowser();
+
+test('twenty-tool bilingual kit binds a live skill menu to a migrated profile',async t=>{
+  const zh='GDD、灰盒、捏脸、数值平衡、UGC、排位、玩家研究、Excel、世界演化、预告片、背包、商城、专用服务器、创意工坊、好友、反作弊、热更新、面部表演、头显、主机适配';
+  const en='GDD, graybox, loadout, balance lab, UGC, ranked ladder, player research, Excel, world evolution, trailer, HUD, IAP, dedicated server, Steamworks, party invites, fair play, crash reports, mocap, OpenXR, Xbox';
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'ga-joint-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const out=path.join(root,'out');
+  const kit=host.compose(zh,{out});
+  assert.equal(kit.builds.length,20);
+  assert.equal(host.compose(en).digest,kit.digest);
+  const context=await (await getBrowser()).newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block'});
+  t.after(()=>context.close());
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',route=>{
+    const url=new URL(route.request().url());
+    if(url.origin!=='http://test.local')return route.abort();
+    if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="en"><body></body></html>'});
+    if(!/^\/[a-z-]+\.mjs$/.test(url.pathname))return route.abort();
+    return route.fulfill({path:path.join(out,'web',url.pathname.slice(1)),contentType:'text/javascript'});
+  });
+  await page.goto('http://test.local/');
+  await page.evaluate(async save=>{
+    const {hud,loadout}=await import('/index.mjs');
+    const {equip,catalog}=loadout;
+    save.learned=[];
+    let hero=equip(catalog,save);
+    const game={
+      state:()=>({level:hero.profile.level,skills:hero.profile.learned}),
+      legalActions:()=>catalog.skills.filter(s=>s.job===hero.profile.job).map(s=>s.id),
+      step(id){hero=equip(catalog,{...hero.profile,learned:[...hero.profile.learned,id]});}
+    };
+    window.profile=()=>hero;
+    hud.mount(game);
+  },sample('loadout').saves[0]);
+  await page.getByRole('button',{name:/Menu/}).tap();
+  await page.getByRole('button',{name:'Skills'}).tap();
+  const rush=page.locator('[data-action="rush"]');
+  assert.equal(await rush.isDisabled(),true);
+  await page.locator('[data-action="lunge"]').tap();
+  await rush.tap();
+  const {profile,stats,points}=await page.evaluate(()=>window.profile());
+  assert.equal(profile.version,2);
+  assert.equal(profile.worn[0].item,'foil');
+  assert.deepEqual(profile.learned,['lunge','rush']);
+  assert.equal(points,0);
+  assert.equal(stats.attack,kit.recipe.jobs.find(j=>j.tool==='balance').input.fighters[0].attack);
+  assert.deepEqual(errors,[]);
+});
