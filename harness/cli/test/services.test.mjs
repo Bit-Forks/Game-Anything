@@ -41,7 +41,22 @@ test('store binds receipts to account and price, handles replay, refunds and col
 test('dedicated workers balance, saturate, recover committed state and scale in',async t=>{
   const p=build(t,'fleet',{min:2,max:3,roomsPerWorker:2,timeoutMs:3000});
   const {fleet}=await import(p('fleet-server.mjs'));
-  let server=fleet(p('fleet.sqlite'));
+  // Crash once inside the reducer, before the worker can reply. A kill from
+  // the parent after send() races a fast worker's legitimate successful turn.
+  fs.writeFileSync(p('crash-once.mjs'),`
+    import fs from 'node:fs';
+    import * as arena from './arena.mjs';
+    export * from './arena.mjs';
+    export function reduce(state,moves,rev){
+      const marker=new URL('./crash-next',import.meta.url);
+      if(rev===1 && fs.existsSync(marker)){
+        fs.unlinkSync(marker);
+        process.kill(process.pid,'SIGKILL');
+      }
+      return arena.reduce(state,moves);
+    }
+  `);
+  let server=fleet(p('fleet.sqlite'),p('crash-once.mjs'));
   t.after(()=>server.close());
   const rooms=['A','B','C','D','E','F'];
   await Promise.all(rooms.map(room=>server.turn(room,0,0,2)));
@@ -49,10 +64,12 @@ test('dedicated workers balance, saturate, recover committed state and scale in'
   console.log('allocated',before);
   assert.deepEqual(before.map(w=>w.rooms.length),[2,2,2]);
   await assert.rejects(server.turn('G',0,0,1),/capacity/);
-  const pid=before[0].pid;
-  const inflight=server.turn('A',1,1,3);
-  process.kill(pid,'SIGKILL');
-  await assert.rejects(inflight,/Worker lost/);
+  const pid=before.find(w=>w.rooms.includes('A')).pid;
+  fs.writeFileSync(p('crash-next'),'');
+  await assert.rejects(server.turn('A',1,1,3),/Worker lost/);
+  assert.equal(fs.existsSync(p('crash-next')),false);
+  assert.equal(server.read('A').rev,1);
+  assert.equal(server.read('A').state.stones,13);
   for(let n=0;n<100&&server.workers().some(w=>w.pid===pid);n++)
     await new Promise(r=>setTimeout(r,20));
   console.log('recovered',server.workers());
