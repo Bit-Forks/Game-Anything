@@ -17,14 +17,17 @@ export function moderation(host,dir,input){
   function render(source){
     const {files}=host.invoke('ugc','build',source);
     const data=name=>JSON.parse(files.find(f=>f.name===name)?.content??'null');
-    return {manifest:data('manifest.json'),release:data('release.json')};
+    return {manifest:data('manifest.json'),release:data('release.json'),versions:data('history.json').versions};
   }
   function request(user,body){
-    if(body.op==='release')return render(JSON.parse(read().source));
+    if(body.op==='release'){
+      const {manifest,release}=render(JSON.parse(read().source));
+      return {manifest,release};
+    }
     check(team.has(user),'Map team required',403);
     if(body.op==='source'){
       const source=JSON.parse(read().source);
-      return {revision:source.events.length,source};
+      return {revision:source.events.length,source,versions:render(source).versions};
     }
     const event=body.event;
     check(body.op==='append'&&event&&typeof event==='object'&&!Array.isArray(event)&&

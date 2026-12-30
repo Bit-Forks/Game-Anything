@@ -11,4 +11,4 @@ Identify the game version, mod loader and supported extension points. Make one r
 
 ## ugc production bundle
 
-Use `ga project invoke --tool ugc --operation build --input input.json --out NEW --json`. For local multi-account review run `ga project serve --input recipe.json --dir PRIVATE --json` on a composed UGC recipe. Use separate sessions, omit actor and re-read source on conflict. Keep review logs private. Verify credits after rollback. See `harness/cli/lib/project/production/DESIGN.md` and `examples/ugc.json`.
+Use `ga project invoke --tool ugc --operation build --input input.json --out NEW --json`. For local multi-account review run `ga project serve --input recipe.json --dir PRIVATE --json` on a composed UGC recipe. Use separate sessions, omit actor and re-read source on conflict. Require a reviewed version digest in subject for approve, publish and rollback. Never refresh an old approval automatically. Keep review logs private. Verify credits after rollback. See `harness/cli/lib/project/production/DESIGN.md` and `examples/ugc.json`.

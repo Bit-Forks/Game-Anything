@@ -340,7 +340,7 @@ test('twenty-tool bilingual kit binds a live skill menu to a migrated profile',a
   assert.deepEqual(errors,[]);
 });
 
-import {randomUUID} from 'node:crypto';
+import {randomUUID,createHash} from 'node:crypto';
 import {client} from '../lib/workshop/client.mjs';
 
 test('UGC binds authors to separate local sessions and preserves reviewed distribution across restart',async t=>{
@@ -369,7 +369,13 @@ test('UGC binds authors to separate local sessions and preserves reviewed distri
   const race=await Promise.allSettled([append(actor,0,submit),append(actor,0,submit)]);
   assert.equal(race.filter(r=>r.status==='fulfilled').length,1);
   assert.equal(race.find(r=>r.status==='rejected').reason.status,409);
-  await assert.rejects(()=>append(actor,1,{action:'approve',version:1,note:'Self',changes:[]}),/Independent/);
+  const pending=await callers.Robin(source);
+  assert.equal(pending.versions[0].digest,events[1].subject);
+  const approve={action:'approve',version:1,note:'Check',changes:[]};
+  await assert.rejects(()=>append('Robin',1,approve),/digest/);
+  await assert.rejects(()=>append('Robin',1,{...approve,subject:'0'.repeat(64)}),/digest/);
+  assert.equal((await callers.Robin(source)).revision,1);
+  await assert.rejects(()=>append(actor,1,{...approve,subject:pending.versions[0].digest}),/Independent/);
   for(const [i,{actor,...event}] of events.entries()){
     if(i===0)continue;
     assert.deepEqual(await append(actor,i,event),{revision:i+1});
@@ -393,4 +399,124 @@ test('UGC binds authors to separate local sessions and preserves reviewed distri
   assert.deepEqual(build('ugc',saved.source)['release.json'],published.release);
   await append('Kai',saved.revision,{action:'withdraw',version:2,note:'Removed',changes:[]});
   assert.deepEqual(await callers.Viewer(release),{manifest:null,release:null});
+});
+
+import {compile,discover} from '../lib/project/production/compile.mjs';
+import {packageWeb} from '../lib/project/production/web-build.mjs';
+
+function workspace(t){
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ga-design-regression-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  return file=>path.join(dir,file);
+}
+
+test('saved packaging jobs cannot carry private inputs into either runtime, including legacy fallback lists',async t=>{
+  const p=workspace(t);
+  const fresh=host.compose('HUD, packaging').recipe;
+  const legacy=structuredClone(fresh);
+  const pipeline=legacy.jobs.find(j=>j.tool==='pipeline');
+  delete pipeline.derivedAssets;
+  pipeline.input.assets=[{name:'recipe',path:'recipe.json',deps:[]}];
+  for(const [i,recipe] of [legacy,fresh].entries()){
+    const study=sample('study');
+    study.population[0].id='ReviewCanary';
+    study.outcomes=[];
+    recipe.jobs.push({tool:'study',input:study});
+    assert.throws(()=>host.compose(recipe),/No distributable|Private asset/);
+    recipe.jobs.push({tool:'graybox'});
+    const dir=p('kit'+i),out=p('out'+i);
+    const result=host.compose(recipe,{out:dir});
+    assert.deepEqual(host.compose(result.recipe).recipe,result.recipe);
+    const manifest=JSON.parse(fs.readFileSync(dir+'/pipeline/manifest.json'));
+    assert.deepEqual(manifest.assets.map(a=>a.path).sort(),['graybox/layout.json','graybox/layout.tscn']);
+    compile(manifest,dir,out);
+    const web=await import(out+'/assets.mjs');
+    assert.deepEqual(web.default,JSON.parse(fs.readFileSync(out+'/assets.json')));
+    for(const f of fs.readdirSync(out))assert.ok(!fs.readFileSync(out+'/'+f).includes('ReviewCanary'),f);
+    assert.match(fs.readFileSync(dir+'/recipe.json','utf8'),/ReviewCanary/);
+    const edited=result.recipe.jobs.find(j=>j.tool==='pipeline');
+    edited.input.assets.pop();
+    assert.throws(()=>host.compose(result.recipe),/Edited asset list/);
+  }
+});
+
+test('manual, transitive and web inputs reject private kit files before emitting anything',async t=>{
+  const p=workspace(t);
+  const manifest=file=>({version:2,targets:['web'],assets:[{name:'x',path:file,deps:[]}]});
+  fs.writeFileSync(p('recipe.json'),'{"private":true}');
+  fs.writeFileSync(p('view.gd'),'var info=load("res://recipe.json")');
+  for(const file of ['recipe.json','RECIPE.JSON','ugc/history.json','ugc/source.json','study/allocation.json','study/study.json','loadout/saves.json','marketing/wishlist.json']){
+    const {version,...input}=manifest(file);
+    assert.throws(()=>host.invoke('pipeline','build',input),/Private asset/);
+  }
+  assert.throws(()=>compile(manifest('recipe.json'),p('.'),p('build')),/Private asset/);
+  assert.throws(()=>discover(manifest('view.gd'),p('.')),/Private asset/);
+  fs.writeFileSync(p('index.html'),'<script type="module" src="start.js"></script>');
+  fs.writeFileSync(p('start.js'),'import data from "./recipe.json";console.log(data)');
+  await assert.rejects(packageWeb(p('.'),'index.html',p('web')),/Private asset/);
+  fs.writeFileSync(p('start.js'),'console.log(1)');
+  await assert.rejects(packageWeb(p('.'),'index.html',p('web'),{publicFiles:['recipe.json']}),/Private asset/);
+  assert.ok(!fs.existsSync(p('web'))&&!fs.existsSync(p('build')));
+});
+
+test('UGC review and publication bind the exact version, license, parent and hand placements',t=>{
+  const p=workspace(t);
+  const recipe=host.compose('graybox, UGC, packaging').recipe;
+  const changed=structuredClone(recipe);
+  changed.jobs.find(j=>j.tool==='graybox').input.objects[0].yaw+=90;
+  assert.throws(()=>host.compose(changed,{out:p('stale')}),/digest/);
+  assert.ok(!fs.existsSync(p('stale')));
+  for(const change of [u=>u.license='New',u=>u.map='Another',u=>u.events[3].changes[0].at=[4,3],
+    u=>delete u.events[1].subject,u=>delete u.events[2].subject,u=>delete u.events.at(-1).subject]){
+    const input=sample('ugc');
+    change(input);
+    assert.throws(()=>build('ugc',input),/digest/);
+  }
+  const input=sample('ugc');
+  input.layout.objects[0].yaw+=90;
+  input.events.length=1;
+  const subject=build('ugc',input)['history.json'].versions[0].digest;
+  input.events.push({...sample('ugc').events[1],subject});
+  assert.ok(!build('ugc',input)['release.json']);
+  input.events.push({...sample('ugc').events[2],subject});
+  const release=build('ugc',input);
+  assert.equal(release['manifest.json'].digest,subject);
+  assert.equal(verify(release['manifest.json'],release['release.json']).objects[0].yaw,135);
+});
+
+test('published UGC must remain paired and unmodified through incremental compilation',t=>{
+  const p=workspace(t);
+  host.compose('UGC, packaging',{out:p('kit')});
+  const file=p('kit/ugc/release.json');
+  const manifest=JSON.parse(fs.readFileSync(p('kit/pipeline/manifest.json')));
+  compile(manifest,p('kit'),p('initial'));
+  assert.throws(()=>compile({...manifest,assets:manifest.assets.slice(0,1)},p('kit'),p('partial')),/pair/);
+  const release=JSON.parse(fs.readFileSync(file));
+  release.layout.objects[0].yaw++;
+  fs.writeFileSync(file,JSON.stringify(release));
+  assert.throws(()=>compile(manifest,p('kit'),p('edited'),p('initial')),/mismatch/);
+  const pair=p('kit/ugc/manifest.json');
+  const rewritten=JSON.parse(fs.readFileSync(pair));
+  rewritten.digest=createHash('sha256').update(JSON.stringify(release)).digest('hex');
+  fs.writeFileSync(pair,JSON.stringify(rewritten));
+  assert.throws(()=>compile(manifest,p('kit'),p('edited')),/mismatch/);
+  assert.ok(!fs.existsSync(p('edited')));
+});
+
+test('private saves and per-player paths stay out of the automatic graph even through workshop links',t=>{
+  const p=workspace(t);
+  const study=sample('study');
+  study.population[0].id='StudyCanary';
+  study.outcomes=[];
+  const input=sample('loadout');
+  input.saves[0].id='PortraitCanary';
+  host.compose({jobs:[{tool:'study',input:study},{tool:'backend',input:{starter:{coin:1}},from:{save:'study/allocation.json'}},
+    {tool:'loadout',input},{tool:'collab'},{tool:'tables'},{tool:'pipeline'}]},{out:p('kit')});
+  const read=key=>fs.readFileSync(p('kit/'+key+'.json'),'utf8');
+  assert.match(read('backend/checkpoint'),/StudyCanary/);
+  assert.match(read('collab/manifest'),/PortraitCanary/);
+  const manifest=JSON.parse(read('pipeline/manifest'));
+  assert.deepEqual(manifest.assets.map(a=>a.path),['tables/config.json']);
+  compile(manifest,p('kit'),p('packed'));
+  for(const f of fs.readdirSync(p('packed')))assert.doesNotMatch(fs.readFileSync(p('packed/'+f),'utf8'),/Canary/);
 });

@@ -272,7 +272,10 @@ ga project compose --input first/recipe.json --out revised --json
 A minimal plan.json can contain the following. Omitted inputs use the registered
 starter for that operation. Other operations require full input from the
 schema in ga project capabilities. An omitted pipeline input derives the
-asset manifest from sibling outputs. Supply exact dependency paths for external
+asset manifest from sibling runtime outputs. Workshop reports and the full
+recipe stay private. Recompose old manifests in a fresh directory. A UGC review
+must identify the approved content by digest as described in
+[Design tools](../cli/lib/project/production/DESIGN.md). Supply exact dependency paths for external
 assets, and review dynamic dependencies before compilation.
 
 ~~~json

@@ -9,7 +9,7 @@ export const assets = {
   mocap: ["capture.mjs","motion.gd","play_capture.gd","capture.godot","vision.swift","body.mjs","performance.mjs","FaceTake.swift","HandTake.swift"],
   spatial: ["spatial_rig.gd","rig.tscn","check_spatial.gd","spatial.godot"],
   consoles: ["console-port.mjs","console-check.mjs","console-lab.mjs","console_port.hpp","console_probe.cpp","AppleGamepad.swift"],
-  pipeline: ['web-build.mjs','compile.mjs'],
+  pipeline: ['web-build.mjs','compile.mjs','ugc-check.mjs'],
   preflight: ["loop.mjs"],
   graybox: ["navigate.mjs"],
   loadout: ["wardrobe.mjs"],

@@ -56,14 +56,16 @@
       "action": "approve",
       "version": 1,
       "note": "Checked route, license and credit",
-      "changes": []
+      "changes": [],
+      "subject": "5a466bd3e8f80a992afe3ea0b092aafe4d74671d377f9fb2c7828bbc97183e69"
     },
     {
       "actor": "Kai",
       "action": "publish",
       "version": 1,
       "note": "Example publish",
-      "changes": []
+      "changes": [],
+      "subject": "5a466bd3e8f80a992afe3ea0b092aafe4d74671d377f9fb2c7828bbc97183e69"
     },
     {
       "actor": "Sam",
@@ -93,14 +95,16 @@
       "action": "approve",
       "version": 2,
       "note": "Checked route, license and credit",
-      "changes": []
+      "changes": [],
+      "subject": "ac7fc51ffffd515917576b5b2bdfa3afbf090b18c41c1ca2ac9068a8f70d94de"
     },
     {
       "actor": "Kai",
       "action": "publish",
       "version": 2,
       "note": "Example publish",
-      "changes": []
+      "changes": [],
+      "subject": "ac7fc51ffffd515917576b5b2bdfa3afbf090b18c41c1ca2ac9068a8f70d94de"
     },
     {
       "actor": "Sam",
@@ -130,21 +134,24 @@
       "action": "approve",
       "version": 3,
       "note": "Checked route, license and credit",
-      "changes": []
+      "changes": [],
+      "subject": "a676fd3221868a094032d75cc104ead9443311c0a390c2409b1490478721c3ba"
     },
     {
       "actor": "Kai",
       "action": "publish",
       "version": 3,
       "note": "Example publish",
-      "changes": []
+      "changes": [],
+      "subject": "a676fd3221868a094032d75cc104ead9443311c0a390c2409b1490478721c3ba"
     },
     {
       "actor": "Kai",
       "action": "rollback",
       "version": 2,
       "note": "Example rollback",
-      "changes": []
+      "changes": [],
+      "subject": "ac7fc51ffffd515917576b5b2bdfa3afbf090b18c41c1ca2ac9068a8f70d94de"
     }
   ]
 }

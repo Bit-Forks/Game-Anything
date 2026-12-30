@@ -14,8 +14,12 @@ The example links graybox to UGC and equipment to balance. Add a job with tool
 `pipeline` to prepare a runtime manifest. For design tools its automatic selection
 is limited to graybox geometry, live UGC with its manifest and active table config.
 With only private outputs it requires an explicit, reviewed asset list.
-Recipes with automatically selected UGC assets carry a derivedAssets digest.
-On rebuild the list follows publication and withdrawal. To manage the list by
+All saved automatic manifests carry a derivedAssets digest. Rebuilding refreshes
+the list, including publication and withdrawal. The old single recipe.json
+placeholder is recognized and replaced. Recompose legacy kits into a fresh
+directory before compiling. Do not reuse an old compiler or release archive.
+The private recipe, study allocations, workshop checkpoint and review history
+must stay outside the build. To manage the list by
 hand remove derivedAssets and review every referenced file before release.
 Keep the working directory private, including recipe.json and revision histories.
 Review the active table values, map objects, author credits and browser modules
@@ -81,6 +85,26 @@ The included comparisons, costs, players and matches are illustrative.
   pull ratings halfway to 1500. The same observe(pair,goal).point(event) reducer
   drives live displays and replay(match). Compare frames with spectators.json.
 
+### Review exact content
+
+Build a private draft with events ending in submit. Inspect the actual layout,
+license, parent and credits for that version and retain history.json privately.
+For approve, publish and rollback set the event's subject to the reviewed
+64-character digest from that version in history.json. Other events may also
+supply subject to check the target. Do not generate replacement approvals
+by copying a new digest into old decisions. A changed tile, placement, author,
+ancestor or license requires new review. For a live map use an edit against
+the current head or live base for tile changes. Use a fresh map identity for
+a replacement base. Keep the original history intact.
+
+For older events without subject retain the original file as evidence. In a
+new input replay only the prefix up to the first unsigned decision. Have the
+reviewer and publisher inspect it and record fresh decisions before continuing.
+A digest identifies the approved content. Protect the event history and
+pipeline manifest separately using your trusted account and storage system.
+Use the generated compile.mjs with its sibling files to check the pinned
+manifest and release together, including on incremental builds.
+
 ### Rehearse moderation with separate local accounts
 
 Run `ga project compose --brief "graybox, UGC" --out maps` then
@@ -100,7 +124,9 @@ await maps(lee)({op:'append', revision, event:{
 const {manifest, release} = await maps(viewer)({op:'release'})
 ~~~
 
-Only team accounts can read source and append events. Omit actor, which is
+Only team accounts can read source and append events. Read
+`(await maps(robin)({op:'source'})).versions` as the reviewer to obtain
+version digests. Inspect source and replay it with the SDK before approval. Omit actor, which is
 bound to the session. Submit as the author, approve as the reviewer and publish
 as the publisher. Read the current revision before each append. On a conflict
 read the latest source and review intervening events before attempting a new

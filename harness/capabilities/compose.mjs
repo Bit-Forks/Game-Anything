@@ -53,10 +53,13 @@ const distributable={
 function graph(results){
   const assets=[];
   for(const [tool,out] of results){
+    // Workshop reports, checkpoints and collaboration inventories describe private workspaces.
+    if(tools[tool].domain==='workshop')continue;
     for(const file of out.files){
       if(tools[tool].domain==='design'&&!distributable[tool]?.includes(file.name))continue;
-      if(!/\.(json|tscn)$/.test(file.name)||file.name==='baseline.json')continue;
-      assets.push({name:tool+'_'+digest(file.name).slice(0,12),path:tool+'/'+file.name,deps:[]});
+      if(!/\.(json|tscn)$/.test(file.name)||['baseline.json','recipe.json'].includes(file.name))continue;
+      assets.push({name:tool+'_'+digest(file.name).slice(0,12),path:tool+'/'+file.name,deps:[],
+        ...(tool==='ugc'&&{sha256:digest(file.content)})});
     }
   }
   for(const asset of assets){
@@ -68,7 +71,8 @@ function graph(results){
   }
   check(assets.length||![...results.keys()].some(t=>tools[t].domain==='design'),
     'No distributable assets. Supply a reviewed pipeline manifest or omit pipeline');
-  if(!assets.length)assets.push({name:'recipe',path:'recipe.json',deps:[]});
+  // Metadata only. A recipe contains every job's raw inputs, including future additions.
+  if(!assets.length)assets.push({name:'pipeline',path:'pipeline/manifest.json',deps:[]});
   return {targets:['godot','web'],assets};
 }
 
@@ -113,14 +117,17 @@ export function prepare(recipe,host,{dir,inspect=false}={}){
     const operation=job.operation===undefined?row.operation:job.operation;
     check(typeof operation==='string'&&(row.plugin?Object.hasOwn(row.plugin.operations,operation):operation===row.operation),'Invalid operation for '+tool);
     let input=job.input;
-    // A withdrawn UGC release must also disappear from a reloaded automatic manifest.
-    const automatic=tool==='pipeline'&&seen.has('ugc')&&(input===undefined||job.derivedAssets!==undefined);
+    // Migrate only the exact old placeholder. Never reinterpret a custom asset list.
+    const [first]=Array.isArray(input?.assets)?input.assets:[];
+    const legacy=tool==='pipeline'&&input?.assets?.length===1&&fields(first,['name','path','deps'])&&
+      first.name==='recipe'&&first.path==='recipe.json'&&Array.isArray(first.deps)&&!first.deps.length;
+    const automatic=tool==='pipeline'&&!job.from&&(input===undefined||legacy||job.derivedAssets!==undefined);
     if(job.derivedAssets!==undefined){
-      check(automatic&&Array.isArray(input?.assets)&&!job.from,'Invalid derived asset list');
+      check(automatic&&Array.isArray(input?.assets),'Invalid derived asset list');
       check(job.derivedAssets===digest(input.assets),
         'Edited asset list. Remove derivedAssets to maintain a manual manifest');
-      input={...input,assets:graph(results).assets};
     }
+    if(automatic&&input!==undefined)input={...input,assets:graph(results).assets};
     if(input===undefined){
       check(operation===row.operation||(tool==='dynamics'&&operation==='space'),'Supply input for '+tool+'.'+operation);
       input=row.domain==='workshop'?workshopDefault(tool,dir,results):tool==='pipeline'?graph(results):sample(operation==='space'?'space':tool);

@@ -2,12 +2,14 @@ import {studio,id,int,str,obj,list,check,json,unique,digest,template} from '../.
 import {navigate} from '../../cli/lib/project/production/navigate.mjs';
 
 const at=list(int(0,255),2,2),cell={...str,pattern:'^[.#]$'};
+const event=obj({actor:id,version:int(1),action:{...str,pattern:'^(edit|submit|approve|reject|publish|rollback|withdraw)$'},
+  note:str,changes:list(obj({at,expected:cell,value:cell}),0,1000)});
+event.properties.subject={...str,pattern:'^[a-f0-9]{64}$'};
 const fields={
   map:id,license:str,owner:id,editors:list(id,1),reviewers:list(id,1),publisher:id,
   layout:obj({tiles:list({...str,pattern:'^[.#]{3,256}$'},3,256),start:at,exit:at,
     objects:list(obj({id,kind:id,at,yaw:int(0,359)}),0,1000)}),
-  events:list(obj({actor:id,version:int(1),action:{...str,pattern:'^(edit|submit|approve|reject|publish|rollback|withdraw)$'},
-    note:str,changes:list(obj({at,expected:cell,value:cell}),0,1000)}),0,1000)
+  events:list(event,0,1000)
 };
 function validate(layout){
   const {tiles,start,exit,objects}=layout;
@@ -35,6 +37,10 @@ export const ugc=studio('ugc','hub','build',fields,input=>{
     const v=versions[version-1];
     check(v&&v.state!=='withdrawn','Unknown or withdrawn version');
     if(action!=='edit')check(!changes.length,'Unexpected edits');
+    // The reviewer and publisher must identify the bytes they actually checked.
+    // Never manufacture a receipt when replaying an old event stream.
+    if(event.subject!==undefined||['approve','publish','rollback'].includes(action))
+      check(event.subject===v.digest,'Missing or stale review digest at event '+(i+1)+'. Rebuild the prefix and review version '+version);
     if(action==='edit'){
       check((actor===owner||editors.includes(actor))&&changes.length,'Unauthorized or empty edit');
       check(version===head||version===live,'Stale base');
