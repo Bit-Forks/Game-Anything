@@ -28,7 +28,7 @@
 
 [![关注 X – 追踪最新进展](https://img.shields.io/badge/%E5%85%B3%E6%B3%A8%20X-%E8%BF%BD%E8%B8%AA%E6%9C%80%E6%96%B0%E8%BF%9B%E5%B1%95-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/Warren_Wu1)
 
-[玩着学](#玩着学) · [自己做游戏](#做一款自己的游戏) · [逛逛 GameHub](#gamehub做一款游戏提一个-pr分享给所有人) · [快速上手](#快速上手) · [AI 练习场](#ai-练习场)
+[玩着学](#玩着学) · [自己做游戏](#做一款自己的游戏) · [逛逛 GameHub](#gamehub做一款游戏提一个-pr分享给所有人) · [快速上手](#快速上手) · [AI 练习场](#ai-练习场) · [生态合作伙伴](#-生态合作伙伴)
 
 </div>
 
@@ -84,6 +84,25 @@
 </table>
 
 在[《央行十二月》][play-monetary]里，你来定利率。换到真实市场，降息后买入股票会怎样？把这个想法交给你的个人交易智能体 **[Vibe-Trading](https://github.com/HKUDS/Vibe-Trading)**，和它一起制定买卖规则、回测策略，再用模拟账户跟踪表现。
+
+## 🤝 生态合作伙伴
+
+<p align="center">
+  <img src="assets/readme/zhihu-ai-works-card.svg" width="960" alt="知乎 AI Works × HKUDS — Knowledge Works">
+</p>
+
+携手 **知乎 AI Works**，让专业知识变成可交互的游戏。
+
+<details>
+<summary>查看完整联名海报</summary>
+
+<p align="center">
+  <a href="assets/readme/zhihu-ai-works-game-anything.png"><img src="assets/readme/zhihu-ai-works-game-anything.png" width="480" alt="知乎 AI Works × HKUDS — Knowledge Works"></a>
+</p>
+
+</details>
+
+欢迎围绕知识内容、互动学习与游戏创作开展合作：[通过 X 联系我们](https://x.com/Warren_Wu1)。
 
 ## 📰 近况
 
