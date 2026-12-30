@@ -11,7 +11,17 @@ export function moderation(host,dir,{reviewVersion,...input}){
   try{
     db.exec('CREATE TABLE IF NOT EXISTS maps(id TEXT PRIMARY KEY,base TEXT NOT NULL,source TEXT NOT NULL)');
     db.prepare('INSERT OR IGNORE INTO maps VALUES(?,?,?)').run(map,base,JSON.stringify(input));
-    check(read().base===base,'Different UGC seed for this map. Use its original recipe or a fresh private directory',409);
+    const saved=read();
+    check(saved.base===base,'Different UGC seed for this map. Use its original recipe or a fresh private directory',409);
+    // A valid seed can still have unsigned decisions appended by an older server.
+    if(saved.source!==JSON.stringify(input)){
+      try{render(JSON.parse(saved.source));}
+      catch(error){
+        if(error.exit===2||error instanceof SyntaxError)
+          check(false,'Stored history failed validation. Export with ugc/recover.mjs before re-review. '+error.message,409);
+        throw error;
+      }
+    }
   }catch(error){db.close();throw error;}
 
   function render(source){

@@ -103,6 +103,15 @@ a replacement base. Keep the original history intact.
 For older events without subject retain the original file as evidence. In a
 new input replay only the prefix up to the first unsigned decision. Have the
 reviewer and publisher inspect it and record fresh decisions before continuing.
+If the old local service cannot replay stored decisions, stop it and keep
+a backup of the whole private directory. Generate a fresh UGC kit with
+`ga project compose --brief UGC --out recovery-kit`. As the directory owner run
+`node recovery-kit/ugc/recover.mjs ./private Beacon ./export` (Node 24).
+Use your map id instead of Beacon. This reads the local database without
+starting a server and preserves the full event stream in export/ugc/source.json.
+It never approves, verifies or publishes anything. Use the prefix procedure
+above in a new private sandbox. Check later withdrawals before any distribution.
+
 A digest identifies the approved content. Protect the event history and
 pipeline manifest separately using your trusted account and storage system.
 Use the generated compile.mjs with its sibling files to check the pinned

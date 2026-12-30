@@ -81,7 +81,8 @@ export const ugc=studio('ugc','hub','build',fields,({reviewVersion,...input})=>{
     history.review={subject,state,released,payload};
   }
   const assets={'history.json':json(history),
-    'source.json':json(input),'verify.mjs':template('ugc-check.mjs')};
+    'source.json':json(input),'verify.mjs':template('ugc-check.mjs'),
+    'recover.mjs':template('ugc-recover.mjs')};
   if(live){
     const {state,released,digest:hash,...release}=versions[live-1];
     assets['release.json']=json(release);

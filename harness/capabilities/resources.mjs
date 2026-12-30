@@ -14,7 +14,7 @@ export const assets = {
   graybox: ["navigate.mjs"],
   loadout: ["wardrobe.mjs"],
   balance: ["duel.mjs"],
-  ugc: ["navigate.mjs","ugc-check.mjs"],
+  ugc: ["navigate.mjs","ugc-check.mjs","ugc-recover.mjs"],
   league: ["spectate.mjs"],
   study: [],
   society: ["evolve.mjs"],

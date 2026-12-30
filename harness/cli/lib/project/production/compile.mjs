@@ -174,13 +174,18 @@ export function compile(manifest,root,out,previous){
       if(!Object.hasOwn(report.causes,a.name)){
         part=source(previous,a.name+'.part').toString('utf8');
         valid(hash(part)===cache[a.name].digest,'Damaged cache '+a.name);
-      } else {
+      }
+      // A cache receipt alone cannot attest to a reviewed payload. Compare
+      // every pinned shard with the canonical serialization of its source.
+      if(part===undefined||a.sha256!==undefined){
         const bytes=source(root,a.path);
         valid(hash(bytes)===item.fingerprint,'Source changed during build '+a.path);
         const isJson=a.path.endsWith('.json');
         const data=isJson ? JSON.parse(bytes.toString('utf8')) : bytes.toString('base64');
         const deps=a.deps.map(d=>[d,next[d].key]);
-        part=JSON.stringify({name:a.name,path:a.path,deps,key:item.key,encoding:isJson?'json':'base64',data});
+        const canonical=JSON.stringify({name:a.name,path:a.path,deps,key:item.key,encoding:isJson?'json':'base64',data});
+        valid(part===undefined||part===canonical,'Damaged cache '+a.name);
+        part=canonical;
       }
       item.digest=hash(part);
       emit(a.name+'.part',part);

@@ -600,3 +600,53 @@ test('a private version preview reproduces the reviewed map without publishing a
   assert.equal(pending.subject,createHash('sha256').update(JSON.stringify(pending.payload)).digest('hex'));
   assert.throws(()=>build('ugc',{...input,reviewVersion:4}),/Unknown review/);
 });
+
+test('recover a legacy private sandbox with unsigned events without replay or overwrite',async t=>{
+  const p=workspace(t),input=sample('ugc');
+  for(const event of input.events)delete event.subject;
+  assert.throws(()=>build('ugc',input),/digest/);
+  const {DatabaseSync}=await import('node:sqlite');
+  const data=p('private/ga-sandbox');
+  fs.mkdirSync(data,{recursive:true,mode:0o700});
+  const seed={...input,events:[]};
+  const file=data+'/moderation.sqlite',db=new DatabaseSync(file);
+  try{
+    db.exec('CREATE TABLE maps(id TEXT PRIMARY KEY,base TEXT NOT NULL,source TEXT NOT NULL)');
+    db.prepare('INSERT INTO maps VALUES(?,?,?)').run(input.map,createHash('sha256').update(JSON.stringify(seed)).digest('hex'),JSON.stringify(input));
+  }finally{db.close();}
+  const before=fs.readFileSync(file);
+  await assert.rejects(async()=>{
+    const stale=await host.serveLocal({jobs:[{tool:'ugc',input:seed}]},{dir:p('private')});
+    await stale.close();
+  },/recover.mjs/);
+  host.compose('UGC',{out:p('kit')});
+  const recover=map=>execFileSync(process.execPath,[p('kit/ugc/recover.mjs'),p('private'),map,p('out')],{stdio:'pipe',encoding:'utf8'});
+  assert.throws(()=>recover('Missing'),/Unknown map/);
+  assert.ok(!fs.existsSync(p('out')));
+  assert.match(recover(input.map),/event 2/);
+  const source=p('out/ugc/source.json');
+  assert.deepEqual(JSON.parse(fs.readFileSync(source)),input);
+  if(process.platform!=='win32')assert.equal(fs.statSync(source).mode&0o077,0);
+  fs.writeFileSync(source,'manual edits');
+  assert.throws(()=>recover(input.map),/EEXIST/);
+  assert.equal(fs.readFileSync(source,'utf8'),'manual edits');
+  assert.deepEqual(fs.readFileSync(file),before);
+});
+
+test('incremental builds check the contents of pinned shards even with a matching cache receipt',t=>{
+  const p=workspace(t);
+  host.compose('UGC, packaging',{out:p('kit')});
+  const manifest=JSON.parse(fs.readFileSync(p('kit/pipeline/manifest.json')));
+  compile(manifest,p('kit'),p('original'));
+  const cached=compile(manifest,p('kit'),p('copy'),p('original'));
+  assert.equal(cached.reused.length,2);
+  const {name}=manifest.assets.find(a=>a.path==='ugc/release.json');
+  const part=p('original/'+name+'.part'),receipt=p('original/cache.json');
+  const row=JSON.parse(fs.readFileSync(part)),cache=JSON.parse(fs.readFileSync(receipt));
+  row.data.layout.objects[0].yaw++;
+  fs.writeFileSync(part,JSON.stringify(row));
+  cache[name].digest=createHash('sha256').update(fs.readFileSync(part)).digest('hex');
+  fs.writeFileSync(receipt,JSON.stringify(cache));
+  assert.throws(()=>compile(manifest,p('kit'),p('stale'),p('original')),/Damaged cache/);
+  assert.ok(!fs.existsSync(p('stale')));
+});
