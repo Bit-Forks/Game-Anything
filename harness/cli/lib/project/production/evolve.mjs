@@ -1,11 +1,15 @@
 // All clocks are absolute integer ticks. Preserve event IDs across restarts.
 export function evolve(rules,snapshot,events,until){
+  // Keep the exact policy with the save so the offline browser can check it too.
+  if(snapshot.rules&&JSON.stringify(snapshot.rules)!==JSON.stringify(rules))
+    throw Error('Changed society rules. Use the saved rules or migrate the snapshot explicitly');
   const state=structuredClone(snapshot);
+  state.rules=structuredClone(rules);
   const {actors,links,memories,consumed,world}=state;
   const link=(actor,target)=>links.find(l=>l.actor===actor&&l.target===target);
   const log=[];
   const index=new Map(rules.events.map(r=>[r.id,r]));
-  const seen=new Set(consumed);
+  const seen=new Set([...consumed,...memories.map(m=>m.id)]);
   if(until<state.tick||until-state.tick>10000)throw Error('Invalid simulation interval');
   let previous=state.tick;
   for(const e of events){
@@ -24,6 +28,7 @@ export function evolve(rules,snapshot,events,until){
     }
     edge.trust=Math.max(-100,Math.min(100,edge.trust+rule.trust));
     world.stock=Math.max(0,world.stock+rule.stock);
+    if(world.stock>1e12)throw Error('World stock exceeds the save limit');
     world.danger=Math.max(0,Math.min(100,world.danger+rule.danger));
     const memory={...e,importance:rule.importance};
     memories.push(memory);

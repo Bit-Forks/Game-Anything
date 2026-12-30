@@ -10,12 +10,14 @@ const snapshot=obj({version:{const:1},tick:int(),world:obj({stock:int(0,1e12),da
   actors:list(id,2,100),links:list(obj({...relation,trust})),
   memories:list(obj({...event,id:{type:'string'},importance:int(1,100)})),consumed:list(id,0,100000),
   cooldowns:list(obj({id,tick:int(1)}),0,100)});
+snapshot.properties.rules=rules;
 export const society=studio('society','narrative','build',{rules,snapshot,events:list(obj(event)),until:int()},input=>{
   const {rules:r,snapshot:s,events,until}=input;
   const kinds=r.events.map(e=>e.id);
   unique([...kinds,'any'],'kind');
   unique(s.actors,'actor');
   unique(s.consumed,'event');
+  unique(s.memories.map(m=>m.id),'memory');
   unique(s.links.map(l=>l.actor+'/'+l.target),'relation');
   unique(s.cooldowns.map(c=>c.id),'cooldown');
   unique(r.triggers.map(t=>t.id),'trigger');
@@ -28,6 +30,7 @@ export const society=studio('society','narrative','build',{rules,snapshot,events
   check(s.consumed.length+events.length<=100000&&events.every(e=>!e.id.startsWith('auto_')),'Event identity or history limit');
   check((until-s.tick)*r.triggers.length+events.length<=20000,'Split simulation into smaller windows');
   const {state,log}=evolve(r,s,events,until);
-  return {assets:{'snapshot.json':json(state),'timeline.json':json({before:digest(s),after:digest(state),rules:digest(r),log}),
+  const warnings=s.tick>0&&!s.rules?['Legacy save without embedded rules. Compare its archived timeline before use.']:[];
+  return {warnings,assets:{'snapshot.json':json(state),'timeline.json':json({before:digest(s),after:digest(state),rules:digest(r),log}),
     'evolve.mjs':template('evolve.mjs')+'\nexport const rules='+JSON.stringify(r)+';\n'}};
 });

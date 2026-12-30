@@ -7,7 +7,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 public static class CheckTables {
-    public class Gear { public string id; public int attack; public bool rare; }
+    public class Gear { public string id; public int attack; public bool rare; public long total; }
     public class Job { public string id; public string attack; }
     static readonly int[] sequence = { 1, 2, 1 };
     static int step;
@@ -34,6 +34,9 @@ public static class CheckTables {
             var job = ConfigReader.Read<Job>(json, revision, "Classes")[0];
             if (gear.id != "foil" || gear.attack != revision + 5 || !gear.rare || job.attack != "melee")
                 throw new Exception("Wrong row or mixed table types");
+            if (File.Exists("check-long") && gear.total != 4294967296L + revision)
+                throw new Exception("Incorrect portable long");
+            if (File.Exists("check-long")) Debug.Log("TABLE_LONG_OK " + gear.total);
             try {
                 ConfigReader.Read<Gear>(json, 3 - revision, "Gear");
                 throw new Exception("Accepted stale revision");

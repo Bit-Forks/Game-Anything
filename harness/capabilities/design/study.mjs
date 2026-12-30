@@ -64,11 +64,19 @@ export const study=studio('study','qa','build',fields,input=>{
     const selected=rows.filter(filter);
     return {name,...compare(selected),churn:selected.length?selected.filter(p=>!p.returned).length/selected.length:null};
   });
-  const design=digest({...input,outcomes:[]});
+  const {frozenDesign,...plan}=input;
+  const design=digest({...plan,outcomes:[]});
+  const frozen=frozenDesign===design;
+  const warnings=[];
+  if(!complete||!randomized)warnings.push('Descriptive only. Observational or incomplete follow-up.');
+  if(randomized&&outcomes.length&&!frozen)
+    warnings.push('Descriptive only. Missing or changed frozenDesign. Check the original allocation before exposure.');
   const report={experiment,design,windowDays,missing:population.length-rows.length,overall,segments,
     segmentInterpretation:'Exploratory association only. Prior behavior was not assigned.',
-    inference:complete&&randomized?{estimand:'Assigned B minus A retention',twoSidedP:randomization(overall),
+    inference:complete&&randomized&&frozen?{estimand:'Assigned B minus A retention',twoSidedP:randomization(overall),
       assumptions:'Requires frozen random allocation before exposure, no interference and full follow-up. Delivery not verified.'}:null};
   return {assets:{'allocation.json':json({experiment,design,assignment}),'study.json':json(report)},
-    warnings:complete&&randomized?[]:['Descriptive only. Observational or incomplete follow-up.']};
+    warnings};
 });
+// Optional for the initial allocation and old descriptive reports.
+study.operations.build.input.properties.frozenDesign={type:'string',pattern:'^[a-f0-9]{64}$'};

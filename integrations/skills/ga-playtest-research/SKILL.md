@@ -37,4 +37,4 @@ Show the original symptom and changed behavior under the same input. Compare the
 
 ## study production bundle
 
-Use `ga project invoke --tool study --operation build --input input.json --out NEW --json`. Freeze allocation before exposure. Treat segment gaps as descriptive. See `harness/cli/lib/project/production/DESIGN.md` and `examples/study.json`.
+Use `ga project invoke --tool study --operation build --input input.json --out NEW --json`. Freeze allocation before exposure. Treat segment gaps as descriptive. See `harness/cli/lib/project/production/DESIGN.md` and `examples/study.json`. Retain the design value from the original allocation as frozenDesign on analysis.

@@ -139,7 +139,10 @@ private directory. This service does not upload or publicly serve maps.
 
 * study accepts pseudonymous IDs with pre-exposure session and failure counts.
   In randomized mode freeze a roster and seed with outcomes=[] first. Archive
-  allocation.json, implement exposure in the game and compare design IDs on return.
+  allocation.json before exposure. Copy its design value to frozenDesign in the
+  analysis input. Keep the original allocation separately. A missing or mismatched
+  value produces a descriptive report only. Never regenerate a receipt after
+  seeing outcomes. Verify that players received the assigned experience.
   Use one binary retention observation per assigned player at windowDays. A missing
   participant or immature window disables the overall randomization test.
   The two-sided tail counts allocations at least as extreme in absolute retention
@@ -150,14 +153,19 @@ private directory. This service does not upload or publicly serve maps.
   new events. At each tick upkeep precedes inputs and ordered triggers. Capacity
   evicts the oldest least-important memory. Cooldowns and consumed IDs persist.
   Use recall(state,actor,target) for dialogue context. Keep the rules digest with
-  the save. This is a deterministic social simulation with explicit trigger rules.
+  the save. New snapshots carry the exact rules and refuse drift in the SDK and
+  browser. Old snapshots without rules warn on import. Compare the archived
+  timeline before upgrading. This is a deterministic social simulation.
 
 ## Excel and configuration
 
 Use Python 3 with openpyxl and reviewed XLSX files. Row one has typed columns.
-Begin each sheet with id:key and use name:text, cost:int, weight:number, active:bool
+Begin each sheet with id:key and use name:text, cost:int, total:long, weight:number, active:bool
 or job:ref@Classes. Use plain values, without formulas, dates or empty cells.
-The importer is also shipped in the tables SDK production folder.
+Use int for signed 32-bit fields. For larger integers migrate the column to
+long and the C# field to long in a fresh build. Keep values within the shared
+exact range from −9007199254740991 to 9007199254740991. Keep identifiers as
+text. The importer is also shipped in the tables SDK production folder.
 
 ```sh
 python3 harness/cli/lib/project/production/workbook.py data.json v1.xlsx v2.xlsx
@@ -183,7 +191,8 @@ different types. For a Play Mode check from a source checkout, set
 The command uses a fresh, isolated batch project to verify a mixed-type fixture,
 two config versions, stale-reader rejection and rollback during one Play session.
 An optional second argument accepts a workbook conversion of the fixture with
-a Classes.attack text field set to melee in both revisions.
+a Classes.attack text field set to melee in both revisions. A Gear.total:long
+column in this test fixture should hold 4294967296 plus the revision number.
 
 ## Marketing
 

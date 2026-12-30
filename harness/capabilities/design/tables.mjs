@@ -10,7 +10,7 @@ function parse({source,sheets},revision){
     check(columns[0]==='id:key','First column must be id:key in '+name);
     const schema=columns.map(c=>{
       const [field,type,...extra]=c.split(':');
-      check(!extra.length&&key.test(field)&&/^(key|int|number|text|bool|ref@[A-Za-z][A-Za-z0-9_-]*)$/.test(type??''),'Invalid column '+c);
+      check(!extra.length&&key.test(field)&&/^(key|int|long|number|text|bool|ref@[A-Za-z][A-Za-z0-9_-]*)$/.test(type??''),'Invalid column '+c);
       return {field,type};
     });
     unique(schema.map(c=>c.field),'column');
@@ -22,7 +22,9 @@ function parse({source,sheets},revision){
         switch(type){
           case 'key':check(key.test(value),'Invalid key '+cell);break;
           case 'int':
+          case 'long':
             check(/^-?(0|[1-9]\d*)$/.test(value)&&Number.isSafeInteger(+value),'Invalid integer '+cell);
+            check(type==='long'||(+value>=-2147483648&&+value<=2147483647),'Int32 overflow at '+cell+'. Use long for larger integers');
             return [field,+value];
           case 'number':
             check(/^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?$/.test(value)&&Number.isFinite(+value),'Invalid number '+cell);

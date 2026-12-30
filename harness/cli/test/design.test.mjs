@@ -520,3 +520,51 @@ test('private saves and per-player paths stay out of the automatic graph even th
   compile(manifest,p('kit'),p('packed'));
   for(const f of fs.readdirSync(p('packed')))assert.doesNotMatch(fs.readFileSync(p('packed/'+f),'utf8'),/Canary/);
 });
+
+test('retention inference requires a matching frozen design even if arm assignments still match',()=>{
+  const input=sample('study');
+  delete input.frozenDesign;
+  assert.equal(build('study',input)['study.json'].inference,null);
+  const allocation=build('study',{...input,outcomes:[]})['allocation.json'];
+  input.frozenDesign=allocation.design;
+  assert.equal(build('study',input)['study.json'].inference.estimand,'Assigned B minus A retention');
+  input.population[0].priorFailures++;
+  assert.equal(build('study',input)['study.json'].inference,null);
+  input.population[0].priorFailures--;
+  input.threshold++;
+  assert.equal(build('study',input)['study.json'].inference,null);
+});
+
+test('social snapshots reject changed rules, duplicate memory and non-resumable balances',async t=>{
+  const p=workspace(t),input=sample('society');
+  host.compose({jobs:[{tool:'society',input}]},{out:p('soc')});
+  const runtime=await import(p('soc/web/evolve.mjs'));
+  const snapshot=build('society',{...input,until:2})['snapshot.json'];
+  const changed=structuredClone(input.rules);
+  changed.upkeep++;
+  assert.throws(()=>runtime.evolve(changed,snapshot,[],3),/rules/);
+  assert.throws(()=>build('society',{...input,rules:changed,snapshot,events:[]}),/rules/);
+  const resumed=runtime.evolve(runtime.rules,snapshot,[],input.until).state;
+  assert.deepEqual(resumed,build('society',input)['snapshot.json']);
+  snapshot.memories.push(snapshot.memories[0]);
+  assert.throws(()=>build('society',{...input,snapshot,events:[]}),/memory/);
+  input.snapshot.world.stock=1e12;
+  input.events[0].kind='share';
+  assert.throws(()=>build('society',input),/stock/);
+});
+
+test('typed worksheets distinguish Unity Int32 from portable long values',()=>{
+  const input=sample('tables'),sheet=input.history[0].sheets[1];
+  for(const value of ['2147483647','-2147483648']){
+    sheet.rows[0][2]=value;
+    assert.equal(build('tables',input)['config-1.json'].tables[1].data[0].attack,Number(value));
+  }
+  for(const value of ['2147483648','-2147483649']){
+    sheet.rows[0][2]=value;
+    assert.throws(()=>build('tables',input),/Gear!R2C3/);
+  }
+  sheet.columns[2]='attack:long';
+  assert.equal(build('tables',input)['config-1.json'].tables[1].data[0].attack,-2147483649);
+  sheet.rows[0][2]='9007199254740992';
+  assert.throws(()=>build('tables',input),/Gear!R2C3/);
+});

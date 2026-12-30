@@ -17,12 +17,17 @@ if(!workbook)for(const book of input.history){
   const jobs=book.sheets.find(s=>s.name==='Classes');
   jobs.columns.push('attack:text');
   for(const row of jobs.rows)row.push('melee');
+  const gear=book.sheets.find(s=>s.name==='Gear');
+  gear.columns.push('total:long');
+  for(const row of gear.rows)row.push(String(4294967297+input.history.indexOf(book)));
 }
 fs.mkdirSync(root);
 const at=(...parts)=>path.resolve(root,...parts);
 const bundle=at('tables'),project=at('unity'),assets=at('unity/Assets'),stream=at('unity/Assets/StreamingAssets');
 writeBundle(bundle,projectHost().invoke('tables','build',input));
 fs.mkdirSync(stream,{recursive:true});
+if(input.history.every(book=>book.sheets.find(s=>s.name==='Gear').columns.includes('total:long')))
+  fs.writeFileSync(at('unity/check-long'),'');
 fs.mkdirSync(at('unity/Packages'));
 fs.mkdirSync(at('unity/ProjectSettings'));
 fs.writeFileSync(at('unity/Packages/manifest.json'),JSON.stringify({dependencies:{'com.unity.modules.jsonserialize':'1.0.0'}}));

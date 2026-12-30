@@ -23,4 +23,4 @@ Block the route after intent is visible. Watch for a legible change of plan and 
 
 ## society production bundle
 
-Use `ga project invoke --tool society --operation build --input input.json --out NEW --json`. Compare split saves with uninterrupted social simulation. See `harness/cli/lib/project/production/DESIGN.md` and `examples/society.json`.
+Use `ga project invoke --tool society --operation build --input input.json --out NEW --json`. Compare split saves with uninterrupted social simulation. See `harness/cli/lib/project/production/DESIGN.md` and `examples/society.json`. Reuse the saved rules when resuming a world and review legacy timeline digests before migration.

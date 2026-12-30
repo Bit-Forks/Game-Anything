@@ -17,4 +17,4 @@ Start with a playable transition in the chosen engine. Route player input and si
 
 ## tables production bundle
 
-Use `ga project invoke --tool tables --operation build --input input.json --out NEW --json`. Convert typed Excel sheets using workbook.py. Preview sync and test rollback. See `harness/cli/lib/project/production/DESIGN.md` and `examples/tables.json`.
+Use `ga project invoke --tool tables --operation build --input input.json --out NEW --json`. Convert typed Excel sheets using workbook.py. Preview sync and test rollback. See `harness/cli/lib/project/production/DESIGN.md` and `examples/tables.json`. Use int for Int32 and long for larger safe integers.
