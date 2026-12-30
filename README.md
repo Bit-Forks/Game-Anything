@@ -28,7 +28,7 @@ English · [简体中文](README_zh.md) · [Türkçe](README_tr.md) · [Portugu�
 
 [![Follow on X – Track the latest progress](https://img.shields.io/badge/Follow%20on%20X-Track%20the%20latest%20progress-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/Warren_Wu1)
 
-[Learn by Playing](#learn-by-playing) · [Build Your Own Game](#make-your-own-game) · [Explore GameHub](#gamehub-build-a-game-submit-a-pr-share-it-with-everyone) · [Quick Start](#quick-start) · [AI Practice](#ai-practice)
+[Learn by Playing](#learn-by-playing) · [Build Your Own Game](#make-your-own-game) · [Explore GameHub](#gamehub-build-a-game-submit-a-pr-share-it-with-everyone) · [Quick Start](#quick-start) · [AI Practice](#ai-practice) · [Partners](#-ecosystem-partners)
 
 </div>
 
@@ -84,6 +84,25 @@ Explore these subjects in [22 browser games][gamehub].
 </table>
 
 In [Twelve Months at the Bank][play-monetary], you set interest rates. What if you bought stocks after each rate cut? Work with **[Vibe-Trading](https://github.com/HKUDS/Vibe-Trading)**, your personal trading agent, to define entry and exit rules, backtest the strategy, and track it in a paper trading account.
+
+## 🤝 Ecosystem Partners
+
+<p align="center">
+  <img src="assets/readme/zhihu-ai-works-card.svg" width="960" alt="Zhihu AI Works × HKUDS — Knowledge Works">
+</p>
+
+Together with **Zhihu AI Works**, we turn expert knowledge into interactive games.
+
+<details>
+<summary>View the full collaboration poster</summary>
+
+<p align="center">
+  <a href="assets/readme/zhihu-ai-works-game-anything.png"><img src="assets/readme/zhihu-ai-works-game-anything.png" width="480" alt="Zhihu AI Works × HKUDS — Knowledge Works"></a>
+</p>
+
+</details>
+
+Interested in collaborating on knowledge, learning or game creation? [Get in touch on X](https://x.com/Warren_Wu1).
 
 ## 📰 News
 
