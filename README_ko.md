@@ -87,6 +87,20 @@
 
 ## 📰 소식
 
+- **2026-12-30** 🚀 **혼자 떠나는 모험부터 온라인 멀티플레이까지, RPG부터 가상 현실까지.** [게임 제작 도구 10개](harness/cli/lib/project/production/SERVICES.md)가 추가되어 이제 [하네스](harness/capabilities/README.md)에서 **총 29개 도구**를 자유롭게 조합할 수 있습니다. 만들고 싶은 게임을 설명하면 에이전트가 필요한 도구를 골라 줍니다. 기존 프로젝트에 원하는 도구만 추가할 수도 있습니다.
+
+  ⚔️ **캐릭터가 성장할수록 전투 방식이 달라지는 RPG를 만들어 보세요.** 몬스터를 쓰러뜨려 장비를 얻고, 가방에서 아이템을 꺼내 쓰고, 스킬 트리에서 새로운 기술을 배웁니다. 게임 내 상점과 구독 보상, 도전 과제도 추가해 보세요. 플레이어는 마우스와 키보드 또는 게임패드로 메뉴를 조작하고 저장한 지점부터 모험을 이어 갈 수 있습니다.
+
+  🎧 **친구들과 파티를 꾸려 던전을 공략하세요.** 친구를 추가하고 파티에 초대해 음성 채팅으로 작전을 짜 보세요. 전용 서버가 전투와 플레이어 상태를 동기화하고 재접속과 방 배정을 처리합니다. 접속 인원에 따라 서버 수도 조절할 수 있습니다. 이 도구들을 조합해 협동 생존 게임이나 대전 게임, 턴제 전략 게임을 만들어 보세요.
+
+  🌍 **매일 새로운 즐길 거리가 있는 게임 세계를 만들어 보세요.** 주말 경험치 두 배 이벤트와 기간 한정 도전 과제, 시즌 이벤트를 기획하고 적의 난이도와 아이템 드롭률을 조정하세요. 일부 플레이어에게 먼저 새 규칙을 적용하고 결과를 살펴보며 대상을 넓혀 갈 수 있습니다. 서버 측 검증과 이상 거래 감지, 자동 롤백으로 공정한 플레이를 지원합니다.
+
+  🎬 **배우의 연기를 게임 캐릭터의 움직임으로 옮겨 보세요.** 영상에서 추출한 몸동작에 손가락 움직임과 표정, 루트 모션을 더해 편집 가능한 Godot 애니메이션을 만드세요. 같은 연기를 골격이 다른 캐릭터에 맞춰 대화 장면과 전투 연출, 컷신에 활용할 수 있습니다.
+
+  🥽 **플레이어가 직접 손을 써서 푸는 VR 퍼즐 게임을 만들어 보세요.** 손을 뻗어 열쇠를 집고 물건을 돌려 숨겨진 단서를 찾은 다음 방 반대편으로 순간 이동합니다. 실제 공간에 가상 소품을 배치하는 AR 게임도 만들 수 있습니다. 헤드셋을 쓰기 전에 데스크톱에서 양손 조작을 먼저 시험해 보세요.
+
+  🎮 **하나의 게임을 더 다양한 방식으로 즐길 수 있게 하세요.** Steam 도전 과제와 클라우드 저장을 연동하고 창작마당에서 플레이어가 직접 만든 콘텐츠를 공유할 수 있게 하세요. PlayStation, Xbox, Nintendo Switch용 컨트롤러 버튼 배치와 사용자별 저장, 일시 정지 및 재개 기능도 준비할 수 있습니다.
+
 - **2026-12-29** 🧩 **새 게임과 기존 프로젝트에 같은 [하네스](harness/capabilities/README.md)를 사용합니다.** 이제 에이전트는 [제작 도구 8개](harness/cli/lib/project/production/STUDIO.md)와 [12월 28일에 추가된 5개](harness/capabilities/README.md#workshop-tools-in-a-creation-round)를 포함해 **총 19개 도구** 중 필요한 도구를 조합합니다. “3D racing in heavy rain with touch steering and cloud saves”를 입력하면 `ga start`가 물리, 날씨, 터치 조작, 로컬 저장 백엔드를 선택합니다. 기존 프로젝트에서도 `ga project compose`로 같은 파일을 생성하고 편집할 수 있습니다. 유성우를 요청하면 에이전트가 [WebGL2 효과 30종](harness/capabilities/README.md#webgl2-effects) 중 알맞은 효과를 골라 기존 조작을 유지한 채 적용합니다.
 
   🎮 **기존 게임 로직을 그대로 활용하세요.** 에이전트가 웹 게임 소스를 읽고 터치 버튼을 [기존 동작과 초기화 콜백에 자동으로 연결합니다](harness/capabilities/README.md#automatic-gameplay-callbacks). [Godot, Unity, Unreal 프로젝트](harness/capabilities/README.md#native-game-scripts)에서는 `ga project bind`로 감지한 스크립트와 컴포넌트, 변경 내용을 미리 보고 적용하거나 되돌릴 수 있습니다.
@@ -105,6 +119,9 @@
   - 장르별 게임 설계 방법을 찾고, 플레이어 잔존율을 분석하고, 이벤트 일정을 잡아 보세요. 로컬 백엔드로 클라우드 저장과 길드 기능을 추가하고, NPC 행동 트리를 만들고, 증분 빌드 전에 에셋 충돌을 확인할 수 있습니다.
   - 게임 24개에서 도구를 테스트했습니다. 그중 13개에서 [같은 시드를 사용해 각 전략을 416판씩 시뮬레이션한 결과](harness/cli/lib/workshop/README.md#compare-game-strategies), 게임별 맞춤 AI 전략은 392승, 기존 전략은 376승, 범용 전략은 30승을 거뒀습니다.
 
+<details>
+<summary>이전 업데이트 보기</summary>
+
 - **2026-12-27** 🧩 **[하나의 `ga` CLI](integrations/skills/ga-project/SKILL.md)로 Godot 4, Unity 6, Unreal Engine 5 프로젝트를 개발하고 테스트하세요.** 변경 사항을 미리 보거나 되돌리고 [입력을 재생해 버그를 재현하고 끊기는 구간을 찾을 수 있습니다](harness/cli/lib/production/README.md). Godot의 32개 구역 실험에서는 부하가 높을 때 프레임 처리 시간과 구역 로딩 시간이 여전히 목표치를 초과합니다.
 
   📦 [다섯 가지 SDK](harness/cli/lib/project/production/README.md#single-package-and-tests) 중 필요한 것만 설치하세요. Gameplay로 콤보 판정을 조정하고 World로 군도를 만들고 Art로 Blender에서 애니메이션을 다른 캐릭터에 옮기세요. Narrative는 결말에 도달할 수 없는 분기를 찾고 Economy는 플레이어가 처음으로 잔액이 부족해지는 시점과 부족한 금액을 알려 줍니다. 같은 실행 환경을 쓰는 팀은 [오프라인용 CLI](harness/cli/lib/project/production/README.md#offline-cli-for-a-team)를 만들 수 있습니다. SDK는 파일을 쓰기 전에 내용과 해시를 확인합니다.
@@ -118,9 +135,6 @@
   🛠️ **Agent API 오류 수정.** Python에서 `VecEnv.step_selected()` 호출이 끝난 뒤 행동 객체를 재사용해도 대기열에 있는 행동은 바뀌지 않습니다([#107](https://github.com/HKUDS/Game-Anything/pull/107)). JavaScript 클라이언트는 stdio나 HTTP 요청이 4 MiB를 초과하면 용량 제한을 알리고 다음 요청을 처리합니다([#108](https://github.com/HKUDS/Game-Anything/pull/108)). 두 문제를 해결해 주신 [@asahikiko](https://github.com/asahikiko) 님께 감사드립니다.
 
   🔒 GitHub에서 [보안 취약점을 비공개로 신고](https://github.com/HKUDS/Game-Anything/security/advisories/new)할 수 있습니다.
-
-<details>
-<summary>이전 업데이트 보기</summary>
 
 - **2026-12-26** 🕹️ **서로 다른 네트워크에서도 친구와 함께 플레이하세요.** `ga online init`으로 실시간 협동 또는 턴제 게임을 만들고 [Cloudflare나 Pinggy](#다른-컴퓨터에-있는-친구와-플레이하기)로 임시 초대 링크를 공유하세요. 친구는 브라우저로 참가하고 연결이 끊겨도 30초 안에 재접속할 수 있습니다. [`ga online add`](integrations/skills/ga-online/SKILL.md)로 기존 규칙과 싱글플레이 모드를 유지하면서 멀티플레이 변경 사항을 미리 확인하세요. [`ga environment`](integrations/skills/ga-environment/SKILL.md)로 헤드리스 Godot 씬이나 게임 규칙을 버전별 과제로 패키징하고 JavaScript와 Python에서 같은 입력을 재생해 성공, 실패, 단계 수 제한에 따른 중단을 확인하세요. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
 

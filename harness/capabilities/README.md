@@ -1,5 +1,7 @@
 # Harness production capabilities
 
+See [in-game systems and local services](../cli/lib/project/production/SERVICES.md) for editable recipes and runtime APIs.
+
 Start with the player's brief. Both creation modes and existing projects use
 the same builders. Installing separate SDKs is optional.
 
@@ -209,7 +211,7 @@ undo. The command refuses to overwrite an edited source.
 
 ## Workshop tools in a creation round
 
-The shared registry now has 19 builders. The [five workshop tools](../cli/lib/workshop/README.md)
+The shared registry now has 29 builders. The [five workshop tools](../cli/lib/workshop/README.md)
 also retain their individual commands and offline packages. Use Node 24 or
 a Node release with built-in SQLite for accounts and LiveOps.
 

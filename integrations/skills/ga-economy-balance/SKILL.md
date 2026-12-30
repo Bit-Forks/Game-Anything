@@ -3,6 +3,12 @@ name: ga-economy-balance
 description: Balance currencies, crafting costs, rewards, upgrade loops and recovery when a resource runs out. 数值平衡、定价与成长曲线。 Not for release administration.
 ---
 
+For IAP, subscriptions or rewarded ads, inspect
+`ga project capabilities --all --brief "<request>" --json`. Follow the
+[runtime guide](../../../harness/cli/lib/project/production/SERVICES.md)
+to compose a fresh kit and exercise the selected modules. Keep server data
+out of game/. Report local, simulated and device results separately.
+
 # When does a purchase change the next move?
 
 Follow the scarce unit through actual transitions. Reconcile closing stock = opening stock + gains − spending − overflow. If a full tank receives fuel before a mandatory burn, reversing those operations changes the effective price. Log both moments. Check one below cost, exact cost, cap and cap plus one.

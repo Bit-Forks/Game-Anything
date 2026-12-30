@@ -3,6 +3,12 @@ name: ga-online
 description: Create or retrofit network multiplayer with ga online, authoritative rooms and remote seat clients. Not for local pass-and-play or host-only agent simulation.
 ---
 
+For dedicated turn servers, community features or server-side fairness checks, inspect
+`ga project capabilities --all --brief "<request>" --json`. Follow the
+[runtime guide](../../../harness/cli/lib/project/production/SERVICES.md)
+to compose a fresh kit and exercise the selected modules. Keep server data
+out of game/. Report local, simulated and device results separately.
+
 Choose live for simultaneous fixed steps or turn for strict revisions. For local pass-and-play use ga-multi-seat.
 Identify the smallest authoritative transition and what each seat may see. Never send the host environment or a full private snapshot to clients.
 
