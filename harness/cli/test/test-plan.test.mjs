@@ -83,7 +83,7 @@ test('checkShards accepts an exact partition and names every defect', () => {
 });
 
 test('timed WebGL suites run alone without changing shard membership or ordinary concurrency', () => {
-  const timed = ['c2a-production', 'c2a-refine', 'creation-host'].map(name => 'harness/cli/test/' + name + '.test.mjs');
+  const timed = ['c2a-decision-mode', 'c2a-production', 'c2a-refine', 'creation-host', 'sculpt'].map(name => 'harness/cli/test/' + name + '.test.mjs');
   const regular = ['harness/cli/test/play-host.test.mjs', 'scripts/sync-readme-links.test.mjs'];
   const all = [...regular, ...timed];
   assert.deepEqual(testBatches(all, 2), [{files: timed, concurrency: 1}, {files: regular, concurrency: 2}]);

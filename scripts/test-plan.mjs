@@ -82,9 +82,11 @@ export function checkShards(files, shards) {
 // These suites drive continuous WebGL scenes against a real-time clock.
 // A second software renderer can starve the page during a timed input.
 const realtimeBrowserFiles = new Set([
+  'harness/cli/test/c2a-decision-mode.test.mjs',
   'harness/cli/test/c2a-production.test.mjs',
   'harness/cli/test/c2a-refine.test.mjs',
   'harness/cli/test/creation-host.test.mjs',
+  'harness/cli/test/sculpt.test.mjs',
 ]);
 
 export function testBatches(files, concurrency) {

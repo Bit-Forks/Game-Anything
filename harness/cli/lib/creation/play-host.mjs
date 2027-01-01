@@ -302,7 +302,7 @@ export async function observe(workspace,args) {
 // A continuous WebGL scene can starve a forced screenshot on software
 // renderers. Start a new stream only after the last input, never reuse an
 // earlier frame. A static scene may emit nothing, so keep the screenshot path.
-async function referenceFrame(page) {
+async function renderedFrame(page) {
   let session, timer;
   try {
     session=await page.context().newCDPSession(page);
@@ -529,8 +529,15 @@ async function observeScene(workspace,{entry,reference,steps,frame=false,device=
       scene.lastStateAt=Date.now();
     };
     // A missed frame must not discard an observed action or cancel the next one.
-    const shoot=async (label,timeout=6000)=>{
+    const shoot=async (label,timeout=6000,stream=scene.display?.engines?.includes('three'))=>{
       if(expired)return undefined;
+      if(stream){
+        const start=Date.now();
+        const image=await renderedFrame(page);
+        if(image?.length)return image;
+        if(expired)return undefined;
+        timeout=Math.max(1,timeout-(Date.now()-start));
+      }
       try {return await page.screenshot({type:'jpeg',quality:68,timeout});}
       catch(error) {
         errors.push((label+' screenshot unavailable: '+error.message).slice(0,210));
@@ -620,7 +627,7 @@ async function observeScene(workspace,{entry,reference,steps,frame=false,device=
         // extra screenshot after sampling can miss the first moving target.
         const capture=action.capture&&captures.length<maxCaptures;
         const opening=capture&&action.kind==='key'&&actions[localIndex+1]?.cursor!==undefined
-          ? referenceFrame(page).then(image=>image??shoot('Step '+index,2000)) : null;
+          ? shoot('Step '+index,6000,true) : null;
         if(action.cursor===undefined)await page.waitForTimeout(100);
         if(action.kind!=='wait')await collect(index);
         readyForKey=action.cursor!==undefined&&!capture&&actions[localIndex+1]?.kind==='key';
@@ -644,9 +651,7 @@ async function observeScene(workspace,{entry,reference,steps,frame=false,device=
     // Software rendering may still be compiling a reference scene's shaders.
     // Keep the overall browser deadline and intermediate frame budget intact.
     timing.inputsDoneMs=Date.now()-started;
-    const captureStart=Date.now();
-    const image=reference===undefined ? await shoot('Final') :
-      await referenceFrame(page) ?? await shoot('Final',Math.max(1,18000-(Date.now()-captureStart)));
+    const image=reference===undefined ? await shoot('Final') : await shoot('Final',18000,true);
     if(new URL(page.url()).origin!==origin&&errors.length<6)errors.push('The observed page left the game entry.');
     if(!live&&failedLines.size&&!expired){
       // Missing diagnostic details must never invalidate a captured play.
