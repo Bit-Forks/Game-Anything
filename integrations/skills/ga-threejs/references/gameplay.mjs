@@ -287,9 +287,25 @@ export function startGame({T,kit,art,plan,state,canvas,makeRules=createRules,set
     update();
     board.tick(0,0,state);
   }
+  function advance(dt){
+    rules.tick(dt);state.cursor=rules.state.cursor;
+  }
+  if(plan.mode==='timing'){
+    // Drive both the visible needle and hit detection from the same clock.
+    let last;
+    art.beforeView=at=>{
+      advance(Math.max(0,Math.min(.1,(at-(last??at))/1000)));
+      last=at;
+    };
+    art.betweenViews=at=>{
+      art.beforeView(at);
+      hud.position(points,state,shot.size*canvas.clientWidth/art.shot.width);
+    };
+  }
   function tick(t,dt){
     if(aspect()!==ratio)arrange();
-    rules.tick(dt);state.cursor=rules.state.cursor;age+=dt;
+    if(plan.mode!=='timing')advance(dt);
+    age+=dt;
     if(root){
       const f=still?1:Math.min(1,age/travel),pulse=Math.sin(f*Math.PI);
       const target=board.roots[state.event?.index??Math.round(state.cursor??(count-1)/2)];

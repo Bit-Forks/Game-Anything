@@ -55,9 +55,21 @@ window.onkeydown=e=>{
         Number(e.code==='ArrowDown')-Number(e.code==='ArrowUp'),e.code);
 };
 let previous,elapsed=0;
+// A slow WebGL frame must not stall the moving target. During a long paint
+// let the HUD present input and motion against the last projected board.
+function present(now){
+  if(!art.betweenViews||now-previous<=100){requestAnimationFrame(draw);return}
+  const until=now+120;
+  function overlay(at){
+    art.betweenViews(at);
+    requestAnimationFrame(at<until?overlay:draw);
+  }
+  overlay(now);
+}
 function draw(now){
   const dt=Math.max(0,Math.min(.1,(now-(previous??now))/1000));
   previous=now;elapsed+=dt;
+  art.beforeView?.(now);
   art.tick(elapsed,dt,state.outcome);
   if(typeof frame==='function')frame(elapsed,dt);
   production.tick(elapsed,dt,state.outcome);
@@ -74,7 +86,7 @@ function draw(now){
   // Under sustained GPU backpressure a new WebGL submission every paint
   // can queue behind the last one and block input. Give a slow paint one
   // presentation slot to drain. Keep the simulation clock and full detail.
-  if(dt>1/15)requestAnimationFrame(()=>requestAnimationFrame(draw));
+  if(dt>1/15)requestAnimationFrame(present);
   else requestAnimationFrame(draw);
 }
 draw(performance.now());
