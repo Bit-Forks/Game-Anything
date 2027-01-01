@@ -587,6 +587,9 @@ function frame(t,dt){session.tick(t,dt)}`};
         // Only a freshly generated complete game gets this scoped preview.
         // Reuse the native host browser. No player invite, replay credit or gate result.
         if(name==='use_part'&&args.game&&result.study?.plan&&observer?.observe){
+          // The generated source exists before the preview. Keep its edit
+          // location even if the browser fails, without claiming play credit.
+          result.study.edit={file:'game/sketch.mjs',target:argsForPlan(result.study.plan)};
           const images=[];
           try{
             const {firstSteps,describeMove,phoneSteps,inspectProgress}=await import('../harness/cli/lib/creation/play-check.mjs');
@@ -612,10 +615,8 @@ function frame(t,dt){session.tick(t,dt)}`};
                 }
               }catch{result.study.phone={enteredSecond:false};}
               const pass=result.study.phone.enteredSecond;
-              // Hand the author the exact editable block, not the engine or a second copy of its rules.
-              const block=argsForPlan(result.study.plan);
               result.study.refineOptions=artChoices(result.study.plan);
-              result.study.edit={file:'game/sketch.mjs',target:block,
+              result.study.edit={...result.study.edit,
                 appearance:'Vehicles use body machine + shape.drive (wheels/tracks/hover). Back coverings use shape.mantle (quills/scales/curl). Gliders choose shape.wing (membrane/feather/petal). Gliders, runners and upright heroes can also choose shape.ear (point/round/long). coat colors the body, trim the belly and ornaments, accent the scarf or panels. shape.gaze changes the whole eye construction (round/almond/dot/display). craft auto / carved / inlaid / plain adjusts surface detail. framing portrait favors the actor, tableau the board.',
                 direction:'Ridge climate auto, frost, temperate or dry. For timing choose layout duet for two sides, contact catch to carry pickups to the hand. Use loft for continuous forms, shape.tail for fur and cargo for queue containers. Extra detail belongs in sketch.mjs setup/animate.',
                 action:'Next use id three with refine and only the changed fields. This edits the plan and plays all chapters. For a manual edit use chapters.args. retest repeats the opening.'};

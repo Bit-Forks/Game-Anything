@@ -141,7 +141,13 @@ test('native creation previews the new world and a real event, preserving the en
   assert.deepEqual(result.content.slice(1).map(item=>item.mimeType),['image/jpeg','image/jpeg']);
   assert.notEqual(result.content[1].data,result.content[2].data);
   const second=workspace(t),failed=await creationTools(second).call('use_part',input,{observe(){throw Error('Unavailable');}});
-  assert.equal(JSON.parse(failed.content[0].text).study.play.complete,false);
+  const saved=JSON.parse(failed.content[0].text).study;
+  assert.equal(saved.play.complete,false);
+  assert.equal(saved.playedCopy,undefined);
+  assert.equal(saved.phone,undefined);
+  assert.equal(saved.edit.file,study.edit.file);
+  assert.equal(saved.edit.target,study.edit.target);
+  assert.ok(readFileSync(join(second,saved.edit.file),'utf8').includes(saved.edit.target));
   assert.ok(existsSync(join(second,'game/index.html')));
 });
 

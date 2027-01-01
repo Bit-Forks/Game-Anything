@@ -173,7 +173,13 @@ export function chapterSteps(plan){
   }
   const steps=[];
   for(const [i,path] of paths.entries()){
-    const actions=i?[{key:'1'},{wait:180,capture:i===1}]:[];
+    // Timing starts on the transition key. Capture that opening without
+    // inserting a fixed pause that can consume the first target window.
+    const actions=[];
+    if(i){
+      if(plan.mode==='timing')actions.push({key:'1',capture:i===1});
+      else actions.push({key:'1'},{wait:180,capture:i===1});
+    }
     for(const index of path){
       if(plan.mode==='timing')actions.push({waitForCursor:index});
       actions.push({key:index===-1?'Space':String(index+1)});

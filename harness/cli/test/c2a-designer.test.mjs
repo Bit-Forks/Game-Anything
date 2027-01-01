@@ -146,6 +146,16 @@ test('three chapter preview respects input limits, mirrors and partial outcomes'
         else r.tick((s.wait??s)/1000);
         states.push(snapshot());
       }
+      if(mode==='timing'){
+        const opening=steps.findIndex(s=>s.capture);
+        assert.ok(opening>0);
+        const second=JSON.parse(states[opening+1].state);
+        assert.equal(second.level,2);
+        assert.equal(second.outcome,'playing');
+        assert.equal(steps[opening].key,'1');
+        assert.equal(steps[opening+1].waitForCursor,Number(steps[opening+2].key)-1);
+        assert.equal(steps.filter(s=>s.waitForCursor!==undefined).length,5);
+      }
       const trace={steps,states,errors:[]};
       assert.equal(chapterReport(trace).complete,true,JSON.stringify([plan,steps,r.state]));
       assert.equal(chapterReport({...trace,blocked:['x']}).complete,false);

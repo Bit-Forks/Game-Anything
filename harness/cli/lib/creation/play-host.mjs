@@ -511,13 +511,19 @@ async function observeScene(workspace,{entry,reference,steps,frame=false,device=
         ...(stateError&&{stateError}),
         controls:Array.from(document.querySelectorAll('button')).filter(x=>x.offsetWidth).slice(0,10).map(x=>[x.id,x.innerText.slice(0,24)])};
     };
-    const snapshot=async(step,cursor)=>{
+    const snapshot=async(step,cursor,prepareKey)=>{
       const args={textLimit,stateLimit,profile,step,cursor};
       if(cursor===undefined){
         states.push({step,at:Date.now()-opened,...await page.evaluate(readFrame,args)});
       }else{
         const hit=await page.waitForFunction(readFrame,args,{timeout:5000,polling:'raf'});
-        try{states.push({step,at:Date.now()-opened,...await hit.jsonValue()});}
+        try{
+          // Keep coverage boundaries before the physical key, but avoid
+          // serializing two browser round trips while the target moves.
+          const at=Date.now()-opened;
+          const [sample]=await Promise.all([hit.jsonValue(),prepareKey&&collect()]);
+          states.push({step,at,...sample});
+        }
         finally{void hit.dispose().catch(()=>{});}
       }
       scene.lastStateAt=Date.now();
@@ -593,10 +599,11 @@ async function observeScene(workspace,{entry,reference,steps,frame=false,device=
         if(input!==undefined&&hits)row.windows.push({step:input,functions:hits,first,names});
       }
     }
+    let readyForKey=false;
     for(const [localIndex,action] of actions.entries()) {
       const index=offset+localIndex;
       try {
-        if(action.kind!=='wait')await collect();
+        if(action.kind!=='wait'&&!readyForKey)await collect();
         if(action.kind==='selector') {
           const element=page.locator(action.selector).first();
           if(phone)await element.tap();else await element.click();
@@ -609,11 +616,17 @@ async function observeScene(workspace,{entry,reference,steps,frame=false,device=
         else if(action.kind==='hover')await page.mouse.move(...action.point);
         else if(action.kind==='point')await (phone?page.touchscreen.tap(...action.point):page.mouse.click(...action.point));
         else if(action.kind==='drag')await playDrag(page,action.points,action.duration,phone);
+        // Take the rendered transition while the key settles. Waiting for an
+        // extra screenshot after sampling can miss the first moving target.
+        const capture=action.capture&&captures.length<maxCaptures;
+        const opening=capture&&action.kind==='key'&&actions[localIndex+1]?.cursor!==undefined
+          ? referenceFrame(page).then(image=>image??shoot('Step '+index,2000)) : null;
         if(action.cursor===undefined)await page.waitForTimeout(100);
         if(action.kind!=='wait')await collect(index);
-        await snapshot(index,action.cursor);
-        if(action.capture && captures.length<maxCaptures) {
-          const image=await shoot('Step '+index);
+        readyForKey=action.cursor!==undefined&&!capture&&actions[localIndex+1]?.kind==='key';
+        await snapshot(index,action.cursor,readyForKey);
+        if(capture) {
+          const image=await (opening??shoot('Step '+index));
           if(image)captures.push({step:index,jpeg:hash(image),image:image.toString('base64')});
         }
       }catch(e){
