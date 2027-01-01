@@ -71,6 +71,10 @@ function draw(now){
   }else if(shot)view(...shot,true);
   else view(art.yaw??.32,Math.max(.22,Math.atan(.21*aspect*wide)),art.frameWidth);
   art.afterView?.();
-  requestAnimationFrame(draw);
+  // Under sustained GPU backpressure a new WebGL submission every paint
+  // can queue behind the last one and block input. Give a slow paint one
+  // presentation slot to drain. Keep the simulation clock and full detail.
+  if(dt>1/15)requestAnimationFrame(()=>requestAnimationFrame(draw));
+  else requestAnimationFrame(draw);
 }
 draw(performance.now());
