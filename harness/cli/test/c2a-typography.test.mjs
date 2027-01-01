@@ -11,8 +11,9 @@ const source = readFileSync(
 test('Chinese and English captions retain all copy on narrow, wide and short viewports', async () => {
   const browser = await chromium.launch({ args: ['--use-mock-keychain'] });
   try {
-    for (const [width, height] of [
+    for (const [width, height, wideText] of [
       [320, 640],
+      [320, 640, true],
       [390, 844],
       [700, 360],
       [1100, 720],
@@ -24,6 +25,16 @@ test('Chinese and English captions retain all copy on narrow, wide and short vie
             '<style>body{margin:0;background:repeating-linear-gradient(35deg,#6e8c64 0 35px,#b2a777 35px 80px)}canvas{position:fixed;inset:0;width:100vw;height:100vh}[data-legend]{position:fixed;inset:0;display:flex;flex-direction:column;pointer-events:none;text-align:left;box-sizing:border-box}</style><canvas></canvas><div data-legend><strong></strong><output></output></div>'
           );
           await page.addScriptTag({ content: source });
+          // Exercise wider system-font metrics even on machines with a narrow default font.
+          if (wideText) {
+            await page.addStyleTag({
+              content: `
+                .tips { letter-spacing: 1px !important }
+                .mark-label { letter-spacing: .85px !important }
+                .hud-caption strong { letter-spacing: .07em !important }
+              `,
+            });
+          }
           const result = await page.evaluate(
             ({ mode, english }) => {
               const title = english

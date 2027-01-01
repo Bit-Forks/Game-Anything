@@ -100,7 +100,8 @@ export function legend(plan,toggle){
   [data-legend] .hud-caption[data-density=long] output{font-size:clamp(13px,1.9vmin,17px)}
   .mark{width:max-content;max-width:min(38vw,180px);white-space:normal}
   .mark b{flex:none}.mark-label{min-width:0;overflow-wrap:anywhere;word-break:normal;line-height:1.2}
-  .tips{white-space:normal;overflow-wrap:anywhere;word-break:normal}
+  /* A centered fixed button with auto width wraps at half the viewport before translation. */
+  .tips{width:max-content;white-space:normal;overflow-wrap:anywhere;word-break:normal}
   @media(max-aspect-ratio:3/4){
     [data-legend] .hud-caption{max-width:calc(100vw - 80px)}
     [data-legend] .hud-caption[data-density=long] strong{font-size:22px}
@@ -132,7 +133,7 @@ export function legend(plan,toggle){
         background:var(--local-ink);border-color:#eccd8e}
       [data-legend][data-interface=pulse] .mark:not([data-kind=danger]){
         background:var(--local-ink);border-radius:20px;border-bottom-width:2px}
-      @media(max-width:500px){[data-legend]:not([data-interface=ledger]) .tips:disabled{padding-inline:1.65em;width:max-content}}
+      @media(max-width:500px){[data-legend]:not([data-interface=ledger]) .tips:disabled{padding-inline:1.65em}}
     `;
   }
   // Preview reads the published directed links. It never dispatches an action.
