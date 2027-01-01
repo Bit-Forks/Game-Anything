@@ -108,6 +108,11 @@ export function legend(plan,toggle){
     [data-legend] .hud-caption[data-density=long] output{font-size:14px}
     [data-legend][data-interface=ledger] .hud-caption{padding:9px 11px}
   }
+  /* Keep room for the board when several long labels wrap on a phone. */
+  [data-legend][data-packed] .mark{max-width:46vw;padding:4px 6px;font-size:13px}
+  [data-legend][data-packed] .hud-caption strong{font-size:19px;letter-spacing:.02em}
+  [data-legend][data-packed] .hud-caption output{font-size:13px}
+  [data-legend][data-packed] .tips{font-size:12px;padding:7px 10px}
   @media(max-height:480px){[data-legend] .hud-caption strong{font-size:20px}
     [data-legend] .hud-caption output{font-size:12px}}
   `;
@@ -252,27 +257,42 @@ export function legend(plan,toggle){
   }
   let sizes;
   function position(points,s,unit){
-    if(!sizes||sizes.width!==innerWidth||sizes.height!==innerHeight)
-      sizes={width:innerWidth,height:innerHeight,items:badges.map(el=>[el.offsetWidth,el.offsetHeight]),
-        blocks:[caption,tips,sound,wait].filter(el=>el&&!el.hidden).map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height)};
+    if(!sizes||sizes.width!==innerWidth||sizes.height!==innerHeight){
+      const measure=()=>({
+        width:innerWidth,height:innerHeight,items:badges.map(el=>[el.offsetWidth,el.offsetHeight]),
+        blocks:[caption,tips,sound,wait].filter(el=>el&&!el.hidden).map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height)
+      });
+      header.removeAttribute('data-packed');
+      sizes=measure();
+      // Reserve a full row for each pair before projecting the individual badges.
+      const height=Math.max(...sizes.items.map(([,h])=>h));
+      const room=sizes.blocks[1]?.top-sizes.blocks[0]?.bottom;
+      if(innerWidth<700&&height>36&&room<Math.ceil(badges.length/2)*(height+7)+6){
+        header.setAttribute('data-packed','');
+        sizes={...measure(),packed:true};
+      }
+    }
     const {width:w,height:h}=sizes;
     previewState=s;previewPoints=points.map(p=>[(p.x+1)*w/2,(1-p.y)*h/2]);previewReach=Math.max(25,.62*unit);
     const placed=[];
+    const step=Math.max(...sizes.items.map(([,height])=>height))+(sizes.packed?5:7);
+    const start=(sizes.blocks[0]?.bottom??0)+(sizes.packed?5:6);
+    const dense=w<700&&sizes.items.some(([,height])=>height>36);
     for(const [i,p] of points.entries()){
       const b=badges[i];
       const shift=Math.max(19,Math.min(72,.53*unit));
       const [bw,bh]=sizes.items[i];
       let x=Math.max(bw/2+5,Math.min(w-bw/2-5,(p.x+1)*w/2));
       let y=Math.min(h*.89-bh,(1-p.y)*h/2+shift);
+      // A central badge can otherwise consume both columns, blocking the last control.
+      if(sizes.packed)x=x<w/2?w/4:3*w/4;
       const obstacles=[...sizes.blocks.map(r=>[r.x+r.width/2,r.y,r.width,r.height]),...placed];
       const overlap=(top,[cx,cy,cw,ch])=>Math.abs(cx-x)<(cw+bw)/2+3&&top<cy+ch+4&&top+bh+4>cy;
-      const dense=w<700&&sizes.items.some(([,height])=>height>36);
-      const step=Math.max(...sizes.items.map(([,height])=>height))+7,start=sizes.blocks[0]?.bottom+6||6;
       const choices=dense?Array.from({length:Math.ceil(h/step)},(_,j)=>start+j*step):[y,...obstacles.flatMap(([,top,,height])=>[top-bh-5,top+height+5])];
       const free=choices.filter(top=>top>=5&&top+bh<=h-5&&!obstacles.some(r=>overlap(top,r)));
       if(free.length)y=free.sort((a,b)=>Math.abs(a-y)-Math.abs(b-y))[0];
       else{
-        const columns=[...new Set(obstacles.flatMap(([cx,,cw])=>[cx-(cw+bw)/2-5,cx+(cw+bw)/2+5]))];
+        const columns=sizes.packed?[w-x]:[...new Set(obstacles.flatMap(([cx,,cw])=>[cx-(cw+bw)/2-5,cx+(cw+bw)/2+5]))];
         let nearest=null;
         for(const nx of columns)if(nx>=bw/2+5&&nx<=w-bw/2-5)for(const ny of choices){
           if(ny<5||ny+bh>h-5||obstacles.some(([cx,cy,cw,ch])=>Math.abs(cx-nx)<(cw+bw)/2+3&&ny<cy+ch+4&&ny+bh+4>cy))continue;

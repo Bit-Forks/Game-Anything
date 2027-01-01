@@ -14,6 +14,7 @@ test('Chinese and English captions retain all copy on narrow, wide and short vie
     for (const [width, height, wideText] of [
       [320, 640],
       [320, 640, true],
+      [320, 640, 'crowded'],
       [390, 844],
       [700, 360],
       [1100, 720],
@@ -32,6 +33,16 @@ test('Chinese and English captions retain all copy on narrow, wide and short vie
                 .tips { letter-spacing: 1px !important }
                 .mark-label { letter-spacing: .85px !important }
                 .hud-caption strong { letter-spacing: .07em !important }
+              `,
+            });
+          }
+          // Reproduce the measured box sizes of a tall caption and three rows of buttons.
+          if (wideText === 'crowded') {
+            await page.addStyleTag({
+              content: `
+                .hud-caption { min-height: 262px }
+                .tips { min-height: 146px }
+                .mark { min-height: 49px !important; min-width: 38vw !important }
               `,
             });
           }
@@ -111,7 +122,7 @@ test('Chinese and English captions retain all copy on narrow, wide and short vie
           const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
           for (const [i, r] of result.marks.entries())
             assert.ok(
-              ![result.tips, ...result.marks.slice(i + 1)].some((q) => overlap(r, q)),
+              ![result.tips, result.caption, ...result.marks.slice(i + 1)].some((q) => overlap(r, q)),
               JSON.stringify([
                 width,
                 height,
