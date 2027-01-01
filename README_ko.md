@@ -106,6 +106,12 @@
 
 ## 📰 소식
 
+- **2027-01-01** 🎮 **Code2Anything · 미적 감각과 게임 제작 노하우를 코드에 담아, 일반적인 AI 모델로도 보기 좋은 게임을 만들 수 있도록 합니다.**
+
+  12월 18일부터 Code2Anything의 첫 버전을 선보이기 시작했습니다. 아티스트와 게임 개발자가 오랜 시간 다듬어 온 기법을 재사용할 수 있는 코드로 만들어, AI 모델이 여러분의 아이디어를 구현할 때 활용할 수 있도록 하자는 구상입니다.
+
+  이번에는 하네스를 조금 개선했습니다. 원하는 화면과 플레이 방식을 말로 설명하면 모델이 이 코드를 활용해 캐릭터의 비율을 조정하고, 장면에 깊이감을 더하고, 조명을 배치합니다. 플레이어가 조작하는 즉시 캐릭터가 반응하도록 움직임도 조절할 수 있습니다. 이미지 생성 서비스는 필요하지 않습니다.
+
 - **2026-12-31** ⚔️ **검의 공격력을 1 올리면 어떤 대결에서 승패가 뒤바뀔까요?** [게임 기획과 콘텐츠 제작 도구 10개](harness/cli/lib/project/production/DESIGN.md)가 추가되어 [하네스](harness/capabilities/README.md)에서 **총 39개 도구**를 조합할 수 있습니다. 에이전트에게 캐릭터와 장비 능력치를 바꾸기 전후로 같은 난수 시드를 써서 대결을 시뮬레이션하도록 해 보세요. 승률을 비교하고 두 전투를 한 턴씩 다시 볼 수 있습니다.
 
   🗺️ **기획안에서 플레이어가 직접 바꾼 던전까지.** 핵심 플레이를 시뮬레이션하고 제작 기간과 비용을 추산하세요. 던전을 생성한 뒤 보물 상자를 옮기고 통로를 고쳐도 입구에서 출구까지 갈 수 있는지 확인하세요. 플레이어가 수정본을 제출하면 검토자는 공개 전에 해당 버전의 전체 지도와 제작자 명단, 라이선스를 확인할 수 있습니다.
@@ -128,6 +134,9 @@
 
   🎮 **하나의 게임을 더 다양한 방식으로 즐길 수 있게 하세요.** Steam 도전 과제와 클라우드 저장을 연동하고 창작마당에서 플레이어가 직접 만든 콘텐츠를 공유할 수 있게 하세요. PlayStation, Xbox, Nintendo Switch용 컨트롤러 버튼 배치와 사용자별 저장, 일시 정지 및 재개 기능도 준비할 수 있습니다.
 
+<details>
+<summary>이전 업데이트 보기</summary>
+
 - **2026-12-29** 🧩 **새 게임과 기존 프로젝트에 같은 [하네스](harness/capabilities/README.md)를 사용합니다.** 이제 에이전트는 [제작 도구 8개](harness/cli/lib/project/production/STUDIO.md)와 [12월 28일에 추가된 5개](harness/capabilities/README.md#workshop-tools-in-a-creation-round)를 포함해 **총 19개 도구** 중 필요한 도구를 조합합니다. “3D racing in heavy rain with touch steering and cloud saves”를 입력하면 `ga start`가 물리, 날씨, 터치 조작, 로컬 저장 백엔드를 선택합니다. 기존 프로젝트에서도 `ga project compose`로 같은 파일을 생성하고 편집할 수 있습니다. 유성우를 요청하면 에이전트가 [WebGL2 효과 30종](harness/capabilities/README.md#webgl2-effects) 중 알맞은 효과를 골라 기존 조작을 유지한 채 적용합니다.
 
   🎮 **기존 게임 로직을 그대로 활용하세요.** 에이전트가 웹 게임 소스를 읽고 터치 버튼을 [기존 동작과 초기화 콜백에 자동으로 연결합니다](harness/capabilities/README.md#automatic-gameplay-callbacks). [Godot, Unity, Unreal 프로젝트](harness/capabilities/README.md#native-game-scripts)에서는 `ga project bind`로 감지한 스크립트와 컴포넌트, 변경 내용을 미리 보고 적용하거나 되돌릴 수 있습니다.
@@ -141,9 +150,6 @@
   🏗️ **벽 세 개와 기둥 두 개를 철거해도 카페가 버틸까요?** WRECK IT! 테스트 사본에서 [3D 물리](harness/cli/lib/project/production/STUDIO.md#dynamics-in-3d)가 충돌 12회를 기록했고 게임은 계약 완료로 1,000점을 부여했습니다. 차량 서스펜션, 밧줄 절단, 천과 부력도 30, 60, 120 Hz에서 테스트했습니다.
 
   🌲 **실제 게임에서 최적화 효과를 측정했습니다.** [기존 게임 5종의 자동화 테스트](harness/cli/lib/project/production/STUDIO.md#repeat-the-project-trials)로 멀티터치 충돌, 제스처 취소, 저장 상태 재생을 확인했습니다. Air Mail 마지막 레벨의 같은 시점에서 공간 분할 컬링으로 렌더링에 제출한 삼각형 수가 38% 줄었습니다. 별도의 [에셋 10,000개 빌드 테스트](harness/cli/lib/project/production/STUDIO.md#asset-change-review)에서는 4개만 다시 빌드했고 Web과 Godot 모두 전체 빌드와 결과가 같았습니다.
-
-<details>
-<summary>이전 업데이트 보기</summary>
 
 - **2026-12-28** 🚀 **혼자 게임을 개발해도 전문 개발팀의 도구를 쓸 수 있습니다.** [다섯 가지 도구](harness/cli/lib/workshop/README.md)를 함께 쓰거나 팀에 필요한 도구 하나만 골라 기존 프로젝트에 연결하세요.
   - 장르별 게임 설계 방법을 찾고, 플레이어 잔존율을 분석하고, 이벤트 일정을 잡아 보세요. 로컬 백엔드로 클라우드 저장과 길드 기능을 추가하고, NPC 행동 트리를 만들고, 증분 빌드 전에 에셋 충돌을 확인할 수 있습니다.

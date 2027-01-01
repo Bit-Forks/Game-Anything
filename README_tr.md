@@ -106,6 +106,12 @@ Bilgi paylaşımı, eğitim veya oyun geliştirme alanında iş birliği yapmak 
 
 ## 📰 Haberler
 
+- **2027-01-01** 🎮 **Code2Anything · Sıradan yapay zekâ modelleriyle bile göze hoş gelen oyunlar yapılabilsin diye estetik anlayışını ve oyun geliştirme deneyimini koda aktarıyoruz.**
+
+  Code2Anything’in ilk sürümünü 18 Aralık’ta kullanıma sunmaya başladık. Amacımız, sanatçıların ve oyun geliştiricilerin yıllar içinde geliştirdiği teknikleri yeniden kullanılabilir koda dönüştürmek. Böylece model, fikirlerinizi hayata geçirirken bu deneyimden yararlanabiliyor.
+
+  Bu güncellemede Harness’ta küçük bir iyileştirme yaptık. Oyunun nasıl görünmesini ve oynanmasını istediğinizi kendi sözlerinizle anlatmanız yeterli. Model bu kodu kullanarak karakterlerin oranlarını ayarlayabiliyor, sahneye derinlik katabiliyor, ışıklandırmayı düzenleyebiliyor ve karakterlerin oyuncunun komutlarına anında tepki vermesini sağlayabiliyor. Bunlar için görsel üretim hizmetine gerek yok.
+
 - **2026-12-31** ⚔️ **Bir kılıcın saldırı gücünü 1 puan artırmak hangi düelloların sonucunu değiştirir?** [Oyun tasarımı ve içerik üretimi için 10 yeni araçla](harness/cli/lib/project/production/DESIGN.md) birlikte [Harness](harness/capabilities/README.md) artık **birlikte kullanabileceğiniz 39 araç** sunuyor. Ajan, karakterleriniz ve ekipmanlarınızla aynı rastgelelik tohumlarını kullanarak değişiklikten önceki ve sonraki düelloları simüle edebilir. Kazanma oranlarını karşılaştırın ve iki dövüşü de tur tur izleyin.
 
   🗺️ **İlk taslaktan oyuncuların düzenlediği zindanlara.** Temel oyun döngüsünü simüle edip geliştirme süresini ve maliyeti tahmin edin. Bir zindan oluşturun, sandığın yerini değiştirin, bir geçidi düzenleyin ve girişten çıkışa giden yolu kontrol edin. Oyuncu yeni bir sürüm gönderdiğinde inceleme ekibi yayımlamadan önce o sürümün tüm haritasını, katkıda bulunanları ve lisansını görebilir.
@@ -128,6 +134,9 @@ Bilgi paylaşımı, eğitim veya oyun geliştirme alanında iş birliği yapmak 
 
   🎮 **Aynı oyunu oynamanın daha fazla yolunu sunun.** Steam başarımlarını ve bulut kayıtlarını oyununuza ekleyin. Steam Atölyesi ile oyuncuların kendi içeriklerini paylaşmasını sağlayın. PlayStation, Xbox ve Nintendo Switch için kumanda tuşlarını eşleştirin, kullanıcıya özel kayıtları ve oyunu askıya alıp sürdürme işlevlerini hazırlayın.
 
+<details>
+<summary>Önceki güncellemeleri görüntüle</summary>
+
 - **2026-12-29** 🧩 **Yeni oyunlar ve mevcut projeler için tek bir [Harness](harness/capabilities/README.md).** Ajan artık [sekiz üretim aracı](harness/cli/lib/project/production/STUDIO.md) ve [28 Aralık’ta eklenen beş araç](harness/capabilities/README.md#workshop-tools-in-a-creation-round) dahil **19 araç** arasından ihtiyacınıza uygun olanları seçebiliyor. “3D racing in heavy rain with touch steering and cloud saves” yazın. `ga start` fizik, hava durumu, dokunmatik kontroller ve oyun kayıtları için yerel bir sunucu seçer. Mevcut projelerde aynı düzenlenebilir dosyaları `ga project compose` ile oluşturabilirsiniz. Bir meteor yağmuru istediğinizde ajan [30 WebGL2 efektinden](harness/capabilities/README.md#webgl2-effects) uygun olanı seçer ve oyunun kontrollerini korur.
 
   🎮 **Oyununuzun mevcut mantığını kullanın.** Ajan, Web oyununun kaynak kodunu okuyup [dokunmatik düğmeleri mevcut eylemlere ve sıfırlama işlevine otomatik olarak bağlar](harness/capabilities/README.md#automatic-gameplay-callbacks). [Godot, Unity ve Unreal projelerinde](harness/capabilities/README.md#native-game-scripts) `ga project bind` ile bulunan betikleri, bileşenleri ve değişiklikleri inceleyebilir, uygulayabilir veya geri alabilirsiniz.
@@ -141,9 +150,6 @@ Bilgi paylaşımı, eğitim veya oyun geliştirme alanında iş birliği yapmak 
   🏗️ **Üç duvarı ve iki kolonu yıkınca kafe ayakta kalır mı?** WRECK IT! oyununun test kopyasında [3D fizik](harness/cli/lib/project/production/STUDIO.md#dynamics-in-3d) 12 çarpışma kaydetti ve oyun tamamlanan iş için 1.000 puan verdi. Araç süspansiyonunu, halat kesmeyi, kumaşı ve kaldırma kuvvetini de 30, 60 ve 120 Hz’de test ettik.
 
   🌲 **Optimizasyonun etkisini oyunda ölçün.** [Mevcut beş oyundaki otomatik testlerde](harness/cli/lib/project/production/STUDIO.md#repeat-the-project-trials) eş zamanlı dokunuşları, iptal edilen hareketleri ve kayıtlı oyunların tekrarını sınadık. Air Mail’in son bölümünde aynı kamera açısından, görünmeyen bölgeleri eleyerek çizime gönderilen üçgen sayısını %38 azalttık. Ayrı bir [10.000 varlıklı derleme testinde](harness/cli/lib/project/production/STUDIO.md#asset-change-review) yalnızca dört varlık yeniden derlendi. Web ve Godot çıktıları tam derlemelerle aynıydı.
-
-<details>
-<summary>Önceki güncellemeleri görüntüle</summary>
 
 - **2026-12-28** 🚀 **Tek başınıza oyun geliştirirken de profesyonel bir ekibin araçlarını kullanabilirsiniz.** [Beş aracı](harness/cli/lib/workshop/README.md) birlikte kullanabilir veya mevcut projenize yalnızca ekibinizin ihtiyaç duyduğu aracı ekleyebilirsiniz.
   - Oyun türüne göre tasarım önerileri bulun, oyuncuların ne sıklıkla geri döndüğünü ölçün ve etkinlikleri planlayın. Yerel bir sunucuyla buluta kaydetme ve lonca özellikleri ekleyin, NPC davranış ağaçları oluşturun ve artımlı derlemeden önce oyun varlıklarındaki çakışmaları tespit edin.

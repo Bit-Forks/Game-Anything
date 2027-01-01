@@ -106,6 +106,12 @@ Interested in collaborating on knowledge, learning or game creation? [Get in tou
 
 ## 📰 News
 
+- **2027-01-01** 🎮 **Code2Anything · We’re putting artistic judgment and game development know-how into code so even everyday AI models can make good-looking games.**
+
+  We started rolling out the first version of Code2Anything on December 18. The idea is to turn techniques that artists and game developers refine over years of practice into reusable code that AI models can apply to your ideas.
+
+  This small update to the Harness gives models finer control over how a game looks and feels. Describe the visuals and gameplay in your own words, and the model can use that code to shape characters, give scenes depth, set the lighting and make characters respond promptly to player input. No image generation service is required.
+
 - **2026-12-31** ⚔️ **Could one extra point of attack on your sword turn a loss into a win?** With [10 new tools for game design and content creation](harness/cli/lib/project/production/DESIGN.md), the [Harness](harness/capabilities/README.md) now has **39 tools you can combine**. Ask the Agent to run matchups with your characters and gear, repeat them with the same random seeds after the change, then compare win rates and replay both fights turn by turn.
 
   🗺️ **Take a dungeon from a design sketch to a player-made remix.** Simulate the core loop and estimate time and cost. Generate a dungeon, move a chest, edit a passage and check the route from entrance to exit. When a player submits a remix, reviewers can inspect the exact map, credits and license before publication.
@@ -128,6 +134,9 @@ Interested in collaborating on knowledge, learning or game creation? [Get in tou
 
   🎮 **Bring your game to more ways of playing.** Connect Steam achievements, cloud saves and Workshop integrations for player-created content. Prepare controller mappings, user-specific saves and suspend-and-resume behavior for PlayStation, Xbox and Nintendo Switch.
 
+<details>
+<summary>View earlier updates</summary>
+
 - **2026-12-29** 🧩 **One [Harness](harness/capabilities/README.md) for new games and existing projects.** The Agent can now choose from **19 tools**, including [eight production tools](harness/cli/lib/project/production/STUDIO.md) and [all five added on December 28](harness/capabilities/README.md#workshop-tools-in-a-creation-round). Try “3D racing in heavy rain with touch steering and cloud saves”. `ga start` selects physics, weather, touch controls and a local save backend. Use `ga project compose` to generate the same editable files in an existing project. Ask for a meteor shower and the Agent picks one of [30 WebGL2 effects](harness/capabilities/README.md#webgl2-effects) without taking over the game’s controls.
 
   🎮 **Keep your gameplay code.** The Agent reads Web game scripts and [binds supported actions and resets](harness/capabilities/README.md#automatic-gameplay-callbacks) to touch controls. For [Godot, Unity and Unreal](harness/capabilities/README.md#native-game-scripts), preview what `ga project bind` found in your code before applying or undoing an edit.
@@ -141,9 +150,6 @@ Interested in collaborating on knowledge, learning or game creation? [Get in tou
   🏗️ **Can the café stay standing after you knock out three walls and two columns?** In a test copy of WRECK IT!, [3D physics](harness/cli/lib/project/production/STUDIO.md#dynamics-in-3d) registered 12 impacts and the game awarded 1,000 points for the contract. We also tested suspension, rope cuts, cloth and buoyancy at 30, 60 and 120 Hz.
 
   🌲 **Measure what changes in a real game.** [Automated runs across five existing games](harness/cli/lib/project/production/STUDIO.md#repeat-the-project-trials) covered competing touches, canceled gestures and save replays. In the same view of Air Mail’s final level, spatial culling cut submitted triangles by 38%. In a separate [10,000-asset build test](harness/cli/lib/project/production/STUDIO.md#asset-change-review), only four assets needed rebuilding. Both Web and Godot outputs matched clean builds.
-
-<details>
-<summary>View earlier updates</summary>
 
 - **2026-12-28** 🚀 **Professional game development tools for solo developers.** Use [five tools](harness/cli/lib/workshop/README.md) together or add just the one your team needs to an existing project.
   - Find design recipes for your genre, measure player retention and schedule events. Run a local backend for cloud saves and guilds, build NPC behavior trees, and catch asset conflicts before an incremental build.

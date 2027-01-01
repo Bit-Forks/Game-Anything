@@ -106,6 +106,12 @@ Quer colaborar em projetos de conhecimento, educação ou criação de jogos? [F
 
 ## 📰 Novidades
 
+- **2027-01-01** 🎮 **Code2Anything · Queremos que até modelos de IA mais simples criem jogos bonitos. Para isso, traduzimos em código o olhar artístico e a experiência de quem desenvolve jogos.**
+
+  Em 18 de dezembro, começamos a disponibilizar a primeira versão do Code2Anything. A ideia é transformar técnicas que artistas e desenvolvedores aprimoram com a prática em código reutilizável que os modelos possam aplicar às suas ideias.
+
+  Nesta atualização, fizemos uma pequena melhoria no Harness. Você descreve o visual e a jogabilidade com suas palavras. O modelo usa esse código para ajustar as proporções dos personagens, dar profundidade aos cenários, definir a iluminação e fazer os personagens reagirem de imediato aos comandos do jogador. Tudo isso sem precisar de um serviço de geração de imagens.
+
 - **2026-12-31** ⚔️ **Em quais duelos um ponto a mais de ataque na espada mudaria o resultado?** Com [10 novas ferramentas de design de jogos e criação de conteúdo](harness/cli/lib/project/production/DESIGN.md), o [Harness](harness/capabilities/README.md) agora oferece **39 ferramentas que você pode combinar**. Peça ao agente que simule os duelos com seus personagens e equipamentos antes e depois do ajuste, usando as mesmas sementes aleatórias. Compare as taxas de vitória e reveja cada luta turno a turno.
 
   🗺️ **Do primeiro esboço à masmorra modificada pelos jogadores.** Simule o ciclo principal do jogo e estime o prazo e o custo de produção. Gere uma masmorra, mova um baú, altere uma passagem e confira o caminho da entrada até a saída. Quando um jogador enviar uma nova versão, a equipe de revisão poderá conferir o mapa completo, os créditos e a licença antes da publicação.
@@ -128,6 +134,9 @@ Quer colaborar em projetos de conhecimento, educação ou criação de jogos? [F
 
   🎮 **Ofereça mais maneiras de jogar.** Integre as conquistas e os salvamentos na nuvem do Steam e permita que os jogadores compartilhem suas criações na Oficina Steam. Prepare o mapeamento de botões do controle, os salvamentos por usuário e a lógica de suspensão e retomada para PlayStation, Xbox e Nintendo Switch.
 
+<details>
+<summary>Ver atualizações anteriores</summary>
+
 - **2026-12-29** 🧩 **Um só [Harness](harness/capabilities/README.md) para jogos novos e projetos existentes.** O agente agora pode combinar **19 ferramentas**, incluindo [oito de produção](harness/cli/lib/project/production/STUDIO.md) e [as cinco adicionadas em 28 de dezembro](harness/capabilities/README.md#workshop-tools-in-a-creation-round). Experimente “3D racing in heavy rain with touch steering and cloud saves”. O `ga start` seleciona física, clima, controles por toque e um backend local para salvar o progresso. Em projetos existentes, use `ga project compose` para gerar os mesmos arquivos editáveis. Peça uma chuva de meteoros e o agente escolhe um dos [30 efeitos WebGL2](harness/capabilities/README.md#webgl2-effects) sem interferir nos controles do jogo.
 
   🎮 **Aproveite a lógica do seu jogo.** O agente lê o código de jogos Web e [conecta os controles de toque às ações e à reinicialização](harness/capabilities/README.md#automatic-gameplay-callbacks). Em projetos [Godot, Unity e Unreal](harness/capabilities/README.md#native-game-scripts), use `ga project bind` para conferir os scripts e componentes identificados, aplicar as alterações ou desfazê-las.
@@ -141,9 +150,6 @@ Quer colaborar em projetos de conhecimento, educação ou criação de jogos? [F
   🏗️ **O café fica de pé sem três paredes e duas colunas?** Em uma cópia de teste de WRECK IT!, a [física 3D](harness/cli/lib/project/production/STUDIO.md#dynamics-in-3d) registrou 12 impactos e o jogo concedeu 1.000 pontos pelo contrato. Também testamos suspensão, corte de cordas, tecidos e flutuação a 30, 60 e 120 Hz.
 
   🌲 **Meça o efeito das otimizações no jogo.** [Testes automatizados em cinco jogos existentes](harness/cli/lib/project/production/STUDIO.md#repeat-the-project-trials) cobriram toques simultâneos, cancelamento de gestos e reprodução de partidas salvas. Com a mesma câmera na última fase de Air Mail, o descarte por região reduziu em 38% os triângulos enviados para renderização. Em outro [teste com 10.000 recursos](harness/cli/lib/project/production/STUDIO.md#asset-change-review), só quatro precisaram ser recompilados. Os resultados para Web e Godot foram idênticos aos das compilações completas.
-
-<details>
-<summary>Ver atualizações anteriores</summary>
 
 - **2026-12-28** 🚀 **Ferramentas de estúdio para quem desenvolve jogos por conta própria.** Combine as [cinco ferramentas](harness/cli/lib/workshop/README.md) ou integre ao projeto atual só a ferramenta de que sua equipe precisa.
   - Busque soluções de design por gênero, analise a retenção de jogadores e agende eventos. Use um backend local para oferecer salvamento na nuvem e guildas, crie árvores de comportamento para NPCs e detecte conflitos entre assets antes de uma build incremental.

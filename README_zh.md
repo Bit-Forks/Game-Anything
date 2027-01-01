@@ -106,6 +106,12 @@
 
 ## 📰 近况
 
+- **2027-01-01** 🎮 **Code2Anything · 把审美和游戏制作经验写进代码，让普通模型也能做出好看的游戏。**
+
+  12 月 18 日，我们开始推出第一版 Code2Anything。我们希望，即使你不会建模、布光或写动画，也能在创作时用上美术师和游戏开发者积累的经验。
+
+  这次对 Harness 做了一点小改进。你用自己的话描述画面和玩法，模型就能调用可复用的代码，调整角色比例、安排场景构图、用光影拉开远近层次，并让角色的动作及时回应玩家的操作。整个过程无需生图服务。
+
 - **2026-12-31** ⚔️ **给一把剑加 1 点攻击力，哪些对局会翻盘？** [新增 10 项游戏设计与内容创作工具](harness/cli/lib/project/production/DESIGN.md)，[Harness](harness/capabilities/README.md) 现在有 **39 项可组合工具**。让 Agent 读取角色和装备属性，用相同的随机种子重跑对战，比较胜率，再回看改动前后的每一回合。
 
   🗺️ **从一页策划案到玩家自制关卡。** 先模拟核心玩法，估算工期和成本。生成地下城后，手动挪动宝箱、修改通道，再检查从入口到出口的路线。玩家提交改版后，审核人能看到待发布的完整地图、署名和许可。
@@ -128,6 +134,9 @@
 
   🎮 **让同一个游戏适应更多游玩方式。** 接入 Steam 成就、云存档和创意工坊，支持玩家分享自制内容。为 PlayStation、Xbox 和 Nintendo Switch 准备手柄映射、用户存档与暂停恢复逻辑。
 
+<details>
+<summary>查看往期更新</summary>
+
 - **2026-12-29** 🧩 **新建游戏和接手老项目，共用一套 [Harness](harness/capabilities/README.md)。** Agent 现在能按需调用 **19 项工具**，包括[八项专业制作工具](harness/cli/lib/project/production/STUDIO.md)和[12 月 28 日新增的五项工具](harness/capabilities/README.md#workshop-tools-in-a-creation-round)。输入“做一款 3D 赛车游戏，暴雨天气，触控转向，支持云存档”，`ga start` 会选用物理、天气、触控和本地存档后端。在已有项目中，用 `ga project compose` 也能生成相同的可编辑文件。新增的 [30 种 WebGL2 特效](harness/capabilities/README.md#webgl2-effects)也能按需接入。比如给已有游戏加流星雨，Agent 会选中对应特效，保留原有操作。
 
   🎮 **让 Agent 接上游戏原有的玩法。** Agent 读取 Web 游戏源码，把触控按钮[自动绑定到已有的操作和重置回调](harness/capabilities/README.md#automatic-gameplay-callbacks)。在 [Godot、Unity 和 Unreal 项目](harness/capabilities/README.md#native-game-scripts)里，用 `ga project bind` 可以预览匹配到的脚本、组件和改动，应用后也能撤销。
@@ -141,9 +150,6 @@
   🏗️ **拆掉三面墙、两根柱子，咖啡馆还能站稳吗？** 在 WRECK IT! 的测试副本里，[3D 物理](harness/cli/lib/project/production/STUDIO.md#dynamics-in-3d)记录了 12 次撞击，原游戏判定合同完成，拿到 1,000 分。载具悬挂、断绳、布料和浮力也在 30、60、120 Hz 下复测。
 
   🌲 **把性能优化放回游戏里验证。** [五款已有游戏的自动化实测](harness/cli/lib/project/production/STUDIO.md#repeat-the-project-trials)覆盖了双指抢控、触控取消和存档重放。《山谷邮差》末关同一镜位，分区剔除让提交渲染的三角形减少了 38%。在另一组 [10,000 项资产的构建测试](harness/cli/lib/project/production/STUDIO.md#asset-change-review)中，只重编了 4 项，Web 和 Godot 产物均与全量构建一致。
-
-<details>
-<summary>查看往期更新</summary>
 
 - **2026-12-28** 🚀 **一个人做游戏，也能用上专业团队的研发工具。** 个人开发者可以组合使用[五项工具](harness/cli/lib/workshop/README.md)，团队也能按需挑选一项，接入已有项目。
   - 按玩法查找设计方案，分析玩家留存、安排限时活动，用本地后端接入云存档和公会，编写 NPC 行为树，在增量构建前发现资产冲突。

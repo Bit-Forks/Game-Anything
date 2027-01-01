@@ -12,13 +12,19 @@ const review = 'host= model= run trusted-package builder= out= finish=';
 const roles = 'host= model= run trusted-package phase= evidence=';
 const judge = 'judge-plan= judge-host= judge-model= judge-ballots= judge-timeout= allow-same-judge-model out= json';
 export const commands = {
+  'design-game': ['[json]', 'Compile a data-only art and gameplay decision into an offline three-chapter game.', 'prompt check lines',
+    'Print the designer contract with --prompt. Add --lines to both the prompt and the build for one key=value per line. Pass one JSON object as an argument or on stdin. Use --check to validate without writing. Example: ga design-game \'{"title":"Sky","subject":"glider","mode":"timing","body":"glider","scenery":"clouds"}\'. Runs a real browser check automatically.'],
+  'refine-game': ['<json>', 'Change the generated game plan and play desktop recovery plus all three chapters on phone.', 'brief',
+    'Use --brief for one browser contact sheet. Pass only changed fields, e.g. {"framing":"portrait","craft":"inlaid","shape":{"eyes":1.12}}. Merges shape and loft. Replaces parts. Keep game mode. Custom code outside the generated plan stays intact.'],
+  'build-game': ['<json>', 'Create editable offline Three.js play in game/ from a short JSON plan.', 'play brief chapters',
+    'From the project root run ga build-game \'{"subject":"owl","mode":"timing","layout":"arc","scenery":"clouds"}\'. For a smooth continuous body add "loft":{"width":3,"height":1,"length":4,"tail":0.7}. For jointed animals use shape and parts. Pick layout for route (trail/rise), timing (arc/duet), switch (orbit/bench/arc) or queue (bench/arc). The full use_part wrapper {"id":"three","game":{...}} also works. Use --chapters --brief for a single browser review with desktop loss, restart and all three phone chapters. Add --brief alone for the shorter contact sheet. Use --play to capture the opening, try loss and restart, check phone progression. Then ga refine-game with just changed fields edits and plays the three chapters. Existing game files are preserved.'],
   ...godotCommands,
   ...unityCommands,
   ...unrealCommands,
   ...productionCommands,
   ...workshopCommands,
   help: ['', 'Show commands and usage.', 'all'],
-  kit: ['<dir> <name>', 'Add scene (offline Three.js), object-storage or pointer-drag to a game. Preserve local edits.', 'json'],
+  kit: ['<dir> <name>', 'Add code2anything (procedural Canvas art, --scene config.json for a playable opening), scene (offline Three.js), object-storage or pointer-drag to a game. Preserve local edits.', 'scene= json'],
   where: ['[dir]', 'Print the installed harness directory, or use --timing with a game directory for observed stage intervals.', 'timing json'],
   start: ['<dir> "<request>"', 'Use --mode native|guided|auto and optional --model. Start a game from the person\'s exact words, or polish an existing game in a folder with ga.json.', 'mode= model= lang= again recipe= trusted-package informed polish-scope= polish-from= json',
     'Run npx --no-install ga next <dir> after each step. For polish, use --polish-scope specified|clarify and override the first affected stage with --polish-from concept|style|slice. Use --again for a second game on the same topic.'],
